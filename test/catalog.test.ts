@@ -1,0 +1,236 @@
+import { spawn } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+import { Busy, acquireLock } from '../src/lock.js';
+import { FetchError, type Fetcher } from '../src/net/http.js';
+import { buildCatalog, listSources, search, status, supports } from '../src/search.js';
+import { SHIPPED_DIR, activeDir, invalid, loadSources, readDataset, writeDataset } from '../src/store.js';
+import type { CatalogRecord, Source } from '../src/types.js';
+import { select, update } from '../src/update.js';
+import { fakeFetch, fixture, tempDir } from './helpers.js';
+
+const at = '2026-01-01T00:00:00.000Z';
+const record = (id: string, over: Partial<CatalogRecord> = {}): CatalogRecord => ({
+  id, name: id, kind: 'component', source: 's', links: {}, status: 'ok', fetchedAt: at, provenance: { adapter: 'x', job: 'j' }, ...over,
+});
+
+describe('schema and shipped data', () => {
+  it('accepts a minimal record and rejects unknown fields, kinds and non-web links', () => {
+    expect(invalid(record('a'))).toBeUndefined();
+    expect(invalid({ ...record('a'), extra: 1 })).toBeTruthy();
+    expect(invalid({ ...record('a'), kind: 'thing' })).toBeTruthy();
+    expect(invalid(record('a', { links: { page: 'javascript:alert(1)' } }))).toBeTruthy();
+  });
+
+  it('every shipped record matches, ids are unique and every source has its own record', () => {
+    const data = readDataset(SHIPPED_DIR)!;
+    expect(data).toBeDefined();
+    const ids = new Set<string>();
+    const wrong: string[] = [];
+    for (const r of data.records) {
+      if (invalid(r) || ids.has(r.id)) wrong.push(r.id);
+      ids.add(r.id);
+    }
+    expect(wrong).toEqual([]);
+    expect(data.records.length).toBe(data.index.total);
+    expect(loadSources().filter((s) => !ids.has(s.id)).map((s) => s.id)).toEqual([]);
+    expect(loadSources()).toHaveLength(433);
+  });
+});
+
+describe('search', () => {
+  const data = [
+    record('s', { name: 'Bảng Solid', kind: 'library', source: 's', attributes: { catalogNote: 'Bảng dữ liệu đầy đủ' }, licence: 'MIT', price: 'free' }),
+    record('@r/data-table', { name: 'data-table', title: 'Data Table', frameworks: [{ name: 'react' }], attributes: { registry: '@r' } }),
+    record('@r/card', { name: 'card', description: 'A card with a table inside', frameworks: [{ name: 'solid', range: '^1.8' }] }),
+    record('@r/table', { name: 'table', category: 'data', frameworks: [{ name: 'solid', range: '^1 || ^2' }] }),
+    record('cat-font', { name: 'Inter', kind: 'font', source: 'cat-font', attributes: { sameAs: 'google-fonts/inter', vietnamese: true } }),
+    record('google-fonts/inter', { name: 'Inter', kind: 'font', source: 'google-fonts', attributes: { vietnamese: true } }),
+    record('fontshare/satoshi', { name: 'Satoshi', kind: 'font', source: 'fontshare', attributes: { vietnamese: false } }),
+  ];
+  const catalog = buildCatalog({ dir: '', records: data, index: { schemaVersion: 1, generatedAt: at, total: data.length, counts: {}, files: [], jobs: {} } });
+  const ids = (q: Parameters<typeof search>[1]) => search(catalog, q).results.map((r) => r.id);
+
+  it('finds Vietnamese text with and without accents', () => {
+    expect(ids({ text: 'bảng dữ liệu' })).toEqual(['s']);
+    expect(ids({ text: 'bang du lieu' })).toEqual(['s']);
+    expect(ids({ text: 'BANG DU LIEU' })).toEqual(['s']);
+  });
+
+  it('ranks name matches first', () => {
+    expect(ids({ text: 'table' })).toEqual(['@r/table', '@r/data-table', '@r/card']);
+  });
+
+  it('filters by kind, framework and major version, source, licence, price, category, Vietnamese', () => {
+    expect(ids({ kind: 'library' })).toEqual(['s']);
+    expect(ids({ framework: 'React' })).toEqual(['@r/data-table']);
+    expect(ids({ framework: 'solid 2' })).toEqual(['@r/table']);
+    expect(ids({ framework: 'solid', text: 'card' })).toEqual(['@r/card']);
+    expect(ids({ source: '@r' })).toEqual(['@r/data-table']);
+    expect(ids({ licence: 'mit' })).toEqual(['s']);
+    expect(ids({ price: 'free' })).toEqual(['s']);
+    expect(ids({ category: 'data' })).toEqual(['@r/table']);
+    expect(ids({ vietnamese: false })).toEqual(['fontshare/satoshi']);
+  });
+
+  it('shows a font listed twice only once, unless a source is asked for', () => {
+    expect(ids({ text: 'inter', kind: 'font' })).toEqual(['cat-font']);
+    expect(ids({ source: 'google-fonts' })).toEqual(['google-fonts/inter']);
+  });
+
+  it('pages', () => {
+    const first = search(catalog, { limit: 3 });
+    expect(first).toMatchObject({ total: 6, offset: 0, nextOffset: 3 });
+    const second = search(catalog, { limit: 3, offset: first.nextOffset });
+    expect(second.nextOffset).toBeUndefined();
+    expect(new Set([...first.results, ...second.results].map((r) => r.id)).size).toBe(6);
+    expect(search(catalog, { limit: 1000 }).results.length).toBeLessThanOrEqual(50);
+  });
+
+  it('reads version ranges', () => {
+    expect(supports('>=1.6.0', '2')).toBe(true);
+    expect(supports('>=1.6 <2', '2')).toBe(false);
+    expect(supports('^1.8.0', '1')).toBe(true);
+    expect(supports('2.0.0-beta.1', '1')).toBe(false);
+    expect(supports('*', '2')).toBe(true);
+  });
+
+  it('lists sources with counts and facets, and reports status', () => {
+    expect(listSources(catalog, {}).sources.map((s) => s.id)).toContain('s');
+    expect(listSources(catalog, {}).facets!.kind).toMatchObject({ component: 3, font: 3 });
+    expect(status(catalog)).toMatchObject({ records: 7 });
+  });
+});
+
+// ---- updates, with no network ----
+
+const sources: Source[] = [
+  { id: 'lib', name: 'Lib', url: 'https://lib.dev', kind: 'library', group: 'headless', adapter: 'component-list' },
+  { id: 'other', name: 'Other', url: 'https://other.dev', kind: 'tool', group: 'build', adapter: 'page' },
+];
+const llms = (n: number) => Array.from({ length: n }, (_, i) => `- [C${i}](https://lib.dev/docs/components/c${i}): Component ${i}`).join('\n');
+const site = (n = 20, extra: Record<string, string | Error> = {}) => fakeFetch({ 'https://lib.dev': fixture('page.html'), 'https://other.dev': fixture('page.html'), 'https://lib.dev/llms.txt': llms(n), ...extra });
+const run = (dir: string, fetch: Fetcher, over = {}) => update({ dir, sources, fetch, ...over });
+const byId = (dir: string) => new Map(readDataset(dir)!.records.map((r) => [r.id, r]));
+
+describe('update', () => {
+  it('writes the data and reports what was added, changed and removed', async () => {
+    const dir = tempDir();
+    expect((await run(dir, site())).report).toMatchObject({ added: 22, changed: 0, removed: 0, failed: 0 });
+    const later = { now: () => new Date('2030-01-01T00:00:00Z') };
+    const first = byId(dir).get('lib/c3')!.fetchedAt;
+    expect((await run(dir, site(), later)).report).toMatchObject({ added: 0, changed: 0, removed: 0 });
+    expect(byId(dir).get('lib/c3')!.fetchedAt).toBe(first);
+    const third = await run(dir, site(19, { 'https://lib.dev/llms.txt': llms(19).replace('Component 3', 'New words') }));
+    expect(third.report).toMatchObject({ added: 0, changed: 1, removed: 1 });
+    expect(byId(dir).get('lib/c3')!.description).toBe('New words');
+  });
+
+  it('a failed source keeps its old records, marked stale', async () => {
+    const dir = tempDir();
+    await run(dir, site());
+    const down = new FetchError('blocked', 'HTTP 403 from lib.dev', 403);
+    const state = await run(dir, site(20, { 'https://lib.dev': down, 'https://lib.dev/llms.txt': down }));
+    expect(state.report).toMatchObject({ removed: 0, failed: 2 });
+    expect(byId(dir).get('lib/c0')).toMatchObject({ status: 'stale' });
+    expect(byId(dir).get('lib')).toMatchObject({ status: 'stale', description: expect.stringContaining('SolidJS') });
+    expect(readDataset(dir)!.index.jobs['list:lib']!.status).toBe('stale');
+    // And it recovers.
+    await run(dir, site());
+    expect(byId(dir).get('lib/c0')!.status).toBe('ok');
+    expect(byId(dir).get('lib')!.status).toBe('ok');
+  });
+
+  it('a half-empty answer is treated as a failure', async () => {
+    const dir = tempDir();
+    await run(dir, site());
+    const state = await run(dir, site(4));
+    expect(state.report).toMatchObject({ removed: 0, failed: 1 });
+    expect(state.report!.examples.failed[0]!.reason).toBe('only 4 of the previous 20 items');
+    expect(byId(dir).size).toBe(22);
+  });
+
+  it('updates one source or one kind and leaves the rest', async () => {
+    const dir = tempDir();
+    await run(dir, site());
+    const one = site();
+    expect((await run(dir, one, { source: 'other' })).total).toBe(1);
+    expect(one.asked).toEqual(['https://other.dev']);
+    const kind = site();
+    expect((await run(dir, kind, { kind: 'component' })).total).toBe(1);
+    expect(byId(dir).size).toBe(22);
+    await expect(run(dir, site(), { source: 'nope' })).rejects.toThrow('unknown source');
+  });
+
+  it('two updates at once: the second is refused and the data stays whole', async () => {
+    const dir = tempDir();
+    const slow: Fetcher = async (url, o) => (await new Promise((r) => setTimeout(r, 30)), site()(url, o));
+    const both = await Promise.allSettled([run(dir, slow), run(dir, slow)]);
+    expect(both.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect((both.find((r) => r.status === 'rejected') as PromiseRejectedResult).reason).toBeInstanceOf(Busy);
+    expect(byId(dir).size).toBe(22);
+    // The lock is released afterwards.
+    acquireLock(dir)();
+  });
+
+  it('a killed update leaves the old data, and the next run takes over where it stopped', async () => {
+    const dir = tempDir();
+    await run(dir, site());
+    const before = readFileSync(join(dir, 'index.json'), 'utf8');
+    // A real process that fetches all but one page, hangs, and gets killed.
+    const script = join(tempDir(), 'hang.mjs');
+    writeFileSync(script, `
+      import { update } from ${JSON.stringify(new URL('../dist/update.js', import.meta.url).href)};
+      const sources = ${JSON.stringify(sources)};
+      setInterval(() => {}, 1000);
+      await update({ dir: ${JSON.stringify(dir)}, sources, fetch: async (url) => {
+        if (url === 'https://other.dev') return new Promise(() => {});
+        if (url === 'https://lib.dev') return { url, status: 200, body: '<meta name="description" content="from the killed run">', contentType: 'text/html' };
+        return { url, status: 200, body: ${JSON.stringify(llms(20))}, contentType: 'text/plain' };
+      } });
+    `);
+    const child = spawn(process.execPath, [script], { stdio: 'ignore' });
+    const staging = join(dir, '.cache', 'staging');
+    const done = () => existsSync(staging) && readdirSync(staging).flatMap((d) => readdirSync(join(staging, d))).filter((f) => f.endsWith('.json')).length;
+    for (let i = 0; i < 200 && done() !== 2; i++) await new Promise((r) => setTimeout(r, 50));
+    expect(done()).toBe(2);
+    child.kill('SIGKILL');
+    await new Promise((r) => child.on('exit', r));
+    expect(readFileSync(join(dir, 'index.json'), 'utf8')).toBe(before);
+    expect(existsSync(join(dir, 'update.lock'))).toBe(true);
+
+    const fetch = site();
+    await run(dir, fetch);
+    expect(fetch.asked).toEqual(['https://other.dev']);
+    expect(byId(dir).get('lib')!.description).toBe('from the killed run');
+    expect(existsSync(staging) ? readdirSync(staging) : []).toEqual([]);
+  }, 20_000);
+
+  it('never writes an invalid dataset', async () => {
+    const dir = tempDir();
+    writeDataset(dir, [record('a')], {}, at);
+    expect(() => writeDataset(dir, [record('a'), record('b', { kind: 'nope' as never })], {}, at)).toThrow('invalid record b');
+    expect(readDataset(dir)!.records).toHaveLength(1);
+  });
+
+  it('uses the newer of the updated and the shipped data', () => {
+    const user = tempDir(), shipped = tempDir();
+    writeDataset(shipped, [record('a')], {}, '2026-02-01T00:00:00.000Z');
+    expect(activeDir(user, shipped)).toBe(shipped);
+    writeDataset(user, [record('a')], {}, '2026-03-01T00:00:00.000Z');
+    expect(activeDir(user, shipped)).toBe(user);
+    writeDataset(shipped, [record('a')], {}, '2026-04-01T00:00:00.000Z');
+    expect(activeDir(user, shipped)).toBe(shipped);
+  });
+
+  it('selects jobs by what they produced last time', () => {
+    const plan = { complete: true, jobs: [{ id: 'registry:@a', source: 's', kinds: ['component', 'block'] as const, run: async () => [] }] };
+    const seen = new Map([['registry:@a', new Set(['component' as const])]]);
+    expect(select(plan as never, { kind: 'block' }, seen)).toHaveLength(0);
+    expect(select(plan as never, { kind: 'block' }, new Map())).toHaveLength(1);
+    expect(select(plan as never, { source: '@a' }, seen)).toHaveLength(1);
+  });
+});
+

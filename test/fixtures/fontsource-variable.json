@@ -1,0 +1,13 @@
+{
+ "inter": {
+  "family": "Inter",
+  "axes": {
+   "wght": {
+    "min": "100",
+    "max": "900",
+    "default": "400",
+    "step": "1"
+   }
+  }
+ }
+}

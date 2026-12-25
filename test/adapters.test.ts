@@ -1,0 +1,239 @@
+import { describe, expect, it } from 'vitest';
+import { components, fetchComponentList, fromRepoTree, parseLlms, parseSitemap } from '../src/adapters/componentList.js';
+import { fontById, fontsourceFonts, parseFontshare, parseGoogle } from '../src/adapters/fonts.js';
+import { fromGraphql, fromRest, lookupRepos, repoOf } from '../src/adapters/github.js';
+import { parseIconify } from '../src/adapters/iconify.js';
+import { fetchPackage } from '../src/adapters/npm.js';
+import { parsePage } from '../src/adapters/page.js';
+import { condense, fetchRegistry, matchSource, parseDirectory, parseRegistry } from '../src/adapters/registry.js';
+import { sourceRecord } from '../src/adapters/source.js';
+import { FetchError } from '../src/net/http.js';
+import { invalid } from '../src/store.js';
+import type { Source } from '../src/types.js';
+import { context, fixture, json } from './helpers.js';
+
+const source = (over: Partial<Source> = {}): Source => ({ id: 'kobalte', name: 'Kobalte', url: 'https://kobalte.dev', kind: 'library', group: 'headless', adapter: 'component-list', ...over });
+const valid = (items: any[]) => {
+  for (const { provenanceUrl, ...item } of items) {
+    expect(invalid({ ...item, status: 'ok', fetchedAt: '2026-01-01T00:00:00.000Z', provenance: { adapter: 'x', job: 'y', url: provenanceUrl } })).toBeUndefined();
+  }
+};
+
+describe('shadcn registries', () => {
+  const registries = parseDirectory(json('registries.json'));
+
+  it('reads the directory and drops entries without a usable template', () => {
+    expect(registries.map((r) => r.name).sort()).toEqual(['@000h-cojeev', '@magicui']);
+    expect(parseDirectory([{ name: '@x', url: 'http://127.0.0.1/{name}.json' }, { name: 'bad', url: 'https://a.dev/{name}' }])).toEqual([]);
+  });
+
+  it('matches a registry to the catalog source on the same site', () => {
+    const magic = registries.find((r) => r.name === '@magicui')!;
+    expect(matchSource(magic, [source({ id: 'magic-ui', url: 'https://magicui.design' }), source()])?.id).toBe('magic-ui');
+    expect(matchSource(magic, [source()])).toBeUndefined();
+  });
+
+  it('turns index items into records with install command and no source code', async () => {
+    const ctx = context({ 'https://magicui.design/r/registry.json': fixture('registry.json') });
+    const items = await fetchRegistry(ctx, { id: '@magicui', namespace: '@magicui', template: 'https://magicui.design/r/{name}.json', source: { id: 'magic-ui', licence: 'MIT' } });
+    const card = items.find((i) => i.id === '@magicui/magic-card')!;
+    expect(card).toMatchObject({ kind: 'component', source: 'magic-ui', licence: 'MIT', attributes: { dependencies: ['motion'] } });
+    expect(card.links).toEqual({ registryItem: 'https://magicui.design/r/magic-card.json', install: 'npx shadcn@latest add @magicui/magic-card' });
+    expect(card.frameworks).toEqual([{ name: 'react', via: 'inferred' }]);
+    expect(JSON.stringify(items)).not.toContain('"files"');
+    valid(items);
+  });
+
+  it('skips demos, strips HTML and refuses a command made of shell syntax', () => {
+    const items = parseRegistry(
+      { items: [{ name: 'demo', type: 'registry:example' }, { name: 'x;rm -rf', type: 'registry:ui', description: '<img src=x onerror=1>Hi\u0007 there', dependencies: ['@kobalte/core'] }] },
+      { id: '@a', namespace: '@a', template: 'https://a.dev/r/{name}.json', source: { id: 's' } },
+      'https://a.dev/r/registry.json',
+    );
+    expect(items).toHaveLength(1);
+    expect(items[0]!.description).toBe('Hi there');
+    expect(items[0]!.links.install).toBeUndefined();
+    expect(items[0]!.frameworks?.[0]?.name).toBe('solid');
+  });
+
+  it('lists icons as one set and leaves out mirrors of other registries', () => {
+    const target = { id: '@i', namespace: '@i', template: 'https://i.dev/r/{name}.json', source: { id: 's' } };
+    const parse = (items: object[]) => parseRegistry({ items }, target, 'https://i.dev/r/registry.json');
+    const many = (description: (n: number) => string) => parse(Array.from({ length: 250 }, (_, n) => ({ name: `g${n}`, type: 'registry:ui', description: description(n) })));
+    const mixed = condense([...many((n) => `Animated shape ${n} icon for Vue`), ...parse([{ name: 'picker', type: 'registry:ui', description: 'A picker' }])], target);
+    expect(mixed.map((i) => i.id)).toEqual(['@i/picker', '@i/icons']);
+    expect(mixed[1]).toMatchObject({ kind: 'icon-set', attributes: { total: 250 } });
+    const whole = condense(many((n) => `drawing ${n}`), { ...target, description: '1,000 icons on one grid as React components' });
+    expect(whole).toHaveLength(1);
+    expect(condense(many((n) => `[other] thing ${n}`), target)).toEqual([]);
+    expect(condense(many((n) => `A card number ${n}`), target)).toHaveLength(250);
+    valid(mixed);
+  });
+
+  it('drops undescribed demos and preview links that do not load', async () => {
+    const index = JSON.stringify({ items: [
+      { name: 'card-demo', type: 'registry:page' },
+      { name: 'card', type: 'registry:ui', description: 'card', meta: { image: '/good.png' } },
+      { name: 'menu', type: 'registry:ui', meta: { image: '/gone.png' } },
+    ] });
+    const ctx = context({ 'https://a.dev/r/registry.json': index, 'https://a.dev/good.png': 'png' });
+    ctx.fetch = ((inner) => async (url: string, o?: object) => { const r = await inner(url, o); return url.endsWith('.png') ? { ...r, contentType: 'image/png' } : r; })(ctx.fetch);
+    const items = await fetchRegistry(ctx, { id: '@a', template: 'https://a.dev/r/{name}.json', source: { id: 's' } });
+    expect(items.map((i) => i.name)).toEqual(['card', 'menu']);
+    expect(items[0]!.description).toBeUndefined();
+    expect(items[0]!.images).toEqual([{ url: 'https://a.dev/good.png', type: 'preview' }]);
+    expect(items[1]!.images).toBeUndefined();
+  });
+
+  it('fails rather than returning nothing for a file that is not an index', () => {
+    expect(() => parseRegistry({ error: 'no' }, { id: 'a', template: 'https://a.dev/{name}', source: { id: 's' } }, 'u')).toThrow(FetchError);
+  });
+});
+
+describe('fonts', () => {
+  it('Google Fonts: weights, styles, subsets, Vietnamese', () => {
+    const fonts = parseGoogle(json('google-fonts.json'));
+    const inter = fonts.find((f) => f.id === 'google-fonts/inter')!;
+    expect(inter.attributes).toMatchObject({ vietnamese: true, variable: true });
+    expect(inter.attributes!.styles).toEqual(['normal', 'italic']);
+    expect(fonts.find((f) => f.name === 'Figtree')!.attributes!.vietnamese).toBe(false);
+    expect(inter.links.page).toBe('https://fonts.google.com/specimen/Inter');
+    valid(fonts);
+  });
+
+  it('Fontsource: licence and variable axes', async () => {
+    const fonts = await fontsourceFonts(context({ 'https://api.fontsource.org/v1/fonts': fixture('fontsource.json'), 'https://api.fontsource.org/v1/variable': fixture('fontsource-variable.json') }));
+    const inter = fonts.find((f) => f.id === 'fontsource/inter')!;
+    expect(inter.licence).toBe('OFL-1.1');
+    expect(inter.attributes).toMatchObject({ vietnamese: true, axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }] });
+    expect(inter.links.install).toBe('npm install @fontsource-variable/inter');
+    valid(fonts);
+  });
+
+  it('Fontshare: keeps the correction for families that claim Vietnamese without the glyphs', () => {
+    const fonts = parseFontshare(json('fontshare.json').fonts);
+    const satoshi = fonts.find((f) => f.id === 'fontshare/satoshi')!;
+    expect(String(json('fontshare.json').fonts.find((f: any) => f.slug === 'satoshi').languages)).toContain('Vietnamese');
+    expect(satoshi.attributes!.vietnamese).toBe(false);
+    expect(satoshi.attributes!.vietnameseNote).toContain('lack 92');
+    expect(satoshi.licence).toBe('ITF Free Font License');
+    expect((satoshi.attributes!.weights as number[]).every((w) => w >= 100 && w % 50 === 0)).toBe(true);
+    valid(fonts);
+  });
+
+  it('finds one family by name', async () => {
+    const ctx = context({ 'https://fonts.google.com/metadata/fonts': fixture('google-fonts.json') });
+    expect((await fontById(ctx, 'google', 'Be Vietnam Pro'))?.id).toBe('google-fonts/be-vietnam-pro');
+  });
+});
+
+describe('icons, npm, GitHub, pages', () => {
+  it('Iconify: one record per set, with sample image links', () => {
+    const sets = parseIconify(json('iconify.json'));
+    const lucide = sets.find((s) => s.id === 'iconify/lucide')!;
+    expect(lucide).toMatchObject({ kind: 'icon-set', licence: 'ISC' });
+    expect(lucide.images![0]!.url).toMatch(/^https:\/\/api\.iconify\.design\/lucide\/[a-z0-9-]+\.svg$/);
+    valid(sets);
+  });
+
+  it('npm: frameworks and ranges from peer dependencies', async () => {
+    const pkg = await fetchPackage(context({ 'https://registry.npmjs.org/virtua/latest': fixture('npm.json') }), 'virtua');
+    expect(pkg.version).toBeTruthy();
+    expect(pkg.frameworks!.map((f) => f.name)).toEqual(expect.arrayContaining(['react', 'vue', 'svelte', 'solid']));
+    expect(pkg.frameworks!.find((f) => f.name === 'solid')!.range).toBe(pkg.peerDependencies!['solid-js']);
+    await expect(fetchPackage(context({}), '../../etc')).rejects.toThrow('invalid package name');
+  });
+
+  it('GitHub: same fields from GraphQL and REST, and one query for many repositories', async () => {
+    const data = json('github-graphql.json').data.r0;
+    const a = fromGraphql(data);
+    const b = fromRest(json('github-rest.json'));
+    expect([a.fullName, a.licence, a.archived]).toEqual([b.fullName, b.licence, b.archived]);
+    expect(a.stars).toBeGreaterThan(0);
+    const ctx = context({ 'https://api.github.com/graphql': JSON.stringify({ data: { r0: data, r1: null } }) }, { githubToken: 't' });
+    const found = await lookupRepos(ctx, ['kobaltedev/kobalte', 'a/gone', 'not a repo']);
+    expect(found.get('kobaltedev/kobalte')).toMatchObject({ fullName: 'kobaltedev/kobalte' });
+    expect(found.get('a/gone')).toBeInstanceOf(FetchError);
+    expect((ctx.fetch as any).asked).toHaveLength(1);
+  });
+
+  it('GitHub without a token: stops asking once the limit is hit', async () => {
+    const ctx = context({ 'https://api.github.com/repos/a/b': new FetchError('blocked', 'HTTP 403', 403) });
+    const found = await lookupRepos(ctx, ['a/b', 'c/d']);
+    expect((found.get('c/d') as FetchError).message).toContain('without a token');
+    expect((ctx.fetch as any).asked).toHaveLength(1);
+  });
+
+  it('reads the repository out of package.json spellings', () => {
+    expect(repoOf('git+https://github.com/kobaltedev/kobalte.git')).toBe('kobaltedev/kobalte');
+    expect(repoOf('github:a/b')).toBe('a/b');
+    expect(repoOf('https://gitlab.com/a/b')).toBeUndefined();
+  });
+
+  it('pages: title, description and og:image made absolute; private image links dropped', () => {
+    const meta = parsePage(fixture('page.html'), 'https://kobalte.dev/');
+    expect(meta.title).toBeTruthy();
+    expect(meta.description).toContain('SolidJS');
+    expect(parsePage('<meta property="og:image" content="/a.png">', 'https://x.dev/y/').image).toBe('https://x.dev/a.png');
+    expect(parsePage('<meta property="og:image" content="http://192.168.0.1/a.png">', 'https://x.dev/').image).toBeUndefined();
+  });
+});
+
+describe('component lists', () => {
+  it('llms.txt: one record per component page, not changelogs', () => {
+    const items = components(parseLlms(fixture('llms.txt'), 'https://kobalte.dev/llms.txt'), source(), 'https://kobalte.dev/llms.txt');
+    expect(items.map((i) => i.id)).toContain('kobalte/accordion');
+    expect(items.every((i) => !i.id.includes('changelog'))).toBe(true);
+    valid(items);
+  });
+
+  it('falls back to the sitemap', async () => {
+    const ctx = context({ 'https://zagjs.com/sitemap.xml': '<?xml version="1.0"?>' + fixture('sitemap.xml') });
+    const items = await fetchComponentList(ctx, source({ id: 'zag', url: 'https://zagjs.com' }));
+    expect(items.map((i) => i.id)).toContain('zag/accordion');
+    expect(parseSitemap(fixture('sitemap.xml')).length).toBeGreaterThan(items.length);
+  });
+
+  it('reads Mantine and per-component llms links', () => {
+    const items = components(parseLlms('- [Button](/llms/core-button.md)\n- [Dialog](/docs/components/dialog/llms.txt)', 'https://kobalte.dev/llms.txt'), source(), 'https://kobalte.dev/llms.txt');
+    expect(items.map((i) => i.id)).toEqual(['kobalte/button', 'kobalte/dialog']);
+  });
+
+  it('falls back to the documentation folder of the repository', async () => {
+    const paths = ['apps/docs/content/components/DatePicker.mdx', 'docs/components/tabs/index.md', 'docs/components/menu.md', 'docs/zh-CN/components/x.md', 'src/components/button.tsx'];
+    expect(fromRepoTree(paths, source(), 'a/b').map((i) => i.name)).toEqual(['Date Picker', 'Tabs', 'Menu']);
+    const ctx = context({ 'https://api.github.com/repos/a/b/git/trees/HEAD?recursive=1': JSON.stringify({ tree: paths.map((path) => ({ path, type: 'blob' })) }) });
+    const items = await fetchComponentList(ctx, source({ url: 'https://github.com/a/b', repo: 'a/b' }));
+    expect(items).toHaveLength(3);
+    valid(items);
+  });
+
+  it('gives nothing for a site without a list, but says when it was refused', async () => {
+    expect(await fetchComponentList(context({}), source())).toEqual([]);
+    const blocked = context({ 'https://kobalte.dev/llms.txt': new FetchError('blocked', 'HTTP 403', 403) });
+    await expect(fetchComponentList(blocked, source())).rejects.toThrow('403');
+  });
+});
+
+describe('source records', () => {
+  const noRepo = async () => undefined;
+
+  it('combines page, npm and repository, and takes the repository from the package', async () => {
+    const ctx = context({ 'https://kobalte.dev': fixture('page.html'), 'https://registry.npmjs.org/virtua/latest': fixture('npm.json') });
+    const repos: string[] = [];
+    const record = await sourceRecord(ctx, source({ npm: ['virtua'], note: 'Ghi chú' }), async (r) => (repos.push(r), fromRest(json('github-rest.json'))));
+    expect(repos).toEqual(['inokawa/virtua']);
+    expect(record).toMatchObject({ status: 'ok', links: { install: 'npm install virtua' } });
+    expect(record.attributes!.stars).toBeGreaterThan(0);
+    expect(invalid(record)).toBeUndefined();
+  });
+
+  it('a source that cannot be read stays, with the reason and nothing made up', async () => {
+    const ctx = context({ 'https://kobalte.dev': new FetchError('blocked', 'HTTP 403 from kobalte.dev', 403) });
+    const record = await sourceRecord(ctx, source(), noRepo);
+    expect(record).toMatchObject({ status: 'blocked', statusReason: 'page: HTTP 403 from kobalte.dev' });
+    expect(record.description).toBeUndefined();
+    expect(record.images).toBeUndefined();
+    expect((await sourceRecord(context({}), source({ url: undefined }), noRepo)).statusReason).toBe('no URL in the catalog');
+  });
+});

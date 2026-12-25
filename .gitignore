@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.cache/
+*.log
+.DS_Store
+data/update-state.json
+data/update.lock*
+data/update.log
+data/*.tmp

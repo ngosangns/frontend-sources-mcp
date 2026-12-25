@@ -1,0 +1,44 @@
+{
+ "name": "virtua",
+ "version": "0.56.1",
+ "description": "A zero-config, fast and small virtual list, grid and masonry component for React, Vue, Solid, Svelte and Angular.",
+ "license": "MIT",
+ "keywords": [
+  "react",
+  "react-component",
+  "vue",
+  "solid",
+  "svelte",
+  "angular",
+  "ui",
+  "headless",
+  "list",
+  "grid",
+  "table",
+  "flex",
+  "masonry",
+  "scroll",
+  "scroller",
+  "scrolling",
+  "virtual",
+  "virtualized",
+  "virtualization",
+  "infinite",
+  "windowing"
+ ],
+ "peerDependencies": {
+  "vue": ">=3.2",
+  "react": ">=16.14.0",
+  "svelte": ">=5.0",
+  "solid-js": ">=2.0",
+  "react-dom": ">=16.14.0",
+  "@solidjs/web": ">=2.0",
+  "@angular/core": ">=20.0.0",
+  "@angular/common": ">=20.0.0"
+ },
+ "repository": {
+  "url": "git+https://github.com/inokawa/virtua.git",
+  "type": "git"
+ },
+ "homepage": "https://github.com/inokawa/virtua#readme"
+}

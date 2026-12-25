@@ -1,0 +1,78 @@
+export const KINDS = [
+  'registry', 'component', 'block', 'template', 'layout', 'hook', 'theme', 'util', 'font', 'font-provider',
+  'icon-set', 'library', 'tool', 'skill', 'inspiration', 'other',
+] as const;
+export type Kind = (typeof KINDS)[number];
+
+export const STATUSES = ['ok', 'stale', 'blocked', 'error'] as const;
+export type Status = (typeof STATUSES)[number];
+export const PRICES = ['free', 'freemium', 'paid'] as const;
+export type Price = (typeof PRICES)[number];
+
+export interface Framework { name: string; range?: string; via?: 'catalog' | 'peer' | 'inferred' }
+export interface Image { url: string; type: 'og' | 'preview' | 'social' | 'sample' }
+export interface Links { page?: string; docs?: string; repo?: string; registryItem?: string; install?: string; npm?: string; css?: string }
+
+export interface CatalogRecord {
+  id: string;
+  name: string;
+  title?: string;
+  description?: string;
+  kind: Kind;
+  /** Id of the entry in sources.json the record belongs to. */
+  source: string;
+  category?: string;
+  tags?: string[];
+  frameworks?: Framework[];
+  attributes?: Record<string, unknown>;
+  images?: Image[];
+  links: Links;
+  licence?: string;
+  price?: Price;
+  status: Status;
+  statusReason?: string;
+  fetchedAt: string;
+  provenance: { adapter: string; job: string; url?: string };
+}
+
+export type Adapter =
+  | 'registry-directory' | 'shadcn-registry' | 'component-list' | 'google-fonts' | 'google-font-family'
+  | 'fontsource' | 'fontshare' | 'fontshare-family' | 'iconify' | 'page';
+
+export interface Source {
+  id: string;
+  name: string;
+  url?: string;
+  kind: Kind;
+  group: string;
+  adapter: Adapter;
+  repo?: string;
+  npm?: string[];
+  frameworks?: Framework[];
+  licence?: string;
+  price?: Price;
+  /** Note from the hand-written catalog (Vietnamese). */
+  note?: string;
+  /** Vietnamese support as checked in the catalog (fonts). */
+  vietnamese?: boolean;
+  /** Overrides for adapters: a registry URL template with {name}, or a page that lists components. */
+  registry?: string;
+  list?: string;
+}
+
+export interface Index {
+  schemaVersion: 1;
+  generatedAt: string;
+  counts: Record<string, number>;
+  total: number;
+  files: { path: string; sha256: string; count: number; bytes: number }[];
+  jobs: Record<string, JobState>;
+}
+
+export interface JobState {
+  source: string;
+  status: Status;
+  reason?: string;
+  fetchedAt: string;
+  count: number;
+}

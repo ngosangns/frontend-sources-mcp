@@ -1,0 +1,334 @@
+{
+ "count": 3,
+ "has_more": false,
+ "fonts": [
+  {
+   "id": "b1053935-ce3e-46a0-9eef-a1b74337212c",
+   "name": "Kihim",
+   "version": "1.0",
+   "script": "latin",
+   "features": [],
+   "category": "Display",
+   "languages": null,
+   "is_new": false,
+   "inserted_at": "2021-10-09T11:03:29Z",
+   "publisher": {
+    "name": "Indian Type Foundry"
+   },
+   "trials_enabled": true,
+   "native_name": null,
+   "is_shortlisted": null,
+   "is_hot": false,
+   "is_top": false,
+   "related_families": null,
+   "views": 1667,
+   "views_recent": 208,
+   "slug": "kihim",
+   "font_tags": [
+    {
+     "name": "Posters"
+    },
+    {
+     "name": "Magazines"
+    },
+    {
+     "name": "Experimental"
+    },
+    {
+     "name": "Banners"
+    }
+   ],
+   "designers": [
+    {
+     "name": "Rocky Malaviya"
+    }
+   ],
+   "display_publisher_as_designer": true,
+   "license_type": "itf_ffl",
+   "show_latin_metrics": true,
+   "story": "\nKihim in a single-weight display typeface. It is grid-based design – and a very decorative one at that. All of its letterforms are set on an extreme angle. The ‘tops’ and ‘bottoms’ of each stroke reflect that angle, giving the typeface a ‘rotalic’ feeling, as if each letterform was rotated clockwise. Designed by Hitesh Malaviya, Kilhim is his interpretations of the late artist Nasreen Mohamedi’s drawings and photographs. Through the interplay of light and shadows, her work explored the creation",
+   "axes": [],
+   "styles": [
+    {
+     "default": true,
+     "id": "b7fd9c34-6a2e-472c-b4e4-dde4e7185aeb",
+     "file": "//cdn.fontshare.com/wf/KOGNLTCKMHYTVPJIEQEW4B7BPUKAQGXM/XLAHRPYFN6ZW2PAIAUG3R33QFYFJN5QB/4TN7YRXJ3XQYLUTKR4IXYSO62CQLPOJO",
+     "weight": {
+      "label": "Regular",
+      "name": "Regular",
+      "number": 400,
+      "weight": 400,
+      "native_name": null
+     },
+     "properties": {
+      "ascending_leading": 800,
+      "body_height": null,
+      "cap_height": 748,
+      "descending_leading": -248,
+      "max_char_width": 1395,
+      "x_height": 500,
+      "y_max": 990,
+      "y_min": -354
+     },
+     "is_variable": false,
+     "is_italic": false
+    }
+   ]
+  },
+  {
+   "id": "b37c8f3a-5635-4b57-9628-06c6cd25d7e3",
+   "name": "General Sans",
+   "version": "1.0",
+   "script": "latin",
+   "features": [],
+   "category": "Sans",
+   "languages": "Afar, Afrikaans, Albanian, Aranese, Aromanian, Aymara, Azeri (Latin), Basque, Bemba, Bislama, Bosnian, Breton, Catalan, Chamorro, Cheyenne, Chichewa, Chuukese, Cofán, Cornish, Crimean Tatar, Croatian, Czech, Danish, Dutch, English, Esperanto, Estonian, Faroese, Fijian, Finnish, French, Frisian, Friulian, Ga, Galician, Ganda, German, Gikuyu, Greenlandic, Guaraní, Guarani, Gwich’in, Haitian, Hawaiian, Hungarian, Icelandic, Ido, Igbo, Indonesian, Interlingua, Irish Gaelic, Italian, Javanese, Karelian, Kashubian, Kinyarwanda, Kiribati, Kirundi, Kituba, Kurdish (Latin), Ladin, Latvian, Lithuanian, Luxemburgish, Malagasy, Malay, Maltese, Maninka, Manx, Māori, Marshallese, Náhuatl, Nauruan, Navajo, Ndebele (Northern), Ndebele (Southern), Norfuk, Norn, Norwegian (Bokmål), Norwegian (Nynorsk), Nyanja, Occitan, Oromo, Otomi, Palauan, Papiamento, Pedi, Polish, Portuguese, Quechua, Rarotongan, Rhaeto-Romanic, Romaji, Romani, Romanian, Sámi (Inari), Sámi (Lule), Sámi (Northern), Sámi (Southern), Samoan, Sango, Sardinian, Scottish Gaelic, Serbian (Latin), Seychelles Creole, Shona, Silesian, Slovak, Slovene, Somali (Latin), Sorbian, Sotho, Spanish, Swahili, Swati, Swedish, Tagalog (Filipino), Tahitian, Tetum, Tok Pisin, Tokelauan, Tongan, Tsonga, Tswana, Turkish, Tuvalu, Twi, Ulithian, Umbundu, Veps, Vietnamese, Welsh, Wolof, Xhosa, Zulu",
+   "is_new": false,
+   "inserted_at": "2021-03-12T20:35:03Z",
+   "publisher": {
+    "name": "Indian Type Foundry"
+   },
+   "trials_enabled": true,
+   "native_name": null,
+   "is_shortlisted": null,
+   "is_hot": true,
+   "is_top": true,
+   "related_families": null,
+   "views": 59299,
+   "views_recent": 4403,
+   "slug": "general-sans",
+   "font_tags": [
+    {
+     "name": "Branding"
+    },
+    {
+     "name": "Logos"
+    },
+    {
+     "name": "Poster"
+    },
+    {
+     "name": "Websites"
+    }
+   ],
+   "designers": [
+    {
+     "name": "Frode Helland"
+    }
+   ],
+   "display_publisher_as_designer": true,
+   "license_type": "itf_ffl",
+   "show_latin_metrics": true,
+   "story": "<div>General Sans is a rationalist sans serif typeface. Its letterforms feel like the France of the 1950s; they are very orderly, but also a bit spritely. The letters’ apertures are very small, making the counter-forms in typeface feel like they are being completely enclosed within their surrounding characters. The General Sans family comes in twelve weights ranging from Extralight to Bold with complementary italics .<br><br>The lowercase letters’ ascenders rise up to the exact height of the top",
+   "axes": [
+    {
+     "name": "wght",
+     "property": "wght",
+     "range_left": 200.0,
+     "range_right": 700.0,
+     "range_default": 600.0
+    }
+   ],
+   "styles": [
+    {
+     "default": false,
+     "id": "69b37f2d-2393-405f-acd6-ebada909d55d",
+     "file": "//cdn.fontshare.com/wf/FSGJYPLPXRLVZAZIVVF74LDN3Q3S2WUF/S5KG2IZFL42XIGI5UEGBWGDAYOGDCUXQ/XC3ORZWTJXPLYORAWMH6ZXES6GBV3W5L",
+     "weight": {
+      "label": "Extralight",
+      "name": "Extralight",
+      "number": 200,
+      "weight": 200,
+      "native_name": null
+     },
+     "properties": {
+      "ascending_leading": 1010,
+      "body_height": null,
+      "cap_height": 718,
+      "descending_leading": -193,
+      "max_char_width": 1739,
+      "x_height": 523,
+      "y_max": 1010,
+      "y_min": -240
+     },
+     "is_variable": false,
+     "is_italic": false
+    },
+    {
+     "default": false,
+     "id": "5e809a1a-1fef-486a-8cf7-2fa7f515a2f5",
+     "file": "//cdn.fontshare.com/wf/SK6LO24VHSNCBK22HPNN754CZCVWE5MG/45SGHCAPKETU6PVYRSN24BZ6542XVEO7/2RR4C66MFQLZHNGTYR4MOLXHMBDI4GH5",
+     "weight": {
+      "label": "Extralight Italic",
+      "name": "ExtralightItalic",
+      "number": 201,
+      "weight": 200,
+      "native_name": null
+     },
+     "properties": {
+      "ascending_leading": 1010,
+      "body_height": null,
+      "cap_height": 718,
+      "descending_leading": -193,
+      "max_char_width": 1819,
+      "x_height": 523,
+      "y_max": 1010,
+      "y_min": -240
+     },
+     "is_variable": false,
+     "is_italic": true
+    },
+    {
+     "default": false,
+     "id": "9a4a3e92-230a-4aee-aada-14e98faa270e",
+     "file": "//cdn.fontshare.com/wf/HFTXPYOBEE22ON2ZH2TDSTBQLGERA7LU/4AOH2PGTMHZO2YX5HMTOAV52ONC3WIXE/TW4KNQIPR4LNP4I6I6C6HKQ23B2EQAU5",
+     "weight": {
+      "label": "Light",
+      "name": "Light",
+      "number": 300,
+      "weight": 300,
+      "native_name": null
+     },
+     "properties": {
+      "ascending_leading": 1010,
+      "body_height": null,
+      "cap_height": 718,
+      "descending_leading": -193,
+      "max_char_width": 1739,
+      "x_height": 524,
+      "y_max": 1010,
+      "y_min": -240
+     },
+     "is_variable": false,
+     "is_italic": false
+    }
+   ]
+  },
+  {
+   "id": "20e9fcdc-1e41-4559-a43d-1ede0adc8896",
+   "name": "Satoshi",
+   "version": "1.0",
+   "script": "latin",
+   "features": [],
+   "category": "Sans",
+   "languages": "Afar, Afrikaans, Albanian, Aranese, Aromanian, Aymara, Azeri (Latin), Basque, Bemba, Bislama, Bosnian, Breton, Catalan, Chamorro, Cheyenne, Chichewa, Chuukese, Cofán, Cornish, Crimean Tatar, Croatian, Czech, Danish, Dutch, English, Esperanto, Estonian, Faroese, Fijian, Finnish, French, Frisian, Friulian, Ga, Galician, Ganda, German, Gikuyu, Greenlandic, Guaraní, Guarani, Gwich’in, Haitian, Hawaiian, Hungarian, Icelandic, Ido, Igbo, Indonesian, Interlingua, Irish Gaelic, Italian, Javanese, Karelian, Kashubian, Kinyarwanda, Kiribati, Kirundi, Kituba, Kurdish (Latin), Ladin, Latvian, Lithuanian, Luxemburgish, Malagasy, Malay, Maltese, Maninka, Manx, Māori, Marshallese, Náhuatl, Nauruan, Navajo, Ndebele (Northern), Ndebele (Southern), Norfuk, Norn, Norwegian (Bokmål), Norwegian (Nynorsk), Nyanja, Occitan, Oromo, Otomi, Palauan, Papiamento, Pedi, Polish, Portuguese, Quechua, Rarotongan, Rhaeto-Romanic, Romaji, Romani, Romanian, Sámi (Inari), Sámi (Lule), Sámi (Northern), Sámi (Southern), Samoan, Sango, Sardinian, Scottish Gaelic, Serbian (Latin), Seychelles Creole, Shona, Silesian, Slovak, Slovene, Somali (Latin), Sorbian, Sotho, Spanish, Swahili, Swati, Swedish, Tagalog (Filipino), Tahitian, Tetum, Tok Pisin, Tokelauan, Tongan, Tsonga, Tswana, Turkish, Tuvalu, Twi, Ulithian, Umbundu, Veps, Vietnamese, Welsh, Wolof, Xhosa, Zulu",
+   "is_new": false,
+   "inserted_at": "2021-03-12T20:49:05Z",
+   "publisher": {
+    "name": "Indian Type Foundry"
+   },
+   "trials_enabled": true,
+   "native_name": null,
+   "is_shortlisted": null,
+   "is_hot": true,
+   "is_top": true,
+   "related_families": null,
+   "views": 108818,
+   "views_recent": 10519,
+   "slug": "satoshi",
+   "font_tags": [
+    {
+     "name": "Logos"
+    },
+    {
+     "name": "Magazines"
+    },
+    {
+     "name": "Branding"
+    }
+   ],
+   "designers": [
+    {
+     "name": "Deni Anggara"
+    }
+   ],
+   "display_publisher_as_designer": true,
+   "license_type": "itf_ffl",
+   "show_latin_metrics": true,
+   "story": "<div>Satoshi is a modernist sans serif typeface. Its design combines typically grotesk-style letterforms, with some characters that are quite geometrically-designed. In terms of its appearance, Satoshi was inspired by Modernism and Industrial-Era graphic and typographic design. The family has tem weights on offer, ranging from Light to Black with complimentary italics. It is an excellent choice for use in branding, editorial, and poster design.<br><br>Satoshi’s lowercase ‘a’ and ‘g’ are double-s",
+   "axes": [
+    {
+     "name": "wght",
+     "property": "wght",
+     "range_left": 300.0,
+     "range_right": 900.0,
+     "range_default": 900.0
+    }
+   ],
+   "styles": [
+    {
+     "default": false,
+     "id": "74ea4f7a-0afa-47d6-bcc8-57a3a6d9cee6",
+     "file": "//cdn.fontshare.com/wf/D7WD5OXZFWQ5T76HSPWAC7MNKAJXE2YG/LUGNSPO5YC34ABNB2O6K7AFDSOJZT56V/WNDVG7O66ENLOD43GS7FBUCC4KMT5OM2",
+     "weight": {
+      "label": "Light",
+      "name": "Light",
+      "number": 300,
+      "weight": 300,
+      "native_name": null
+     },
+     "properties": {
+      "ascending_leading": 1010,
+      "body_height": null,
+      "cap_height": 710,
+      "descending_leading": -203,
+      "max_char_width": 1739,
+      "x_height": 480,
+      "y_max": 1010,
+      "y_min": -240
+     },
+     "is_variable": false,
+     "is_italic": false
+    },
+    {
+     "default": false,
+     "id": "5cd80048-d120-4367-be51-e1ed207eaa62",
+     "file": "//cdn.fontshare.com/wf/BRQAKSEW34X5RMZXKNWSVNXMNXSLSG6X/DOBF42XRXCZ2WDWJNNFFNBHBHYFWLRQD/MVBFGLEMN2LQF4RKXAFO4YZFKXTEZ7FQ",
+     "weight": {
+      "label": "Light Italic",
+      "name": "LightItalic",
+      "number": 301,
+      "weight": 300,
+      "native_name": null
+     },
+     "properties": {
+      "ascending_leading": 1010,
+      "body_height": null,
+      "cap_height": 710,
+      "descending_leading": -202,
+      "max_char_width": 1811,
+      "x_height": 480,
+      "y_max": 1010,
+      "y_min": -240
+     },
+     "is_variable": false,
+     "is_italic": true
+    },
+    {
+     "default": false,
+     "id": "f76802dd-00eb-4073-b8bd-95c3827a1b55",
+     "file": "//cdn.fontshare.com/wf/TTX2Z3BF3P6Y5BQT3IV2VNOK6FL22KUT/7QYRJOI3JIMYHGY6CH7SOIFRQLZOLNJ6/KFIAZD4RUMEZIYV6FQ3T3GP5PDBDB6JY",
+     "weight": {
+      "label": "Regular",
+      "name": "Regular",
+      "number": 400,
+      "weight": 400,
+      "native_name": null
+     },
+     "properties": {
+      "ascending_leading": 1010,
+      "body_height": null,
+      "cap_height": 716,
+      "descending_leading": -211,
+      "max_char_width": 1739,
+      "x_height": 484,
+      "y_max": 1026,
+      "y_min": -240
+     },
+     "is_variable": false,
+     "is_italic": false
+    }
+   ]
+  }
+ ]
+}

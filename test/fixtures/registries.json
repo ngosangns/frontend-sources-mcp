@@ -1,0 +1,70 @@
+[
+ {
+  "name": "@000h-cojeev",
+  "homepage": "https://cojeev.com/ui",
+  "url": "https://cojeev.com/ui/r/{name}.json",
+  "description": "Expressive React components with organic shapes, purposeful motion, and source you can make your own.",
+  "health": {
+   "schemaVersion": 1,
+   "scoreVersion": 1,
+   "status": "healthy",
+   "statusReason": {
+    "code": "healthy_thresholds",
+    "message": "Recent checks are within healthy thresholds"
+   },
+   "score": 98.814,
+   "breakdown": {
+    "reliability": 44.614,
+    "correctness": 24.987,
+    "installability": 19.213,
+    "hygiene": 10
+   },
+   "availability7d": 0.988445,
+   "availability30d": 0.996929,
+   "monitoringLimited": false,
+   "firstObservedAt": "2026-09-16T13:27:41.326Z",
+   "checkedAt": "2026-12-25T19:20:36.921Z",
+   "lastSuccessfulCheck": "2026-12-25T19:20:36.921Z",
+   "hidden": false
+  },
+  "ranking": {
+   "version": 1,
+   "score": 99.051,
+   "itemCount": 1876
+  }
+ },
+ {
+  "name": "@magicui",
+  "homepage": "https://magicui.design",
+  "url": "https://magicui.design/r/{name}",
+  "description": "UI Library for Design Engineers. 150+ free and open-source animated components and effects built with React, Typescript, Tailwind CSS, and Motion. Perfect companion for shadcn/ui.",
+  "health": {
+   "schemaVersion": 1,
+   "scoreVersion": 1,
+   "status": "healthy",
+   "statusReason": {
+    "code": "healthy_thresholds",
+    "message": "Recent checks are within healthy thresholds"
+   },
+   "score": 98.751,
+   "breakdown": {
+    "reliability": 44.614,
+    "correctness": 24.924,
+    "installability": 19.213,
+    "hygiene": 10
+   },
+   "availability7d": 0.988445,
+   "availability30d": 0.996929,
+   "monitoringLimited": false,
+   "firstObservedAt": "2026-08-24T13:16:42.410Z",
+   "checkedAt": "2026-12-25T19:20:36.921Z",
+   "lastSuccessfulCheck": "2026-12-25T19:20:36.921Z",
+   "hidden": false
+  },
+  "ranking": {
+   "version": 1,
+   "score": 97.34,
+   "itemCount": 298
+  }
+ }
+]

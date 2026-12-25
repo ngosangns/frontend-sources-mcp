@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ngosangns/frontend-sources-mcp/schema/record.schema.json",
+  "title": "Catalog record",
+  "description": "One thing in the catalog: a source, or an item a source publishes. Every data file is a JSON array of these.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "kind", "source", "links", "status", "fetchedAt", "provenance"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Stable between runs. Source records use the id from sources.json; items use <registry or provider>/<name>." },
+    "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "title": { "type": "string", "maxLength": 200 },
+    "description": { "type": "string", "maxLength": 300, "description": "As the source gives it, HTML stripped and cut." },
+    "kind": { "enum": ["registry", "component", "block", "template", "layout", "hook", "theme", "util", "font", "font-provider", "icon-set", "library", "tool", "skill", "inspiration", "other"] },
+    "source": { "type": "string", "minLength": 1, "description": "Id of the entry in sources.json." },
+    "category": { "type": "string", "maxLength": 200 },
+    "tags": { "type": "array", "items": { "type": "string", "maxLength": 200 } },
+    "frameworks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string" },
+          "range": { "type": "string", "maxLength": 100, "description": "Semver range, when known." },
+          "via": { "enum": ["catalog", "peer", "inferred"], "description": "catalog: the hand-written list; peer: npm dependencies; inferred: from registry item dependencies and file names." }
+        }
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "description": "Depends on the kind. Components: type, dependencies, registryDependencies, registry. Fonts: weights, styles, axes, subsets, variable, vietnamese. Libraries: package, version, peerDependencies, stars, pushedAt, archived.",
+      "properties": {
+        "catalogNote": { "type": "string" },
+        "dependencies": { "type": "array", "items": { "type": "string" } },
+        "registryDependencies": { "type": "array", "items": { "type": "string" } },
+        "weights": { "type": "array", "items": { "type": "number" } },
+        "styles": { "type": "array", "items": { "type": "string" } },
+        "subsets": { "type": "array", "items": { "type": "string" } },
+        "axes": {
+          "type": "array",
+          "items": { "type": "object", "required": ["tag"], "properties": { "tag": { "type": "string" }, "min": { "type": "number" }, "max": { "type": "number" }, "default": { "type": "number" } } }
+        },
+        "variable": { "type": "boolean" },
+        "vietnamese": { "type": "boolean" },
+        "version": { "type": "string" },
+        "peerDependencies": { "type": "object", "additionalProperties": { "type": "string" } },
+        "stars": { "type": "integer", "minimum": 0 },
+        "archived": { "type": "boolean" }
+      }
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "type"],
+        "properties": { "url": { "type": "string", "pattern": "^https?://" }, "type": { "enum": ["og", "preview", "social", "sample"] } }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page": { "type": "string", "pattern": "^https?://" },
+        "docs": { "type": "string", "pattern": "^https?://" },
+        "repo": { "type": "string", "pattern": "^https?://" },
+        "registryItem": { "type": "string", "pattern": "^https?://" },
+        "css": { "type": "string", "pattern": "^https?://" },
+        "npm": { "type": "string", "pattern": "^https?://" },
+        "install": { "type": "string", "maxLength": 500, "description": "Command to install. Text from a feed: read it before running it." }
+      }
+    },
+    "licence": { "type": "string", "maxLength": 120 },
+    "price": { "enum": ["free", "freemium", "paid"] },
+    "status": { "enum": ["ok", "stale", "blocked", "error"], "description": "stale: the last fetch failed or looked half-empty and this is the previous data." },
+    "statusReason": { "type": "string", "maxLength": 600 },
+    "fetchedAt": { "type": "string", "format": "date-time", "description": "When this content was fetched. An update that finds it unchanged keeps the value; index.json has the last check of each job." },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapter", "job"],
+      "properties": { "adapter": { "type": "string" }, "job": { "type": "string" }, "url": { "type": "string" } }
+    }
+  }
+}

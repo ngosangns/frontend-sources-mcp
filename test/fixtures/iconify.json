@@ -1,0 +1,58 @@
+{
+ "lucide": {
+  "name": "Lucide",
+  "total": 2204,
+  "author": {
+   "name": "Lucide Contributors",
+   "url": "https://github.com/lucide-icons/lucide"
+  },
+  "license": {
+   "title": "ISC",
+   "spdx": "ISC",
+   "url": "https://github.com/lucide-icons/lucide/blob/main/LICENSE"
+  },
+  "samples": [
+   "circle-check",
+   "award",
+   "house",
+   "check",
+   "mountain",
+   "chevron-up"
+  ],
+  "height": 24,
+  "category": "UI 24px",
+  "tags": [
+   "Precise Shapes",
+   "Has Padding",
+   "Uses Stroke"
+  ],
+  "palette": false
+ },
+ "material-symbols": {
+  "name": "Material Symbols",
+  "total": 15828,
+  "author": {
+   "name": "Google",
+   "url": "https://github.com/google/material-design-icons"
+  },
+  "license": {
+   "title": "Apache 2.0",
+   "spdx": "Apache-2.0",
+   "url": "https://github.com/google/material-design-icons/blob/master/LICENSE"
+  },
+  "samples": [
+   "downloading",
+   "privacy-tip",
+   "filter-drama-outline",
+   "assignment-ind",
+   "monitoring",
+   "desktop-access-disabled-outline-sharp"
+  ],
+  "height": 24,
+  "category": "Material",
+  "tags": [
+   "Has Padding"
+  ],
+  "palette": false
+ }
+}

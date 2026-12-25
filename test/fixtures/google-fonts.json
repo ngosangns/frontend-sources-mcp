@@ -1,0 +1,472 @@
+{
+ "familyMetadataList": [
+  {
+   "family": "ABeeZee",
+   "displayName": null,
+   "category": "Sans Serif",
+   "stroke": "Sans Serif",
+   "classifications": [],
+   "size": 46514,
+   "subsets": [
+    "menu",
+    "latin",
+    "latin-ext"
+   ],
+   "fonts": {
+    "400": {
+     "thickness": 5,
+     "slant": 1,
+     "width": 7,
+     "lineHeight": 1.182
+    },
+    "400i": {
+     "thickness": 5,
+     "slant": 4,
+     "width": 7,
+     "lineHeight": 1.182
+    }
+   },
+   "axes": [],
+   "designers": [
+    "Anja Meiners"
+   ],
+   "lastModified": "2025-09-08",
+   "dateAdded": "2012-09-30",
+   "popularity": 141,
+   "trending": 1106,
+   "defaultSort": 190,
+   "androidFragment": null,
+   "isNoto": false,
+   "colorCapabilities": [],
+   "primaryScript": "",
+   "primaryLanguage": "",
+   "isOpenSource": true,
+   "isBrandFont": false,
+   "languages": []
+  },
+  {
+   "family": "Be Vietnam Pro",
+   "displayName": null,
+   "category": "Sans Serif",
+   "stroke": "Sans Serif",
+   "classifications": [],
+   "size": 136123,
+   "subsets": [
+    "menu",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "fonts": {
+    "100": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "100i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "200": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "200i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "300": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "300i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "400": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "400i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "500": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "500i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "600": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "600i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "700": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "700i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "800": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "800i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "900": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    },
+    "900i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.265
+    }
+   },
+   "axes": [],
+   "designers": [
+    "Lâm Bảo",
+    "Tony Le",
+    "ViệtAnh Nguyễn"
+   ],
+   "lastModified": "2025-09-08",
+   "dateAdded": "2021-06-13",
+   "popularity": 114,
+   "trending": 732,
+   "defaultSort": 154,
+   "androidFragment": null,
+   "isNoto": false,
+   "colorCapabilities": [],
+   "primaryScript": "",
+   "primaryLanguage": "",
+   "isOpenSource": true,
+   "isBrandFont": false,
+   "languages": []
+  },
+  {
+   "family": "Figtree",
+   "displayName": null,
+   "category": "Sans Serif",
+   "stroke": "Sans Serif",
+   "classifications": [],
+   "size": 62672,
+   "subsets": [
+    "menu",
+    "latin",
+    "latin-ext"
+   ],
+   "fonts": {
+    "300": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "300i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "400": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "400i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "500": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "500i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "600": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "600i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "700": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "700i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "800": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "800i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "900": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    },
+    "900i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2
+    }
+   },
+   "axes": [
+    {
+     "tag": "wght",
+     "min": 300.0,
+     "max": 900.0,
+     "defaultValue": 400.0
+    }
+   ],
+   "designers": [
+    "Erik Kennedy"
+   ],
+   "lastModified": "2025-09-11",
+   "dateAdded": "2022-07-21",
+   "popularity": 25,
+   "trending": 1071,
+   "defaultSort": 36,
+   "androidFragment": null,
+   "isNoto": false,
+   "colorCapabilities": [],
+   "primaryScript": "",
+   "primaryLanguage": "",
+   "isOpenSource": true,
+   "isBrandFont": false,
+   "languages": []
+  },
+  {
+   "family": "Inter",
+   "displayName": null,
+   "category": "Sans Serif",
+   "stroke": "Sans Serif",
+   "classifications": [],
+   "size": 891586,
+   "subsets": [
+    "menu",
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "fonts": {
+    "100": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "100i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "200": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "200i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "300": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "300i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "400": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "400i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "500": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "500i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "600": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "600i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "700": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "700i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "800": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "800i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "900": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    },
+    "900i": {
+     "thickness": null,
+     "slant": null,
+     "width": null,
+     "lineHeight": 1.2099609375
+    }
+   },
+   "axes": [
+    {
+     "tag": "opsz",
+     "min": 14.0,
+     "max": 32.0,
+     "defaultValue": 14.0
+    },
+    {
+     "tag": "wght",
+     "min": 100.0,
+     "max": 900.0,
+     "defaultValue": 400.0
+    }
+   ],
+   "designers": [
+    "Rasmus Andersson"
+   ],
+   "lastModified": "2026-12-08",
+   "dateAdded": "2020-01-24",
+   "popularity": 3,
+   "trending": 1115,
+   "defaultSort": 5,
+   "androidFragment": null,
+   "isNoto": false,
+   "colorCapabilities": [],
+   "primaryScript": "",
+   "primaryLanguage": "",
+   "isOpenSource": true,
+   "isBrandFont": false,
+   "languages": []
+  }
+ ]
+}

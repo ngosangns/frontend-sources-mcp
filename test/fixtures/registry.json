@@ -1,0 +1,64 @@
+{
+ "name": "magicui",
+ "homepage": "https://magicui.design",
+ "items": [
+  {
+   "name": "index",
+   "dependencies": [
+    "class-variance-authority",
+    "lucide-react"
+   ],
+   "devDependencies": [
+    "tw-animate-css"
+   ],
+   "registryDependencies": [
+    "utils"
+   ],
+   "files": [],
+   "cssVars": {},
+   "type": "registry:style"
+  },
+  {
+   "name": "magic-card",
+   "title": "Magic Card",
+   "description": "A spotlight effect that follows your mouse cursor and highlights borders on hover.",
+   "dependencies": [
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "registry/magicui/magic-card.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "type": "registry:ui"
+  },
+  {
+   "name": "android",
+   "title": "Android",
+   "description": "A responsive Android frame for screenshots, videos and live React content.",
+   "files": [
+    {
+     "path": "registry/magicui/android.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "type": "registry:ui"
+  },
+  {
+   "name": "warp-background",
+   "title": "Warp Background",
+   "description": "A card with a time warping background effect.",
+   "dependencies": [
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "registry/magicui/warp-background.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "type": "registry:ui"
+  }
+ ]
+}

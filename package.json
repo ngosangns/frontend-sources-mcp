@@ -1,0 +1,44 @@
+{
+  "name": "frontend-sources-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Catalog of frontend components, fonts, icons and tools as JSON, with an MCP server to query and update it",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "frontend-sources-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "data",
+    "schema",
+    "sources.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "test": "npm run build && vitest run",
+    "update": "node dist/cli.js update",
+    "update:repo": "node dist/cli.js update --repo",
+    "start": "node dist/cli.js serve"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "node-html-parser": "^9.0.23",
+    "robots-parser": "^3.1.2",
+    "semver": "^7.8.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "@types/semver": "^7.8.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
