@@ -56,7 +56,8 @@ npm run update:repo                              # write the repository's own da
 - GitHub data uses `GITHUB_TOKEN` or your `gh` sign-in. Without either it works, but only the first 60 repositories per hour get stars and dates; the others keep what they had.
 - A failed or half-empty fetch keeps the old records and marks them `stale`. One update runs at a time. An interrupted update resumes if run again within 6 hours.
 - The data is written to new files first and swapped in by renaming `index.json`, after every record passes the schema.
-- A second run sends conditional requests (ETag) and reuses unchanged answers.
+- A second run sends conditional requests (ETag) and reuses unchanged answers. Measured: a full update from an empty cache took about 7 minutes (about 3,000 requests), the next one about 5; many sites offer no ETag and are read again. One source takes seconds.
+- The server holds the whole catalog in memory (about 430 MB) and loads it in under a second.
 
 ## Data
 

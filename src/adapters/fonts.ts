@@ -27,7 +27,6 @@ export function parseGoogle(data: any): ItemRecord[] {
         variable: (f.axes ?? []).length > 0,
         vietnamese: (f.subsets ?? []).includes('vietnamese'),
         designers: (f.designers ?? []).map((d: unknown) => clean(d, 80)).filter(Boolean),
-        popularity: f.popularity,
         lastModified: f.lastModified,
       }),
       links: {
@@ -89,7 +88,8 @@ export function parseFontshare(fonts: any[]): ItemRecord[] {
         // weight.number is Fontshare's own style code (1, 101, 401, ...); weight.weight is the CSS weight.
         weights: [...new Set(styles.filter((s) => !s.is_variable).map((s) => s.weight?.weight).filter((n) => n >= 1 && n <= 1000))].sort((a: any, b: any) => a - b),
         styles: [styles.some((s) => !s.is_italic) && 'normal', styles.some((s) => s.is_italic) && 'italic'].filter(Boolean),
-        axes: (f.axes ?? []).map((a: any) => ({ tag: clean(a.property, 8), min: a.range_left, max: a.range_right, default: a.range_default })),
+        // The API returns the axes in a different order from one call to the next.
+        axes: (f.axes ?? []).map((a: any) => ({ tag: clean(a.property, 8)!, min: a.range_left, max: a.range_right, default: a.range_default })).sort((a: any, b: any) => (a.tag < b.tag ? -1 : 1)),
         variable: (f.axes ?? []).length > 0,
         script: clean(f.script, 40),
         vietnamese: claimed && !missing,

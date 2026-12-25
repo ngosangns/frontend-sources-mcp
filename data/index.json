@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-25T20:22:29.500Z",
+ "generatedAt": "2026-12-25T20:46:09.947Z",
  "total": 106959,
  "counts": {
   "font": 4485,
@@ -52,10 +52,10 @@
    "bytes": 12700394
   },
   {
-   "path": "font-1.846e4bde.json",
-   "sha256": "846e4bde58058bdfcdaffea35bded0cf8791aff3f053b2237007dc362d9f74bc",
+   "path": "font-1.e86497c9.json",
+   "sha256": "e86497c9caf0b7766e15d0b0597603781bcf63a845c8b42640ce0d75a16a5a13",
    "count": 4485,
-   "bytes": 3011457
+   "bytes": 2977093
   },
   {
    "path": "font-provider-1.151d606c.json",
@@ -140,19 +140,19 @@
   "items:fontshare": {
    "source": "fontshare",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 100
   },
   "items:fontsource": {
    "source": "fontsource",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 2381
   },
   "items:google-fonts": {
    "source": "google-fonts",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1961
   },
   "items:iconify": {
@@ -5104,7 +5104,7 @@
   "source:0xproto": {
    "source": "0xproto",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:21st-dev": {
@@ -5248,7 +5248,7 @@
   "source:atkinson-hyperlegible-next": {
    "source": "atkinson-hyperlegible-next",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:atlassian-design-system": {
@@ -5320,7 +5320,7 @@
   "source:be-vietnam-pro": {
    "source": "be-vietnam-pro",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:bencho": {
@@ -5374,7 +5374,7 @@
   "source:bricolage-grotesque": {
    "source": "bricolage-grotesque",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:buefy": {
@@ -5404,7 +5404,7 @@
   "source:cabinet-grotesk": {
    "source": "cabinet-grotesk",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:cally": {
@@ -5434,7 +5434,7 @@
   "source:cascadia-code": {
    "source": "cascadia-code",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:chakra-ui-vue": {
@@ -5488,7 +5488,7 @@
   "source:commit-mono": {
    "source": "commit-mono",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:coolors": {
@@ -5585,7 +5585,7 @@
   "source:dm-sans": {
    "source": "dm-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:dnd-kit": {
@@ -5652,13 +5652,13 @@
   "source:figtree": {
    "source": "figtree",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:fira-code": {
    "source": "fira-code",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:flag-icons": {
@@ -5778,19 +5778,19 @@
   "source:geist": {
    "source": "geist",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:geist-mono": {
    "source": "geist-mono",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:general-sans": {
    "source": "general-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:glimm": {
@@ -5826,19 +5826,19 @@
   "source:google-sans": {
    "source": "google-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:google-sans-code": {
    "source": "google-sans-code",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:google-sans-flex": {
    "source": "google-sans-flex",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:gpui": {
@@ -5892,7 +5892,7 @@
   "source:hanken-grotesk": {
    "source": "hanken-grotesk",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:headless-ui": {
@@ -5946,7 +5946,7 @@
   "source:hubot-sans": {
    "source": "hubot-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:hue-tools": {
@@ -5964,13 +5964,13 @@
   "source:ibm-plex-mono": {
    "source": "ibm-plex-mono",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:ibm-plex-sans": {
    "source": "ibm-plex-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:iconify": {
@@ -6000,19 +6000,19 @@
   "source:intel-one-mono": {
    "source": "intel-one-mono",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:inter": {
    "source": "inter",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:iosevka": {
    "source": "iosevka",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:iro-js": {
@@ -6024,7 +6024,7 @@
   "source:jetbrains-mono": {
    "source": "jetbrains-mono",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:kibo-ui": {
@@ -6126,7 +6126,7 @@
   "source:lexend": {
    "source": "lexend",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:lexical": {
@@ -6240,7 +6240,7 @@
   "source:manrope": {
    "source": "manrope",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:mantine": {
@@ -6258,7 +6258,7 @@
   "source:maple-mono": {
    "source": "maple-mono",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:masonic": {
@@ -6361,7 +6361,7 @@
   "source:mona-sans": {
    "source": "mona-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:monaco": {
@@ -6373,7 +6373,7 @@
   "source:monaspace": {
    "source": "monaspace",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:motion": {
@@ -6433,7 +6433,7 @@
   "source:noto-sans": {
    "source": "noto-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:nsh": {
@@ -6445,7 +6445,7 @@
   "source:nunito-sans": {
    "source": "nunito-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:nurui": {
@@ -6481,7 +6481,7 @@
   "source:onest": {
    "source": "onest",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:onlook": {
@@ -6632,7 +6632,7 @@
   "source:plus-jakarta-sans": {
    "source": "plus-jakarta-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:postcss": {
@@ -6680,7 +6680,7 @@
   "source:public-sans": {
    "source": "public-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:purgecss": {
@@ -6836,7 +6836,7 @@
   "source:reddit-sans": {
    "source": "reddit-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:refero": {
@@ -6890,13 +6890,13 @@
   "source:roboto-flex": {
    "source": "roboto-flex",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:roboto-mono": {
    "source": "roboto-mono",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:rsbuild": {
@@ -6921,7 +6921,7 @@
   "source:satoshi": {
    "source": "satoshi",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:screely": {
@@ -7072,7 +7072,7 @@
   "source:sn-pro": {
    "source": "sn-pro",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:sodium-ui": {
@@ -7150,13 +7150,13 @@
   "source:source-code-pro": {
    "source": "source-code-pro",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:source-sans-3": {
    "source": "source-sans-3",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:spinkit": {
@@ -7252,7 +7252,7 @@
   "source:switzer": {
    "source": "switzer",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:tabler": {
@@ -7694,7 +7694,7 @@
   "source:work-sans": {
    "source": "work-sans",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:46:09.947Z",
    "count": 1
   },
   "source:zag": {
