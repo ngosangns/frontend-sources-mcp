@@ -4,25 +4,18 @@ import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } 
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import type { Context } from './adapters/context.js';
+import { apply, lookUp, mergeCaches, readCache as readPages, writeCache } from './enrich.js';
 import { planJobs, type Job, type Plan } from './jobs.js';
 import { acquireLock } from './lock.js';
 import { merge, type JobResult, type Report } from './merge.js';
 import { FetchError, createFetcher, type Fetcher } from './net/http.js';
+import { ensureDb } from './db.js';
+import { readState, type Selector, type UpdateState } from './state.js';
 import { SHIPPED_DIR, activeDir, invalid, loadSources, readDataset, userDir, writeDataset } from './store.js';
-import type { Kind, Source } from './types.js';
+import type { CatalogRecord, Kind, Source } from './types.js';
 
-export interface Selector { source?: string; kind?: Kind }
-
-export interface UpdateState {
-  pid: number;
-  selector: Selector;
-  startedAt: string;
-  finishedAt?: string;
-  done: number;
-  total: number;
-  error?: string;
-  report?: { added: number; changed: number; removed: number; failed: number; records: number; requests: number; seconds: number; examples: Report };
-}
+export type { Selector, UpdateState };
+export { readState };
 
 export interface UpdateOptions extends Selector {
   /** Write the repository's own data/ instead of the user's data folder. */
@@ -44,20 +37,31 @@ export async function githubToken(): Promise<string | undefined> {
   }
 }
 
-export function readState(dir: string): UpdateState | undefined {
-  try {
-    return JSON.parse(readFileSync(join(dir, 'update-state.json'), 'utf8'));
-  } catch {
-    return undefined;
-  }
-}
-
 function writeJson(path: string, value: unknown) {
   writeFileSync(`${path}.tmp`, JSON.stringify(value));
   renameSync(`${path}.tmp`, path);
 }
 
 const RESUME_MS = 6 * 3600_000;
+
+/** Looks up pages and images for the data there is, without fetching the sources again. */
+export async function addImages(options: { repo?: boolean; minutes: number; onProgress?: (done: number, total: number) => void }) {
+  const dir = options.repo ? SHIPPED_DIR : userDir();
+  const release = acquireLock(dir);
+  try {
+    const data = readDataset(options.repo ? dir : activeDir(dir))!;
+    const cache = mergeCaches(readPages(SHIPPED_DIR), readPages(dir));
+    const fetch = createFetcher({ maxRequests: 80_000 });
+    let records = data.records;
+    await lookUp(records, records, cache, { fetch, deadline: Date.now() + options.minutes * 60_000, onProgress: options.onProgress, save: () => writeCache(dir, cache) });
+    writeCache(dir, cache);
+    records = apply(records, cache);
+    writeDataset(dir, records, data.index.jobs, new Date().toISOString());
+    return { records: records.length, requests: fetch.requests(), withImage: records.filter((r) => r.images).length };
+  } finally {
+    release();
+  }
+}
 
 /** Which jobs a selector means. `source` accepts a source id or a registry name such as @magicui. */
 export function select(plan: Plan, { source, kind }: Selector, kindsOfJob: Map<string, Set<Kind>>): Job[] {
@@ -110,6 +114,23 @@ export async function update(options: UpdateOptions = {}): Promise<UpdateState> 
     mkdirSync(staging, { recursive: true });
     const stagingFile = (job: Job) => join(staging, createHash('sha1').update(job.id).digest('hex') + '.json');
 
+    const pageCache = mergeCaches(readPages(SHIPPED_DIR), readPages(dir));
+    /** Looks up pages and images of items not asked about before, within a time limit of its own. */
+    const addPages = async (records: CatalogRecord[], old: CatalogRecord[]) => {
+      const minutes = Number(process.env.FRONTEND_SOURCES_IMAGE_MINUTES ?? 60);
+      const known = new Set(records.map((r) => r.id));
+      await lookUp(records, [...records, ...old.filter((r) => !known.has(r.id))], pageCache, {
+        fetch: options.fetch ?? createFetcher({ maxRequests: 80_000, pauseMs: 250 }),
+        deadline: Date.now() + minutes * 60_000,
+        onProgress: (done, total) => {
+          state.pages = { done, total };
+          save();
+        },
+        save: () => writeCache(dir, pageCache),
+      });
+      writeCache(dir, pageCache);
+    };
+
     const results: JobResult[] = [];
     const queue = [...jobs];
     const worker = async () => {
@@ -140,6 +161,8 @@ export async function update(options: UpdateOptions = {}): Promise<UpdateState> 
     await Promise.all(Array.from({ length: options.concurrency ?? 32 }, worker));
     results.sort((a, b) => (a.id < b.id ? -1 : 1));
 
+    await addPages(results.flatMap((r) => r.records ?? []), base.records);
+    for (const r of results) if (r.records) r.records = apply(r.records, pageCache);
     const full = !options.source && !options.kind && plan.complete;
     const merged = merge(base.records, base.index.jobs, results, state.startedAt, full ? new Set(plan.jobs.map((j) => j.id)) : undefined);
     if (base.records.length > 100 && full && merged.records.length < base.records.length / 2) {
@@ -147,6 +170,8 @@ export async function update(options: UpdateOptions = {}): Promise<UpdateState> 
     }
     writeDataset(dir, merged.records, merged.jobs, state.startedAt);
     rmSync(staging, { recursive: true, force: true });
+    // Ready the search database now, so that the next search does not wait for it.
+    if (!options.repo && !options.dir) await ensureDb(activeDir(dir)).catch(() => {});
 
     const { report } = merged;
     state.finishedAt = (options.now ?? (() => new Date()))().toISOString();

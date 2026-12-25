@@ -1,0 +1,27 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Kind } from './types.js';
+import type { Report } from './merge.js';
+
+export interface Selector { source?: string; kind?: Kind }
+
+export interface UpdateState {
+  pid: number;
+  selector: Selector;
+  startedAt: string;
+  finishedAt?: string;
+  done: number;
+  total: number;
+  /** Item pages looked at for pictures. */
+  pages?: { done: number; total: number };
+  error?: string;
+  report?: { added: number; changed: number; removed: number; failed: number; records: number; requests: number; seconds: number; examples: Report };
+}
+
+export function readState(dir: string): UpdateState | undefined {
+  try {
+    return JSON.parse(readFileSync(join(dir, 'update-state.json'), 'utf8'));
+  } catch {
+    return undefined;
+  }
+}

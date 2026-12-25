@@ -1,0 +1,47 @@
+import { fold } from './text.js';
+
+/** Vietnamese UI terms -> what English sources call them. Used only to widen a search. */
+const TERMS: Record<string, string[]> = {
+  'bảng dữ liệu': ['data table', 'data grid', 'table'], 'bảng điều khiển': ['dashboard'], 'bảng giá': ['pricing'], 'bảng màu': ['palette', 'color'], 'bảng': ['table'],
+  'biểu mẫu': ['form'], 'nút bấm': ['button'], 'nút': ['button'], 'ô nhập': ['input'], 'nhập liệu': ['input', 'form'], 'ô chọn': ['checkbox', 'select'],
+  'hộp kiểm': ['checkbox'], 'nút chọn': ['radio'], 'công tắc': ['switch', 'toggle'], 'thanh trượt': ['slider'], 'hộp chọn': ['select', 'combobox'], 'danh sách chọn': ['select', 'dropdown'],
+  'chọn ngày': ['date picker', 'calendar'], 'chọn giờ': ['time picker'], 'chọn màu': ['color picker'], 'lịch': ['calendar'], 'ngày giờ': ['date', 'time'],
+  'tải lên': ['upload'], 'tải xuống': ['download'], 'kéo thả': ['drag', 'sortable'], 'tìm kiếm': ['search'], 'lọc': ['filter'], 'sắp xếp': ['sort'],
+  'thanh bên': ['sidebar'], 'thanh điều hướng': ['navbar', 'navigation'], 'điều hướng': ['navigation', 'nav'], 'thanh công cụ': ['toolbar'], 'trình đơn': ['menu'], 'thực đơn': ['menu'], 'danh mục': ['menu', 'category'],
+  'đầu trang': ['header'], 'chân trang': ['footer'], 'trang chủ': ['home', 'landing'], 'trang đích': ['landing'], 'phân trang': ['pagination'], 'đường dẫn': ['breadcrumb'],
+  'hộp thoại': ['dialog', 'modal'], 'cửa sổ bật lên': ['popup', 'modal', 'popover'], 'ngăn kéo': ['drawer', 'sheet'], 'chú giải': ['tooltip'], 'gợi ý': ['tooltip', 'suggestion'],
+  'thông báo': ['toast', 'notification', 'alert'], 'cảnh báo': ['alert'], 'huy hiệu': ['badge'], 'nhãn': ['label', 'badge', 'tag'], 'thẻ': ['card'], 'ảnh đại diện': ['avatar'],
+  'thư viện ảnh': ['gallery'], 'hình ảnh': ['image'], 'ảnh': ['image', 'photo'], 'băng chuyền': ['carousel'], 'trình chiếu': ['carousel', 'slider'], 'video': ['video'], 'âm thanh': ['audio', 'sound'],
+  'tiến trình': ['progress'], 'tiến độ': ['progress'], 'đang tải': ['loader', 'loading', 'spinner'], 'khung xương': ['skeleton'], 'xếp chồng': ['accordion', 'stack'], 'thu gọn': ['collapsible', 'accordion'],
+  'dòng thời gian': ['timeline'], 'các bước': ['stepper', 'steps'], 'đánh giá': ['rating', 'testimonial'], 'nhận xét': ['comment', 'testimonial'], 'bình luận': ['comment'],
+  'trò chuyện': ['chat'], 'tin nhắn': ['chat', 'message'], 'đăng nhập': ['login', 'sign in'], 'đăng ký': ['signup', 'sign up', 'register'], 'mật khẩu': ['password'], 'tài khoản': ['account'], 'cài đặt': ['settings', 'install'], 'hồ sơ': ['profile'],
+  'thanh toán': ['payment', 'checkout'], 'giỏ hàng': ['cart'], 'sản phẩm': ['product'], 'bán hàng': ['ecommerce', 'sales'], 'quản trị': ['admin', 'dashboard'], 'thống kê': ['stats', 'statistics', 'analytics'],
+  'biểu đồ': ['chart', 'graph'], 'biểu đồ cột': ['bar chart'], 'biểu đồ tròn': ['pie chart', 'donut'], 'biểu đồ đường': ['line chart'], 'sơ đồ': ['diagram', 'flow'], 'bản đồ': ['map'],
+  'bố cục': ['layout'], 'lưới': ['grid'], 'chia khung': ['resizable', 'split'], 'khung': ['frame', 'panel'], 'cuộn': ['scroll'], 'phông chữ': ['font'], 'phông': ['font'], 'kiểu chữ': ['typography', 'font'], 'chữ': ['text', 'font'],
+  'biểu tượng': ['icon'], 'màu sắc': ['color'], 'giao diện': ['theme', 'ui'], 'chủ đề': ['theme'], 'chế độ tối': ['dark mode'], 'hiệu ứng': ['effect', 'animation'], 'chuyển động': ['animation', 'motion'], 'nền': ['background'],
+  'soạn thảo': ['editor'], 'mã nguồn': ['code'], 'cây thư mục': ['tree', 'file tree'], 'đa ngôn ngữ': ['i18n'], 'thiết kế': ['design'], 'mẫu': ['template'], 'khối': ['block'], 'thành phần': ['component'], 'công cụ': ['tool'], 'thư viện': ['library'], 'dữ liệu': ['data'],
+};
+
+// Without their accents these read as ordinary English words.
+const ACCENTED_ONLY = new Set(['thẻ']);
+
+const entries = Object.entries(TERMS)
+  .map(([vi, english]) => ({ vi, key: fold(vi).split(' '), english }))
+  .sort((a, b) => b.key.length - a.key.length);
+
+/** One thing the query asks for: any of these word lists satisfies it, the first being what was typed. */
+export type Group = string[][];
+
+export function expand(text: string): Group[] {
+  const typed = text.normalize('NFC').toLowerCase().split(/\s+/).filter(Boolean);
+  const words = typed.map(fold);
+  const groups: Group[] = [];
+  for (let i = 0; i < words.length; ) {
+    const hit = entries.find((e) => e.key.every((k, n) => words[i + n] === k) && (!ACCENTED_ONLY.has(e.vi) || typed[i] === e.vi));
+    const length = hit?.key.length ?? 1;
+    const own = words.slice(i, i + length);
+    groups.push(hit ? [own, ...hit.english.filter((e) => e !== own.join(' ')).map((e) => e.split(' '))] : [own]);
+    i += length;
+  }
+  return groups;
+}

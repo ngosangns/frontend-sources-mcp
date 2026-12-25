@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-25T20:46:09.947Z",
- "total": 106959,
+ "generatedAt": "2026-12-25T21:18:59.718Z",
+ "total": 119307,
  "counts": {
   "font": 4485,
   "registry": 767,
+  "component": 82223,
   "library": 175,
-  "component": 69875,
   "util": 1911,
   "theme": 1469,
   "icon-set": 333,
@@ -22,34 +22,40 @@
  },
  "files": [
   {
-   "path": "block-1.392f42dd.json",
-   "sha256": "392f42ddf25be8093d08dad56ad0233cbbf70322c8aaa288c7cb45f5bc5cfd02",
-   "count": 24106,
-   "bytes": 19999117
+   "path": "block-1.3d9d3b7e.json",
+   "sha256": "3d9d3b7ea56509088c9d3094a6813caa0e6c8c3e708f56fc3631ee1b98c310c2",
+   "count": 23178,
+   "bytes": 19999323
   },
   {
-   "path": "block-2.bda4f8f6.json",
-   "sha256": "bda4f8f6888d4b6e10af12aee94215d8ad6307b350145a5c30d6c09077bbe982",
-   "count": 994,
-   "bytes": 777946
+   "path": "block-2.93c6b122.json",
+   "sha256": "93c6b122e8ea3a635ece64d09633d21b30428c49771fa105314d0efb11a9fb5e",
+   "count": 1922,
+   "bytes": 1692890
   },
   {
-   "path": "component-1.3f097008.json",
-   "sha256": "3f097008086339c6a6869051690fe9b2b69bd9f0eec18466f3cce3c5f4693032",
-   "count": 25635,
-   "bytes": 19999454
+   "path": "component-1.5025be4c.json",
+   "sha256": "5025be4c977e63cb91e48a33455822a0510aa7a71a279e566c8dbf7058a7c34b",
+   "count": 27475,
+   "bytes": 19999650
   },
   {
-   "path": "component-2.244733f7.json",
-   "sha256": "244733f7e81bed302d123063ce1c9a10002fb14aa582624ffbf185ac875d117c",
-   "count": 26347,
-   "bytes": 19999533
+   "path": "component-2.f7aab4d6.json",
+   "sha256": "f7aab4d6fc882eafad949fae5f9b8247c6b9d6cbe399fd089a8e6405b96a5bb1",
+   "count": 25343,
+   "bytes": 19999051
   },
   {
-   "path": "component-3.332bd7e8.json",
-   "sha256": "332bd7e8f5d9d9e7ec151d8bd5ad88c70457c92a92223e4b865ecf8d0f75c604",
-   "count": 17893,
-   "bytes": 12700394
+   "path": "component-3.57aaff54.json",
+   "sha256": "57aaff542f6ea3f2b770cbe2cd39f1bd15cd345fa7729f098f522198ef90b901",
+   "count": 24252,
+   "bytes": 19999024
+  },
+  {
+   "path": "component-4.172584b5.json",
+   "sha256": "172584b5c52d13b2965f6e8b7d477f2c10b6e1f8741cb8be1cd30aa35a9b6f35",
+   "count": 5153,
+   "bytes": 3416806
   },
   {
    "path": "font-1.e86497c9.json",
@@ -64,10 +70,10 @@
    "bytes": 7478
   },
   {
-   "path": "hook-1.44850c15.json",
-   "sha256": "44850c15bc390e022c47ca762ffd815e64c7d11a2fc59dd2d0858855d72c821d",
+   "path": "hook-1.58054411.json",
+   "sha256": "58054411cf56817e5a39bdaa811c6d7ff34ac4a34e2221211026e43f9b006e73",
    "count": 538,
-   "bytes": 356980
+   "bytes": 404736
   },
   {
    "path": "icon-set-1.8f76579d.json",
@@ -88,22 +94,22 @@
    "bytes": 29839
   },
   {
-   "path": "library-1.d69b647d.json",
-   "sha256": "d69b647d44642764725ab5db51f050c158962af751f69a3345b1ee56c049bed1",
+   "path": "library-1.9c6472c7.json",
+   "sha256": "9c6472c7b85144da61f2ec1e4d5a7050a8ced01e4cf059d44e8a07b112ecd6c0",
    "count": 175,
    "bytes": 204491
   },
   {
-   "path": "other-1.4fc995da.json",
-   "sha256": "4fc995dabc350dc313932c522a54ee09dcf7026fd31b13b351ca30c42369ff55",
+   "path": "other-1.15e22e7c.json",
+   "sha256": "15e22e7cc0accc2c127c6a08e50b7bdce75c0b0f8ff227245bb94848ba863f6f",
    "count": 1620,
-   "bytes": 1290390
+   "bytes": 1306019
   },
   {
-   "path": "registry-1.5165a408.json",
-   "sha256": "5165a408873ecda116e32d8544711a59ddc5f711e6ff6425b317cdd9aa934814",
+   "path": "registry-1.2bb08cca.json",
+   "sha256": "2bb08ccaa14defad2c47d25c0732af3049ef56f58224c16113de5150b2137d36",
    "count": 767,
-   "bytes": 533535
+   "bytes": 583286
   },
   {
    "path": "skill-1.37434469.json",
@@ -112,16 +118,16 @@
    "bytes": 4576
   },
   {
-   "path": "template-1.ab10d7ba.json",
-   "sha256": "ab10d7ba439f6b98205e5b04a8e4815cd21c957cca812b60608586dcee73c0b9",
+   "path": "template-1.f5b7e65c.json",
+   "sha256": "f5b7e65ca756128c1f9e8ad888664841b669a94408a33edf7daf75302067aa33",
    "count": 537,
-   "bytes": 435398
+   "bytes": 439282
   },
   {
-   "path": "theme-1.160c56cb.json",
-   "sha256": "160c56cb95d5ab6b3394ca39ee52db29ed0139536ad5b10f0199c74ca2cece97",
+   "path": "theme-1.3a1786ca.json",
+   "sha256": "3a1786ca7d929ce9adf4900a197a04f22dbb531921142c27707db99b487b9b97",
    "count": 1469,
-   "bytes": 1090341
+   "bytes": 1123984
   },
   {
    "path": "tool-1.26d1afe0.json",
@@ -130,10 +136,10 @@
    "bytes": 93536
   },
   {
-   "path": "util-1.167fa696.json",
-   "sha256": "167fa696c20a40c00fc984f8342b982fed7687f380bdd72c0724df412acc6fa9",
+   "path": "util-1.1b6b2955.json",
+   "sha256": "1b6b2955387da3b079823f1bbda07da335080fc7bb6eaeb2db4614b22e74c1c0",
    "count": 1911,
-   "bytes": 1382128
+   "bytes": 1401431
   }
  ],
  "jobs": {
@@ -170,8 +176,8 @@
   "list:98-css": {
    "source": "98-css",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:42.371Z",
+   "count": 16
   },
   "list:affectui": {
    "source": "affectui",
@@ -248,14 +254,14 @@
   "list:bulma": {
    "source": "bulma",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:28.857Z",
+   "count": 44
   },
   "list:carbon": {
    "source": "carbon",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:56.368Z",
+   "count": 42
   },
   "list:chakra-ui-vue": {
    "source": "chakra-ui-vue",
@@ -284,8 +290,8 @@
   "list:floating-ui": {
    "source": "floating-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:25.654Z",
+   "count": 33
   },
   "list:flowbite": {
    "source": "flowbite",
@@ -302,14 +308,14 @@
   "list:framework7": {
    "source": "framework7",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:52.750Z",
+   "count": 80
   },
   "list:headless-ui": {
    "source": "headless-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:22.433Z",
+   "count": 16
   },
   "list:heroui": {
    "source": "heroui",
@@ -344,8 +350,8 @@
   "list:layui": {
    "source": "layui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T21:13:31.103Z",
+   "count": 32
   },
   "list:lion": {
    "source": "lion",
@@ -422,8 +428,8 @@
   "list:pico-css": {
    "source": "pico-css",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:49.447Z",
+   "count": 23
   },
   "list:pines": {
    "source": "pines",
@@ -459,8 +465,8 @@
   "list:radix-primitives": {
    "source": "radix-primitives",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:19.151Z",
+   "count": 35
   },
   "list:react-aria": {
    "source": "react-aria",
@@ -495,8 +501,8 @@
   "list:tachyons": {
    "source": "tachyons",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:45.823Z",
+   "count": 21
   },
   "list:tailblocks": {
    "source": "tailblocks",
@@ -531,8 +537,8 @@
   "list:uikit": {
    "source": "uikit",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:32.203Z",
+   "count": 81
   },
   "list:uiverse": {
    "source": "uiverse",
@@ -561,8 +567,8 @@
   "list:vs-code-elements": {
    "source": "vs-code-elements",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-25T20:50:35.666Z",
+   "count": 38
   },
   "list:vuestic": {
    "source": "vuestic",
@@ -4095,7 +4101,7 @@
   "registry:@soundcn": {
    "source": "shadcn-registry-directory",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T21:18:59.718Z",
    "count": 816
   },
   "registry:@soundza": {
@@ -5110,13 +5116,13 @@
   "source:21st-dev": {
    "source": "21st-dev",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:59.624Z",
    "count": 1
   },
   "source:98-css": {
    "source": "98-css",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:42.371Z",
    "count": 1
   },
   "source:9ui": {
@@ -5392,7 +5398,7 @@
   "source:bulma": {
    "source": "bulma",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:28.857Z",
    "count": 1
   },
   "source:bunny-fonts": {
@@ -5422,7 +5428,7 @@
   "source:carbon": {
    "source": "carbon",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:56.368Z",
    "count": 1
   },
   "source:carbon-anh-chup-code-2": {
@@ -5682,7 +5688,7 @@
   "source:floating-ui": {
    "source": "floating-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:25.654Z",
    "count": 1
   },
   "source:flowbite": {
@@ -5748,7 +5754,7 @@
   "source:framework7": {
    "source": "framework7",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:52.750Z",
    "count": 1
   },
   "source:frappe-builder": {
@@ -5898,7 +5904,7 @@
   "source:headless-ui": {
    "source": "headless-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:22.433Z",
    "count": 1
   },
   "source:heroicons": {
@@ -6114,7 +6120,7 @@
   "source:layui": {
    "source": "layui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T21:13:31.103Z",
    "count": 1
   },
   "source:ldrs": {
@@ -6589,7 +6595,7 @@
   "source:pico-css": {
    "source": "pico-css",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:49.447Z",
    "count": 1
   },
   "source:pigment-css": {
@@ -6710,7 +6716,7 @@
   "source:radix-primitives": {
    "source": "radix-primitives",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:19.151Z",
    "count": 1
   },
   "source:ray-so": {
@@ -6957,7 +6963,7 @@
   "source:shadcn-solid": {
    "source": "shadcn-solid",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:14.326Z",
    "count": 1
   },
   "source:shadcn-studio": {
@@ -7276,7 +7282,7 @@
   "source:tachyons": {
    "source": "tachyons",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:45.823Z",
    "count": 1
   },
   "source:tailadmin": {
@@ -7477,7 +7483,7 @@
   "source:uikit": {
    "source": "uikit",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:32.203Z",
    "count": 1
   },
   "source:uiverse": {
@@ -7627,7 +7633,7 @@
   "source:vs-code-elements": {
    "source": "vs-code-elements",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-25T20:50:35.666Z",
    "count": 1
   },
   "source:vue-termui": {
@@ -7708,6 +7714,18 @@
    "status": "ok",
    "fetchedAt": "2026-12-25T20:22:29.500Z",
    "count": 1
+  },
+  "list:shadcn-solid": {
+   "source": "shadcn-solid",
+   "status": "ok",
+   "fetchedAt": "2026-12-25T20:50:14.326Z",
+   "count": 48
+  },
+  "list:21st-dev": {
+   "source": "21st-dev",
+   "status": "ok",
+   "fetchedAt": "2026-12-25T20:50:59.624Z",
+   "count": 11839
   }
  }
 }

@@ -46,6 +46,17 @@ describe('MCP server over stdio', () => {
     expect(text.length).toBeLessThan(5000);
   });
 
+  it('accepts query or text, and refuses arguments it does not know', async () => {
+    const byQuery = (await call('search', { query: 'kobalte', limit: 1 })).data;
+    expect(byQuery).toEqual((await call('search', { text: 'kobalte', limit: 1 })).data);
+    expect((await call('search', { query: 'bảng dữ liệu' })).data.total).toBeGreaterThan(10);
+    for (const [name, args] of [['search', { q: 'button' }], ['get', { id: 'kobalte', full: true }], ['status', { verbose: true }], ['list_sources', { query: 'x' }], ['update', { sources: 'x' }]] as const) {
+      const out = await call(name, args);
+      expect(out.error, name).toBe(true);
+      expect(out.text).toContain('unknown argument');
+    }
+  });
+
   it('get: the full record, or a helpful error', async () => {
     const { data } = await call('get', { id: 'kobalte' });
     expect(data).toMatchObject({ id: 'kobalte', provenance: { job: 'source:kobalte' } });

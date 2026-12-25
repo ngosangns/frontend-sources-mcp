@@ -1,6 +1,9 @@
-import { activeDir, readDataset, readIndex, type Dataset } from './store.js';
+import { DatabaseSync } from 'node:sqlite';
+import { expand } from './dictionary.js';
+import { ensureDb, fill, type SourceRow } from './db.js';
+import { activeDir, readIndex, type Dataset } from './store.js';
 import { fold } from './text.js';
-import type { CatalogRecord, Kind, Price } from './types.js';
+import type { CatalogRecord, Framework, Index, Kind, Price } from './types.js';
 
 export interface Query {
   text?: string;
@@ -15,86 +18,59 @@ export interface Query {
   offset?: number;
 }
 
-interface Entry { r: CatalogRecord; name: string; tags: string; body: string }
-
 export interface Catalog {
-  data: Dataset;
-  entries: Entry[];
-  byId: Map<string, CatalogRecord>;
+  db: DatabaseSync;
+  dir: string;
+  index: Index;
+  get(id: string): (CatalogRecord & { sourceImage?: string }) | undefined;
 }
 
-export function buildCatalog(data: Dataset): Catalog {
-  const entries = data.records.map((r) => ({
-    r,
-    name: fold(`${r.name} ${r.title && r.kind !== 'registry' && r.id !== r.source ? r.title : ''}`).trim(),
-    tags: fold([r.category, ...(r.tags ?? []), r.source, r.attributes?.registry, r.attributes?.package].filter(Boolean).join(' ')),
-    body: fold([r.description, r.title, r.attributes?.catalogNote].filter(Boolean).join(' ')),
-  }));
-  return { data, entries, byId: new Map(data.records.map((r) => [r.id, r])) };
-}
+const meta = <T>(db: DatabaseSync, key: string) => JSON.parse(String(db.prepare('SELECT value FROM meta WHERE key = ?').get(key)!.value)) as T;
 
-/** Loads the data in use and reloads it when an update has replaced it. */
-export function catalogLoader(dir: () => string = () => activeDir()): () => Catalog {
-  let cached: { key: string; catalog: Catalog } | undefined;
-  return () => {
-    const from = dir();
-    const key = `${from}|${readIndex(from)?.generatedAt}|${readIndex(from)?.total}`;
-    if (cached?.key !== key) {
-      const data = readDataset(from);
-      if (!data) throw new Error(`no catalog data in ${from}`);
-      cached = { key, catalog: buildCatalog(data) };
-    }
-    return cached.catalog;
+/** The image of the registry, else of the source, that stands in for an item without one. */
+const SOURCE_IMAGE = `(CASE WHEN m.image IS NULL THEN coalesce(
+  (SELECT url FROM images WHERE owner = m.registry),
+  (SELECT url FROM images WHERE owner = 'source:' || m.source AND NOT (m.source = 'shadcn-registry-directory' AND m.registry IS NOT NULL))) END)`;
+
+function open(db: DatabaseSync, dir: string): Catalog {
+  db.function('fw_ok', (json, name, major) =>
+    (JSON.parse(String(json)) as Framework[]).some((f) => f.name.replace(/[^a-z0-9]/g, '') === name && supports(f.range, String(major))) ? 1 : 0);
+  return {
+    db,
+    dir,
+    index: meta<Index>(db, 'index'),
+    get(id) {
+      const row = db.prepare('SELECT json FROM records WHERE id = ?').get(id);
+      if (!row) return undefined;
+      const record = JSON.parse(String(row.json)) as CatalogRecord;
+      const extra = db.prepare(`SELECT ${SOURCE_IMAGE} AS image FROM search m WHERE m.id = ?`).get(id);
+      return extra?.image ? { ...record, sourceImage: String(extra.image) } : record;
+    },
   };
 }
 
-// Sources first among equals: they describe a whole library, and the catalog note is on them.
-const rank = (e: Entry, phrase: string, words: string[]) => {
-  let score = 0;
-  if (e.name === phrase) score += 1000;
-  else if (e.name.startsWith(phrase)) score += 500;
-  else if (e.name.includes(phrase)) score += 300;
-  for (const w of words) {
-    if (e.name.includes(w)) score += 100;
-    else if (e.tags.includes(w)) score += 20;
-    else if (e.body.includes(w)) score += 5;
-    else return -1;
-  }
-  return score + (e.r.id === e.r.source ? 3 : 0) + (e.r.description ? 1 : 0) - e.name.length / 1000;
-};
+/** A catalog held in memory, for tests and small sets. */
+export function buildCatalog(data: Dataset): Catalog {
+  const db = new DatabaseSync(':memory:');
+  fill(db, [data.records], data.index);
+  return open(db, data.dir);
+}
 
-export function search(catalog: Catalog, q: Query) {
-  const phrase = fold(q.text ?? '').replace(/\s+/g, ' ').trim();
-  const words = phrase ? phrase.split(' ') : [];
-  const framework = q.framework && fold(q.framework).replace(/js$/, '').replace(/[^a-z0-9]/g, '');
-  const [fwName, fwVersion] = q.framework ? (/^(.*?)[\s@]*(\d+)$/.exec(framework!)?.slice(1) ?? [framework!]) : [];
-  const licence = q.licence && fold(q.licence);
-  const category = q.category && fold(q.category);
-  const source = q.source && fold(q.source);
-
-  const found: { r: CatalogRecord; score: number }[] = [];
-  for (const e of catalog.entries) {
-    const r = e.r;
-    if (q.kind && r.kind !== q.kind) continue;
-    if (source && fold(r.source) !== source && fold(String(r.attributes?.registry ?? '')) !== source) continue;
-    if (q.price && r.price !== q.price) continue;
-    if (q.vietnamese !== undefined && r.attributes?.vietnamese !== q.vietnamese) continue;
-    if (licence && !fold(r.licence ?? '').includes(licence)) continue;
-    if (category && !fold(r.category ?? '').includes(category) && !r.tags?.some((t) => fold(t) === category)) continue;
-    if (fwName && !r.frameworks?.some((f) => f.name.replace(/[^a-z0-9]/g, '') === fwName.replace(/[^a-z0-9]/g, '') && supports(f.range, fwVersion))) continue;
-    const score = words.length ? rank(e, phrase, words) : r.id === r.source ? 1 : 0;
-    if (score >= 0) found.push({ r, score });
-  }
-  // A font family listed in the catalog and in its provider's feed is one result.
-  if (!source) {
-    const dup = new Set(found.map((f) => f.r.attributes?.sameAs).filter(Boolean));
-    for (let i = found.length - 1; i >= 0; i--) if (dup.has(found[i]!.r.id)) found.splice(i, 1);
-  }
-  found.sort((a, b) => b.score - a.score || (a.r.id < b.r.id ? -1 : 1));
-  const limit = Math.min(Math.max(q.limit ?? 10, 1), 50);
-  const offset = Math.max(q.offset ?? 0, 0);
-  const results = found.slice(offset, offset + limit).map(({ r }) => brief(r));
-  return { total: found.length, offset, results, nextOffset: offset + limit < found.length ? offset + limit : undefined };
+/** Opens the database of the data in use, building it first if the data changed. */
+export function catalogLoader(dir: () => string = () => activeDir()): () => Promise<Catalog> {
+  let cached: { key: string; catalog: Promise<Catalog> } | undefined;
+  return () => {
+    const from = dir();
+    const index = readIndex(from);
+    const key = `${from}|${index?.generatedAt}|${index?.total}`;
+    if (cached?.key !== key) {
+      const catalog = ensureDb(from).then((path) => open(new DatabaseSync(path, { readOnly: true }), from));
+      cached = { key, catalog };
+      // A failed build is tried again on the next call.
+      catalog.catch(() => (cached = undefined));
+    }
+    return cached.catalog;
+  };
 }
 
 /** Whether a range such as "^1.8 || ^2.0" or ">=1.6" allows a major version. Unknown range: yes. */
@@ -113,8 +89,69 @@ export function supports(range: string | undefined, major: string | undefined): 
   });
 }
 
-export function brief(r: CatalogRecord) {
+export function search(catalog: Catalog, q: Query) {
+  const params: Record<string, string | number> = {};
+  const names = new Map<string, string>();
+  const p = (value: string | number) => {
+    let name = names.get(`${typeof value}:${value}`);
+    if (!name) {
+      name = `$p${names.size}`;
+      names.set(`${typeof value}:${value}`, name);
+      params[name] = value;
+    }
+    return name;
+  };
+  const max = (parts: string[]) => (parts.length > 1 ? `max(${parts.join(',')})` : parts[0]!);
+  const where: string[] = [];
+
+  const groups = expand(q.text ?? '');
+  const scores: string[] = [];
+  for (const group of groups) {
+    const matches = group.map((words) => words.map((w) => `(instr(name,${p(w)}) OR instr(tagtext,${p(w)}) OR instr(body,${p(w)}))`).join(' AND '));
+    where.push(`(${matches.map((m) => `(${m})`).join(' OR ')})`);
+    scores.push(max(group.map((words, n) => `(CASE WHEN ${matches[n]} THEN ${words.map((w) => `(CASE WHEN instr(name,${p(w)}) THEN 100 WHEN instr(tagtext,${p(w)}) THEN 20 ELSE 5 END)`).join('+')} ELSE 0 END)`)));
+  }
+  if (groups.length) {
+    // What was typed, and the whole query put into English, both count as the phrase.
+    const phrases = [...new Set([groups.map((g) => g[0]!.join(' ')).join(' '), groups.map((g) => (g[1] ?? g[0]!).join(' ')).join(' ')])];
+    const any = (test: (ph: string) => string) => phrases.map((ph) => test(p(ph))).join(' OR ');
+    scores.push(`(CASE WHEN ${any((ph) => `name = ${ph}`)} THEN 1000 WHEN ${any((ph) => `instr(name,${ph}) = 1`)} THEN 500 WHEN ${any((ph) => `instr(name,${ph})`)} THEN 300 ELSE 0 END)`);
+    // Sources first among equals: they describe a whole library, and the catalog note is on them.
+    scores.push('3*own + described - length(name)/1000.0');
+  } else scores.push('own');
+
+  const source = q.source && fold(q.source);
+  if (q.kind) where.push(`kind = ${p(q.kind)}`);
+  if (source) where.push(`(sourcef = ${p(source)} OR registryf = ${p(source)})`);
+  if (q.price) where.push(`price = ${p(q.price)}`);
+  if (q.vietnamese !== undefined) where.push(`vn = ${p(q.vietnamese ? 1 : 0)}`);
+  if (q.licence) where.push(`instr(licence, ${p(fold(q.licence))})`);
+  if (q.category) {
+    const category = p(fold(q.category));
+    where.push(`(instr(category, ${category}) OR instr(tags, char(10) || ${category} || char(10)))`);
+  }
+  if (q.framework) {
+    const framework = fold(q.framework).replace(/js$/, '').replace(/[^a-z0-9]/g, '');
+    const [, name = framework, major] = /^(.*?[a-z])(\d+)$/.exec(framework) ?? [];
+    where.push(`instr(fwnames, ${p(`|${name}|`)})`);
+    if (major) where.push(`(fw IS NULL OR fw_ok(fw, ${p(name)}, ${p(Number(major))}))`);
+  }
+
+  const limit = Math.min(Math.max(q.limit ?? 10, 1), 50);
+  const offset = Math.max(Math.trunc(q.offset ?? 0), 0);
+  // A font family listed in the catalog and in its provider's feed is one result.
+  const sql = `WITH hits AS MATERIALIZED (SELECT rowid AS n, id, sameas, ${scores.join(' + ')} AS score FROM search ${where.length ? `WHERE ${where.join(' AND ')}` : ''}),
+    kept AS (SELECT n, id, score FROM hits ${source ? '' : 'WHERE id NOT IN (SELECT sameas FROM hits WHERE sameas IS NOT NULL)'})
+    SELECT id, (SELECT count(*) FROM kept) AS total FROM kept ORDER BY score DESC, id`;
+  const rows = catalog.db.prepare(`${sql} LIMIT ${limit} OFFSET ${offset}`).all(params);
+  const total = rows.length ? Number(rows[0]!.total) : offset ? Number(catalog.db.prepare(`${sql} LIMIT 1`).all(params)[0]?.total ?? 0) : 0;
+  const results = rows.map((row) => brief(catalog.get(String(row.id))!));
+  return { total, offset, results, nextOffset: offset + limit < total ? offset + limit : undefined };
+}
+
+export function brief(r: CatalogRecord & { sourceImage?: string }) {
   const description = r.description ?? (r.attributes?.catalogNote as string | undefined);
+  const url = r.links.page ?? r.links.docs ?? r.links.repo;
   return {
     id: r.id,
     name: r.name,
@@ -125,54 +162,42 @@ export function brief(r: CatalogRecord) {
     licence: r.licence,
     price: r.price,
     vietnamese: r.attributes?.vietnamese as boolean | undefined,
-    url: r.links.page ?? r.links.docs ?? r.links.registryItem ?? r.links.repo,
+    url,
+    // Raw registry JSON, not a page for people.
+    registry: r.links.registryItem,
+    image: r.images?.[0]?.url,
+    sourceImage: r.sourceImage,
     status: r.status === 'ok' ? undefined : r.status,
   };
 }
 
-const count = (values: (string | undefined)[], top: number) => {
-  const map = new Map<string, number>();
-  for (const v of values) if (v) map.set(v, (map.get(v) ?? 0) + 1);
-  return Object.fromEntries([...map].sort((a, b) => b[1] - a[1]).slice(0, top));
-};
-
 export function listSources(catalog: Catalog, { text, limit = 20, offset = 0 }: { text?: string; limit?: number; offset?: number }) {
-  const items = new Map<string, number>();
-  for (const r of catalog.data.records) if (r.id !== r.source) items.set(r.source, (items.get(r.source) ?? 0) + 1);
   const needle = text && fold(text);
-  const all = catalog.data.records
-    .filter((r) => r.id === r.source && (!needle || fold(`${r.id} ${r.name} ${r.category}`).includes(needle)))
-    .map((r) => ({ id: r.id, name: r.name, kind: r.kind, group: r.category, items: items.get(r.id) ?? 0, status: r.status }))
-    .sort((a, b) => b.items - a.items || (a.id < b.id ? -1 : 1));
-  const records = catalog.data.records;
+  const all = meta<SourceRow[]>(catalog.db, 'sources').filter((s) => !needle || fold(`${s.id} ${s.name} ${s.group}`).includes(needle));
   const size = Math.min(Math.max(limit, 1), 100);
   return {
     total: all.length,
     sources: all.slice(offset, offset + size),
     nextOffset: offset + size < all.length ? offset + size : undefined,
-    facets: offset ? undefined : {
-      kind: count(records.map((r) => r.kind), 20),
-      framework: count(records.flatMap((r) => r.frameworks?.map((f) => f.name) ?? []), 15),
-      licence: count(records.map((r) => r.licence), 12),
-      price: count(records.map((r) => r.price), 3),
-      category: count(records.map((r) => r.category), 25),
-    },
+    facets: offset ? undefined : meta<Record<string, Record<string, number>>>(catalog.db, 'facets'),
   };
 }
 
 export function status(catalog: Catalog, { limit = 15 }: { limit?: number } = {}) {
-  const { index, records, dir } = catalog.data;
+  const { index, dir } = catalog;
+  const jobs = Object.values(index.jobs);
   const bad = Object.entries(index.jobs).filter(([, j]) => j.status !== 'ok');
-  const sources = records.filter((r) => r.id === r.source);
-  const tally = (values: string[]) => count(values, 10);
+  const statuses = meta<Record<string, number>>(catalog.db, 'statuses');
+  const tally: Record<string, number> = {};
+  for (const j of jobs) tally[j.status] = (tally[j.status] ?? 0) + 1;
   return {
     records: index.total,
     byKind: index.counts,
     generatedAt: index.generatedAt,
     ageHours: Math.round((Date.now() - Date.parse(index.generatedAt)) / 36e5 * 10) / 10,
     dataDir: dir,
-    sources: { total: sources.length, ...tally(sources.map((r) => r.status)) },
-    jobs: { total: Object.keys(index.jobs).length, ...tally(Object.values(index.jobs).map((j) => j.status)) },
+    sources: { total: Object.values(statuses).reduce((a, b) => a + b, 0), ...statuses },
+    jobs: { total: jobs.length, ...tally },
     failed: bad.slice(0, limit).map(([job, j]) => ({ job, status: j.status, reason: j.reason?.slice(0, 140) })),
     moreFailed: Math.max(bad.length - limit, 0) || undefined,
   };

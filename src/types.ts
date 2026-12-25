@@ -58,6 +58,12 @@ export interface Source {
   /** Overrides for adapters: a registry URL template with {name}, or a page that lists components. */
   registry?: string;
   list?: string;
+  /** With `list`: which links on that page are components. Capture groups form the name. */
+  match?: string;
+  /** Names to leave out (guides that look like components). */
+  skip?: string;
+  /** Pattern of each component's share image, {1} {2} being the capture groups of `match`. */
+  image?: string;
 }
 
 export interface Index {

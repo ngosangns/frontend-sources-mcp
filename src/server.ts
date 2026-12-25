@@ -7,9 +7,9 @@ import { fileURLToPath } from 'node:url';
 import * as z from 'zod/v4';
 import { lockHolder } from './lock.js';
 import { catalogLoader, listSources, search, status } from './search.js';
-import { loadSources, userDir } from './store.js';
+import { activeDir, loadSources, userDir } from './store.js';
 import { KINDS, PRICES } from './types.js';
-import { readState, type UpdateState } from './update.js';
+import { readState, type UpdateState } from './state.js';
 
 const json = (value: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value) }] });
 const fail = (message: string) => ({ content: [{ type: 'text' as const, text: message }], isError: true });
@@ -44,11 +44,18 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
   );
   const readOnly = { readOnlyHint: true, openWorldHint: false };
 
+  /** Refuses arguments a tool does not have: an ignored one silently answers a different question. */
+  const args = <T extends z.ZodRawShape>(shape: T) =>
+    z.strictObject(shape, {
+      error: (issue) => (issue.code === 'unrecognized_keys' ? `unknown argument ${issue.keys.join(', ')}; this tool takes: ${Object.keys(shape).join(', ') || 'none'}` : undefined),
+    });
+
   server.registerTool('search', {
     title: 'Search the catalog',
     description: 'Find components, blocks, templates, fonts, icon sets, libraries and tools. All words must match; Vietnamese accents are optional; name matches come first. Returns short records: call get with an id for everything.',
-    inputSchema: z.object({
-      text: z.string().max(200).optional().describe('Words to look for, e.g. "data table"'),
+    inputSchema: args({
+      query: z.string().max(200).optional().describe('Words to look for, e.g. "data table"; Vietnamese UI terms work too'),
+      text: z.string().max(200).optional().describe('Same as query'),
       kind: z.enum(KINDS).optional(),
       framework: z.string().max(30).optional().describe('react, vue, svelte, solid, astro, angular, web-components, css... A number selects the major version: "solid 2"'),
       source: z.string().max(80).optional().describe('Source id (see list_sources) or registry name such as "@magicui"'),
@@ -60,40 +67,43 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
       offset: z.number().int().min(0).optional().describe('nextOffset of the previous page'),
     }),
     annotations: readOnly,
-  }, async (args) => json(search(load(), args)));
+  }, async ({ query, text, ...filters }) => {
+    if (query && text && query !== text) return fail('Give query or text, not both.');
+    return json(search(await load(), { ...filters, text: query ?? text }));
+  });
 
   server.registerTool('get', {
     title: 'Get one record',
     description: `The full record of one id from search: attributes, images, links, install command, status and provenance. ${UNTRUSTED}`,
-    inputSchema: z.object({ id: z.string().min(1).max(300) }),
+    inputSchema: args({ id: z.string().min(1).max(300) }),
     annotations: readOnly,
   }, async ({ id }) => {
-    const record = load().byId.get(id);
+    const record = (await load()).get(id);
     return record ? json(record) : fail(`No record "${id}". Use search to find the id.`);
   });
 
   server.registerTool('list_sources', {
     title: 'List sources and facets',
     description: 'Sources with how many items each has, and (on the first page) record counts per kind, framework, licence, price and category.',
-    inputSchema: z.object({
+    inputSchema: args({
       text: z.string().max(100).optional().describe('Filter sources by id, name or group'),
       limit: z.number().int().min(1).max(100).optional(),
       offset: z.number().int().min(0).optional(),
     }),
     annotations: readOnly,
-  }, async (args) => json(listSources(load(), args)));
+  }, async (input) => json(listSources(await load(), input)));
 
   server.registerTool('status', {
     title: 'Catalog status',
     description: 'Record counts, age of the data, failed or blocked fetches, and the progress or result of the last update.',
-    inputSchema: z.object({ limit: z.number().int().min(0).max(100).optional().describe('How many failed jobs to list, default 15') }),
+    inputSchema: args({ limit: z.number().int().min(0).max(100).optional().describe('How many failed jobs to list, default 15') }),
     annotations: readOnly,
-  }, async (args) => json({ ...status(load(), args), update: view(readState(dataDir), dataDir) }));
+  }, async (input) => json({ ...status(await load(), input), update: view(readState(dataDir), dataDir) }));
 
   server.registerTool('update', {
     title: 'Update the catalog',
     description: 'Fetches the sources again: all of them (several minutes), one source, or one kind. Reports added, changed, removed and failed. A long update keeps running in the background; call status to follow it.',
-    inputSchema: z.object({
+    inputSchema: args({
       source: z.string().max(80).regex(/^@?[\w.-]+$/).optional().describe('Source id or registry name such as "@magicui"'),
       kind: z.enum(KINDS).optional(),
     }),
@@ -116,6 +126,8 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
 }
 
 export function serve() {
-  const load = catalogLoader();
+  const load = catalogLoader(() => activeDir());
+  // Build the search database while the client is still connecting.
+  load().catch((e) => console.error((e as Error).message));
   serveStdio(() => createServer(load));
 }

@@ -121,7 +121,7 @@ export function parseRegistry(data: any, target: RegistryTarget, indexUrl: strin
         dependencies: list(item.dependencies),
         registryDependencies: list(item.registryDependencies),
       }),
-      images: metaImages(item.meta, indexUrl),
+      images: metaImages(item, indexUrl),
       links: compact({
         docs: safeLink(item.docs) ?? safeLink(item.meta?.docs) ?? safeLink(item.meta?.links?.docs),
         registryItem: safeLink(target.template.replace('{name}', encodeURIComponent(name)).replace('{style}', 'new-york')),
@@ -169,13 +169,25 @@ export function condense(items: ItemRecord[], target: RegistryTarget): ItemRecor
   return [...(whole ? [] : items.filter((i) => !isGlyph(i) && i.id !== set.id)), set];
 }
 
-function metaImages(meta: any, base: string): ItemRecord['images'] {
-  if (!meta || typeof meta !== 'object') return;
-  const urls = [meta.image, meta.thumbnail, meta.preview, meta.screenshot, meta.images?.light, meta.images?.[0]]
-    .filter((u) => typeof u === 'string' && /\.(png|jpe?g|webp|gif|svg|avif)(\?|$)/i.test(u))
-    .map((u) => safeLink(u, base))
-    .filter(Boolean) as string[];
-  return [...new Set(urls)].slice(0, 2).map((url) => ({ url, type: 'preview' }));
+const PREVIEW_KEY = /image|preview|thumb|screenshot|poster|cover|^og$|^light$|^src$/i;
+
+/** Picture links an item or its meta states under a preview-like key. */
+export function metaImages(item: any, base: string): ItemRecord['images'] {
+  const urls: string[] = [];
+  const walk = (value: unknown, preview: boolean, depth: number) => {
+    if (typeof value === 'string') {
+      if (preview && /\.(png|jpe?g|webp|gif|svg|avif)(\?|$)/i.test(value)) {
+        const url = safeLink(value, base);
+        if (url) urls.push(url);
+      }
+    } else if (value && typeof value === 'object' && depth < 3) {
+      for (const [k, v] of Object.entries(value).slice(0, 20)) walk(v, preview || PREVIEW_KEY.test(k), depth + 1);
+    }
+  };
+  for (const key of ['image', 'images', 'preview', 'thumbnail', 'screenshot', 'poster']) walk(item?.[key], true, 0);
+  walk(item?.meta, false, 0);
+  const found = [...new Set(urls)].slice(0, 2).map((url) => ({ url, type: 'preview' as const }));
+  return found.length ? found : undefined;
 }
 
 /** Preview links in item metadata are often stale: keep only those that answer with an image. */

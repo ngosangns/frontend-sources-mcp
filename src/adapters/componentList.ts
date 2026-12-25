@@ -104,6 +104,52 @@ async function repoDocs(ctx: Context, source: Source): Promise<ItemRecord[]> {
   return fromRepoTree((data.tree ?? []).filter((e) => e.type === 'blob').map((e) => e.path), source, repo);
 }
 
+/** Every link of a sitemap, an llms.txt or an HTML page, with what a video sitemap says about it. */
+export function links(body: string, base: string): (Entry & { image?: string })[] {
+  if (body.includes('<loc>')) {
+    return body.split('<url>').flatMap((block) => {
+      const url = safeLink(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)/.exec(block)?.[1]?.replace(/&amp;/g, '&'));
+      if (!url) return [];
+      const tag = (name: string) => new RegExp(`<video:${name}>([^<]*)<`).exec(block)?.[1];
+      return [compact({ url, title: clean(tag('title'), 100), description: clean(tag('description')), image: safeLink(tag('thumbnail_loc')) })];
+    });
+  }
+  const html = [...body.matchAll(/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].map((m) => safeLink((m[1] ?? m[2] ?? m[3])!.replace(/&amp;/g, '&'), base));
+  return [...parseLlms(body, base), ...html.filter((u): u is string => Boolean(u)).map((url) => ({ url }))];
+}
+
+/** The list a source configures itself: the links of one page that match its pattern. */
+export function matched(found: (Entry & { image?: string })[], source: Source, listUrl: string): ItemRecord[] {
+  const match = new RegExp(source.match!);
+  const skip = source.skip ? new RegExp(`^(${source.skip})$`) : undefined;
+  const byName = new Map<string, ItemRecord>();
+  for (const e of found) {
+    const m = match.exec(e.url);
+    if (!m) continue;
+    const groups = m.slice(1).filter(Boolean);
+    const id = groups.map(slug).join('/');
+    const name = groups.at(-1)!;
+    if (!id || name.length > 100 || skip?.test(slug(name)) || byName.has(id)) continue;
+    const og = source.image?.replace(/\{(\d)\}/g, (_, n) => m[Number(n)] ?? '');
+    const image = e.image ? { url: e.image, type: 'preview' as const } : og ? { url: og, type: 'og' as const } : undefined;
+    byName.set(id, compact({
+      id: `${source.id}/${id}`,
+      name: e.title ?? titleCase(name),
+      description: e.description,
+      kind: 'component' as const,
+      source: source.id,
+      tags: groups.length > 1 ? [groups[0]!] : undefined,
+      frameworks: source.frameworks?.map((f) => ({ ...f, via: 'catalog' as const })),
+      images: image ? [image] : undefined,
+      links: { page: e.url, docs: e.url },
+      licence: source.licence,
+      price: source.price === 'free' ? 'free' : undefined,
+      provenanceUrl: listUrl,
+    }));
+  }
+  return [...byName.values()].slice(0, 20_000);
+}
+
 /** llms.txt, then the sitemap, then the documentation folder of the repository. Returns [] if none lists components. */
 export async function fetchComponentList(ctx: Context, source: Source): Promise<ItemRecord[]> {
   const base = source.url!.replace(/\/?$/, '/');
@@ -119,6 +165,12 @@ export async function fetchComponentList(ctx: Context, source: Source): Promise<
     }
   };
   const results: ItemRecord[][] = [];
+  if (source.match) {
+    const res = await ctx.fetch(source.list!, { maxBytes: 20_000_000 });
+    const items = matched(links(res.body, res.url), source, res.url);
+    if (!items.length) throw new FetchError('http', `no component links found at ${source.list}`);
+    return items;
+  }
   if (source.list) {
     const res = await ctx.fetch(source.list);
     return components(/<loc>/.test(res.body) ? parseSitemap(res.body).map((url) => ({ url })) : parseLlms(res.body, res.url), source, res.url);

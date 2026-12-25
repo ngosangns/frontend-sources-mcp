@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { components, fetchComponentList, fromRepoTree, parseLlms, parseSitemap } from '../src/adapters/componentList.js';
+import { components, fetchComponentList, fromRepoTree, links, matched, parseLlms, parseSitemap } from '../src/adapters/componentList.js';
 import { fontById, fontsourceFonts, parseFontshare, parseGoogle } from '../src/adapters/fonts.js';
 import { fromGraphql, fromRest, lookupRepos, repoOf } from '../src/adapters/github.js';
 import { parseIconify } from '../src/adapters/iconify.js';
 import { fetchPackage } from '../src/adapters/npm.js';
 import { parsePage } from '../src/adapters/page.js';
-import { condense, fetchRegistry, matchSource, parseDirectory, parseRegistry } from '../src/adapters/registry.js';
+import { condense, fetchRegistry, matchSource, metaImages, parseDirectory, parseRegistry } from '../src/adapters/registry.js';
 import { sourceRecord } from '../src/adapters/source.js';
 import { FetchError } from '../src/net/http.js';
 import { invalid } from '../src/store.js';
@@ -206,6 +206,24 @@ describe('component lists', () => {
     const items = await fetchComponentList(ctx, source({ url: 'https://github.com/a/b', repo: 'a/b' }));
     expect(items).toHaveLength(3);
     valid(items);
+  });
+
+  it('takes the links of a configured page that match, with pictures a video sitemap states', () => {
+    const xml = '<urlset><url><loc>https://c.dev/@ann/components/date-picker</loc><video:video><video:title>Date</video:title><video:thumbnail_loc>https://cdn.c.dev/p.jpg</video:thumbnail_loc></video:video></url><url><loc>https://c.dev/@ann/components/tabs</loc></url><url><loc>https://c.dev/about</loc></url></urlset>';
+    const s = source({ id: 'c', url: 'https://c.dev', match: '^https://c\\.dev/@([^/]+)/components/([^/]+)$', image: 'https://c.dev/og/{1}/{2}' });
+    const items = matched(links(xml, 'https://c.dev/sitemap.xml'), s, 'https://c.dev/sitemap.xml');
+    expect(items.map((i) => [i.id, i.name, i.images![0]!.url])).toEqual([
+      ['c/ann/date-picker', 'Date', 'https://cdn.c.dev/p.jpg'],
+      ['c/ann/tabs', 'Tabs', 'https://c.dev/og/ann/tabs'],
+    ]);
+    valid(items);
+    const anchors = matched(links('<a href=#button>Button</a><a href="#intro">Intro</a>', 'https://c.dev/x'), source({ id: 'c', match: '#([a-z]+)$', skip: 'intro' }), 'https://c.dev/x');
+    expect(anchors.map((i) => i.name)).toEqual(['Button']);
+  });
+
+  it('reads picture links from preview-like keys only', () => {
+    expect(metaImages({ meta: { previews: { light: '/a.png', docs: '/d' }, logoUrl: '/no.png' } }, 'https://x.dev/r/registry.json')).toEqual([{ url: 'https://x.dev/a.png', type: 'preview' }]);
+    expect(metaImages({ meta: { author: 'x' } }, 'https://x.dev/')).toBeUndefined();
   });
 
   it('gives nothing for a site without a list, but says when it was refused', async () => {

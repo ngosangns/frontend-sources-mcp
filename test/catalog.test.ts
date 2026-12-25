@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { Busy, acquireLock } from '../src/lock.js';
 import { FetchError, type Fetcher } from '../src/net/http.js';
+import { expand } from '../src/dictionary.js';
+import { buildLocked, dbKey } from '../src/db.js';
 import { buildCatalog, listSources, search, status, supports } from '../src/search.js';
 import { SHIPPED_DIR, activeDir, invalid, loadSources, readDataset, writeDataset } from '../src/store.js';
 import type { CatalogRecord, Source } from '../src/types.js';
@@ -53,14 +55,44 @@ describe('search', () => {
   const catalog = buildCatalog({ dir: '', records: data, index: { schemaVersion: 1, generatedAt: at, total: data.length, counts: {}, files: [], jobs: {} } });
   const ids = (q: Parameters<typeof search>[1]) => search(catalog, q).results.map((r) => r.id);
 
+  it('turns Vietnamese UI terms into English ones, with or without accents', () => {
+    for (const text of ['bảng', 'bang']) expect(ids({ text }).slice(0, 2)).toContain('@r/table');
+    expect(ids({ text: 'thẻ' })).toContain('@r/card');
+    expect(ids({ text: 'the' })).not.toContain('@r/card');
+    expect(expand('chọn ngày')).toEqual([[['chon', 'ngay'], ['date', 'picker'], ['calendar']]]);
+    expect(expand('bang du lieu solid')).toHaveLength(2);
+  });
+
+  it('gives the image of the registry or source apart from the item own image', () => {
+    const img = (url: string) => [{ url, type: 'og' as const }];
+    const small = buildCatalog({ dir: '', index: { schemaVersion: 1, generatedAt: at, total: 4, counts: {}, files: [], jobs: {} }, records: [
+      record('s', { images: img('https://s.dev/s.png') }),
+      record('@r', { kind: 'registry', source: 'x', attributes: { registry: '@r' }, images: img('https://r.dev/r.png') }),
+      record('@r/a', { source: 's', attributes: { registry: '@r' }, links: { registryItem: 'https://r.dev/a.json', page: 'https://r.dev/a' } }),
+      record('s/b', { images: img('https://s.dev/b.png'), links: { registryItem: 'https://s.dev/b.json' } }),
+    ] });
+    const [a, b] = ['@r/a', 's/b'].map((id) => small.get(id)!);
+    expect(a!.sourceImage).toBe('https://r.dev/r.png');
+    expect(a!.images).toBeUndefined();
+    expect(b!.sourceImage).toBeUndefined();
+    const found = new Map(search(small, {}).results.concat(search(small, { text: 'a' }).results, search(small, { text: 'b' }).results).map((r) => [r.id, r]));
+    expect(found.get('@r/a')).toMatchObject({ url: 'https://r.dev/a', registry: 'https://r.dev/a.json', sourceImage: 'https://r.dev/r.png' });
+    expect(found.get('s/b')).toMatchObject({ image: 'https://s.dev/b.png', registry: 'https://s.dev/b.json' });
+    expect(found.get('s/b')!.url).toBeUndefined();
+  });
+
   it('finds Vietnamese text with and without accents', () => {
-    expect(ids({ text: 'bảng dữ liệu' })).toEqual(['s']);
-    expect(ids({ text: 'bang du lieu' })).toEqual(['s']);
-    expect(ids({ text: 'BANG DU LIEU' })).toEqual(['s']);
+    for (const text of ['bảng dữ liệu', 'bang du lieu', 'BANG DU LIEU']) {
+      expect(ids({ text }), text).toEqual(expect.arrayContaining(['s', '@r/data-table', '@r/table']));
+    }
+    // Text that is Vietnamese in the source itself is found as typed.
+    expect(ids({ text: 'đầy đủ' })).toEqual(['s']);
+    expect(ids({ text: 'day du' })).toEqual(['s']);
   });
 
   it('ranks name matches first', () => {
     expect(ids({ text: 'table' })).toEqual(['@r/table', '@r/data-table', '@r/card']);
+    expect(ids({ text: 'data table' })[0]).toBe('@r/data-table');
   });
 
   it('filters by kind, framework and major version, source, licence, price, category, Vietnamese', () => {
@@ -101,6 +133,36 @@ describe('search', () => {
     expect(listSources(catalog, {}).sources.map((s) => s.id)).toContain('s');
     expect(listSources(catalog, {}).facets!.kind).toMatchObject({ component: 3, font: 3 });
     expect(status(catalog)).toMatchObject({ records: 7 });
+  });
+});
+
+describe('search database', () => {
+  it('is built once when several servers start together, and again only when the data changes', async () => {
+    const dir = tempDir();
+    const before = process.env.FRONTEND_SOURCES_DATA_DIR;
+    process.env.FRONTEND_SOURCES_DATA_DIR = tempDir();
+    try {
+      writeDataset(dir, [record('a')], {}, at);
+      let builds = 0;
+      const build = async () => {
+        builds++;
+        await new Promise((r) => setTimeout(r, 30));
+        const { buildDb } = await import('../src/db.js');
+        buildDb(dir);
+      };
+      const paths = await Promise.all(Array.from({ length: 6 }, () => buildLocked(dir, build)));
+      expect([builds, new Set(paths).size]).toEqual([1, 1]);
+      await buildLocked(dir, build);
+      expect(builds).toBe(1);
+      const key = dbKey(readDataset(dir)!.index);
+      writeDataset(dir, [record('a'), record('b')], {}, at);
+      expect(dbKey(readDataset(dir)!.index)).not.toBe(key);
+      await buildLocked(dir, build);
+      expect(builds).toBe(2);
+    } finally {
+      if (before === undefined) delete process.env.FRONTEND_SOURCES_DATA_DIR;
+      else process.env.FRONTEND_SOURCES_DATA_DIR = before;
+    }
   });
 });
 

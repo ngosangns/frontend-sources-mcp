@@ -5,7 +5,7 @@ import http, { type IncomingMessage } from 'node:http';
 import https from 'node:https';
 import type { LookupFunction } from 'node:net';
 import { join } from 'node:path';
-import { brotliDecompressSync, gunzipSync, gzipSync, inflateSync } from 'node:zlib';
+import { brotliDecompressSync, createBrotliDecompress, createGunzip, createInflate, gunzipSync, gzipSync, inflateSync } from 'node:zlib';
 import robotsParser from 'robots-parser';
 import { isPrivateAddress, publicUrl } from './url.js';
 
@@ -24,7 +24,7 @@ export class FetchError extends Error {
 }
 
 export interface Response { url: string; status: number; body: string; contentType: string; notModified?: boolean }
-export interface RequestOptions { headers?: Record<string, string>; method?: 'GET' | 'POST' | 'HEAD'; body?: string; maxBytes?: number; robots?: boolean; timeoutMs?: number }
+export interface RequestOptions { headers?: Record<string, string>; method?: 'GET' | 'POST' | 'HEAD'; body?: string; maxBytes?: number; robots?: boolean; timeoutMs?: number; /** Stop reading once the text so far matches (e.g. the end of <head>). */ until?: RegExp }
 export type Fetcher = (url: string, options?: RequestOptions) => Promise<Response>;
 
 export interface HttpOptions {
@@ -85,6 +85,24 @@ export function createFetcher(options: HttpOptions = {}): Fetcher & { requests: 
       const req = (url.protocol === 'https:' ? https : http).request(url, { method: o.method ?? 'GET', headers, ...(allowPrivate ? {} : { lookup }) }, (res) => {
         const chunks: Buffer[] = [];
         let size = 0;
+        if (o.until && res.statusCode === 200) {
+          const enc = res.headers['content-encoding'];
+          const stream = enc === 'gzip' ? res.pipe(createGunzip()) : enc === 'br' ? res.pipe(createBrotliDecompress()) : enc === 'deflate' ? res.pipe(createInflate()) : res;
+          let text = '';
+          const done = () => {
+            resolve({ res, body: Buffer.from(text) });
+            req.destroy();
+          };
+          stream.setEncoding('utf8');
+          stream.on('data', (c: string) => {
+            text += c;
+            if (o.until!.test(text) || text.length > max) done();
+          });
+          stream.on('end', done);
+          stream.on('error', fail);
+          res.on('error', fail);
+          return;
+        }
         res.on('data', (c: Buffer) => {
           size += c.length;
           if (size > max) req.destroy(new FetchError('too-large', `response over ${max} bytes`));
@@ -124,7 +142,7 @@ export function createFetcher(options: HttpOptions = {}): Fetcher & { requests: 
 
   async function request(input: string, o: RequestOptions, checkRobots: boolean): Promise<Response> {
     const method = o.method ?? 'GET';
-    const cached = method === 'GET' ? readCache(input) : undefined;
+    const cached = method === 'GET' && !o.until ? readCache(input) : undefined;
     let url: URL;
     try {
       url = parse(input);
@@ -177,7 +195,7 @@ export function createFetcher(options: HttpOptions = {}): Fetcher & { requests: 
       }
       if (status < 200 || status >= 300) throw new FetchError('http', `HTTP ${status} from ${url.host}`, status);
       const contentType = String(res.headers['content-type'] ?? '');
-      if (cacheDir && method === 'GET' && (res.headers.etag || res.headers['last-modified'])) {
+      if (cacheDir && method === 'GET' && !o.until && (res.headers.etag || res.headers['last-modified'])) {
         const entry = { etag: res.headers.etag, lastModified: res.headers['last-modified'], contentType, finalUrl: url.href, body: text };
         const path = cachePath(input);
         writeFileSync(path + '.tmp', gzipSync(JSON.stringify(entry)));

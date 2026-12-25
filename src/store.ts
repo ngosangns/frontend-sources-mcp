@@ -1,6 +1,6 @@
-import { Ajv2020 } from 'ajv/dist/2020.js';
-import addFormatsModule from 'ajv-formats';
+import type { Ajv2020, ValidateFunction } from 'ajv/dist/2020.js';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -14,14 +14,23 @@ export const userDir = () =>
 
 export const loadSources = (path = process.env.FRONTEND_SOURCES_FILE || join(ROOT, 'sources.json')): Source[] => JSON.parse(readFileSync(path, 'utf8'));
 
-const addFormats = addFormatsModule as unknown as (ajv: Ajv2020) => void;
-const ajv = new Ajv2020({ allErrors: false, strict: false });
-addFormats(ajv);
-const validator = ajv.compile(JSON.parse(readFileSync(join(ROOT, 'schema', 'record.schema.json'), 'utf8')));
+// Loaded on first use: the server never validates, and the validator costs memory.
+const require = createRequire(import.meta.url);
+let validator: ValidateFunction | undefined;
+
+function compile(): ValidateFunction {
+  const { Ajv2020: Ajv } = require('ajv/dist/2020.js') as { Ajv2020: new (o: object) => Ajv2020 };
+  const addFormats = require('ajv-formats') as (ajv: Ajv2020) => void;
+  const ajv = new Ajv({ allErrors: false, strict: false });
+  addFormats(ajv);
+  return ajv.compile(JSON.parse(readFileSync(join(ROOT, 'schema', 'record.schema.json'), 'utf8')));
+}
 
 /** undefined if the record matches the schema, else what is wrong. */
-export const invalid = (record: unknown): string | undefined =>
-  validator(record) ? undefined : `${validator.errors![0]!.instancePath || '(record)'} ${validator.errors![0]!.message}`;
+export const invalid = (record: unknown): string | undefined => {
+  validator ??= compile();
+  return validator(record) ? undefined : `${validator.errors![0]!.instancePath || '(record)'} ${validator.errors![0]!.message}`;
+};
 
 export interface Dataset { dir: string; index: Index; records: CatalogRecord[] }
 

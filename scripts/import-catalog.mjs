@@ -63,6 +63,25 @@ const REGISTRY_URLS = {
   zaidan: 'https://zaidan.carere.dev/r/kobalte/{name}.json',
 };
 
+// Sources whose component list needs to be told where it is: a page, and which of its links are components.
+const C = '([a-z0-9-]+)';
+const LISTS = {
+  'shadcn-solid': { list: 'https://shadcn-solid.netlify.app/docs/introduction', match: `/docs/components/${C}$` },
+  'radix-primitives': { list: 'https://www.radix-ui.com/primitives/docs/overview/introduction', match: `/primitives/docs/(?:components|utilities)/${C}$` },
+  'headless-ui': { list: 'https://headlessui.com/react/menu', match: `^https://headlessui\\.com/react/${C}$` },
+  'floating-ui': { list: 'https://floating-ui.com/docs/getting-started', match: '^https://floating-ui\\.com/docs/([A-Za-z0-9-]+)$', skip: 'getting-started|tutorial|motivation|migration|platform|virtual-elements|misc|detectoverflow|react-examples|react-native|vue' },
+  bulma: { list: 'https://bulma.io/documentation/', match: `/documentation/(?:elements|components|form|layout|grid|columns)/${C}/$`, skip: 'general' },
+  uikit: { list: 'https://getuikit.com/docs/introduction', match: `^https://getuikit\\.com/docs/${C}$`, skip: 'introduction|installation|less|sass|javascript|webpack|custom-icons|avoiding-conflicts|accessibility|rtl|migration|changelog' },
+  'vs-code-elements': { list: 'https://vscode-elements.github.io/guides/getting-started/', match: `/components/${C}/?$` },
+  layui: { list: 'https://layui.dev/docs/2/', match: `/docs/2/${C}/$`, skip: 'i18n|versions|component|layout' },
+  '98-css': { list: 'https://jdan.github.io/98.css/', match: `^https://jdan\\.github\\.io/98\\.css/#${C}$`, skip: 'intro|components|developing|publishing|issues|window-contents' },
+  tachyons: { list: 'https://tachyons.io/components/', match: `/components/#${C}$` },
+  'pico-css': { list: 'https://picocss.com/docs', match: `^https://picocss\\.com/docs/${C}$`, skip: 'maintenance|version-picker|color-schemes|conditional|rtl|css-variables|sass|colors|usage|quick-start|brand|customization' },
+  framework7: { list: 'https://framework7.io/docs/', match: `/docs/${C}\\.html$`, skip: 'introduction|dom7|kitchen-sink|installation|package|init-app|migration-.*|events|routes|router-component|app-layout|rtl-layout|lazy-modules|utils|template7|release-notes' },
+  carbon: { list: 'https://www.carbondesignsystem.com/building-blocks/core/components/overview/components', match: `/core/components/${C}$`, skip: 'overview' },
+  '21st-dev': { list: 'https://21st.dev/sitemap.xml', match: '^https://21st\\.dev/@([^/]+)/components/([^/?#]+)$', image: 'https://21st.dev/og/component/{1}/{2}' },
+};
+
 export const slug = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 function frameworks(text) {
@@ -163,6 +182,7 @@ for (const line of readFileSync(input, 'utf8').split('\n')) {
     if (section === '8' && /icon/i.test(`${name} ${desc}`) && sub === '8b') s.kind = 'icon-set';
     if (sub === '8a' && /Skill/.test(fwCell ?? '')) s.kind = 'skill';
     if (REGISTRY_URLS[id]) s.registry = REGISTRY_URLS[id];
+    if (LISTS[id]) Object.assign(s, LISTS[id], { adapter: 'component-list' });
     sources.push(s);
   }
 }
