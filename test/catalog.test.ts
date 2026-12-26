@@ -38,7 +38,7 @@ describe('schema and shipped data', () => {
     expect(wrong).toEqual([]);
     expect(data.records.length).toBe(data.index.total);
     expect(loadSources().filter((s) => !ids.has(s.id)).map((s) => s.id)).toEqual([]);
-    expect(loadSources()).toHaveLength(433);
+    expect(loadSources()).toHaveLength(434);
   });
 });
 

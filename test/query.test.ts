@@ -1,3 +1,4 @@
+import { expand, restore, toEmbed } from '../src/dictionary.js';
 import { describe, expect, it } from 'vitest';
 import { distance } from '../src/correct.js';
 import { meantText, parseQuery, QueryError } from '../src/query.js';
@@ -191,5 +192,17 @@ describe('spelling distance', () => {
     expect(distance('tootip', 'tooltip', 1)).toBe(1);
     expect(distance('pagniation', 'pagination', 2)).toBe(1);
     expect(distance('card', 'table', 1)).toBeGreaterThan(1);
+  });
+});
+
+describe('Vietnamese typed without accents', () => {
+  it('gets them back when a term is recognised, and leaves English alone', () => {
+    expect(restore('bieu do duong nho trong bang')).toBe('biểu đồ đường nhỏ trong bảng');
+    for (const text of ['data table with filters', 'the cho do bar', 'biểu đồ', 'calendar']) expect(restore(text)).toBe(text);
+    expect(expand('chữ ký tay')[0]).toContainEqual(['signature']);
+    expect(toEmbed('calendar')).toBe('calendar');
+    expect(toEmbed('chữ ký tay')).toBe('chữ ký tay (signature)');
+    expect(toEmbed('bieu do nho')).toBe('biểu đồ nhỏ (sparkline)');
+    expect(toEmbed('data table')).toBe('data table');
   });
 });

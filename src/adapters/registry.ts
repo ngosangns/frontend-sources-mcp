@@ -23,6 +23,15 @@ export const directory = once(async (ctx) => parseDirectory(await getJson(ctx, D
 
 const SHARED_HOSTS = /^(github\.com|raw\.githubusercontent\.com|gist\.githubusercontent\.com|cdn\.jsdelivr\.net|unpkg\.com|npmjs\.com)$/;
 
+/** The path of a site's front page as a source or registry states it: "" for the root, "/ui" for a sub-site. */
+const siteOf = (url: string | undefined) => {
+  try {
+    return new URL(url!).pathname.replace(/\/(docs(\/.*)?)?$/, '').toLowerCase();
+  } catch {
+    return '';
+  }
+};
+
 const hostOf = (url: string | undefined) => {
   try {
     return new URL(url!).hostname.replace(/^www\./, '');
@@ -39,7 +48,9 @@ export function matchSource(registry: Registry, sources: Source[]): Source | und
     const text = `${registry.homepage} ${registry.template}`.toLowerCase();
     return sources.find((s) => s.repo && text.includes(`/${s.repo.toLowerCase()}/`));
   }
-  return sources.find((s) => s.adapter !== 'registry-directory' && hostOf(s.url) === host);
+  // One host can carry several registries (ui.shadcn.com/oidc is not shadcn/ui), so the site's path counts too.
+  const path = siteOf(registry.homepage);
+  return sources.find((s) => s.adapter !== 'registry-directory' && hostOf(s.url) === host && (!registry.homepage || siteOf(s.url) === path));
 }
 
 const TYPES: Record<string, Kind> = {

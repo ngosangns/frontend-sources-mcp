@@ -38,7 +38,7 @@ export function components(entries: Entry[], source: Source, indexUrl: string): 
     const m = PACKAGE_PREFIXED.exec(url.pathname) ?? SECTION.exec(url.pathname.replace(LLMS_SUFFIX, ''));
     if (!m) continue;
     const name = slug(m[2]!.split('/').pop()!);
-    if (!name || name.length > 60 || NOT_COMPONENT.test(name)) continue;
+    if (!name || name.length > 60 || NOT_COMPONENT.test(name) || (source.skip && new RegExp(`^(${source.skip})$`).test(name))) continue;
     const old = byName.get(name);
     if (old) {
       old.description ??= e.description;
@@ -88,6 +88,16 @@ export function fromRepoTree(paths: string[], source: Source, repo: string): Ite
   return [...byName.values()].slice(0, 1500);
 }
 
+const TREE = /^https:\/\/api\.github\.com\/repos\/([\w.-]+\/[\w.-]+)\/git\/trees\/HEAD\?recursive=1$/;
+
+/** The files of a repository. */
+async function repoFiles(ctx: Context, repo: string): Promise<string[]> {
+  const headers: Record<string, string> = { accept: 'application/vnd.github+json' };
+  if (ctx.githubToken) headers.authorization = `Bearer ${ctx.githubToken}`;
+  const data = await getJson<{ tree?: { path: string; type: string }[] }>(ctx, `https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`, { headers, robots: false, maxBytes: 40_000_000 });
+  return (data.tree ?? []).filter((e) => e.type === 'blob').map((e) => e.path);
+}
+
 async function repoDocs(ctx: Context, source: Source): Promise<ItemRecord[]> {
   let repo = source.repo;
   if (!repo && source.npm?.[0]) {
@@ -98,10 +108,7 @@ async function repoDocs(ctx: Context, source: Source): Promise<ItemRecord[]> {
     }
   }
   if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return [];
-  const headers: Record<string, string> = { accept: 'application/vnd.github+json' };
-  if (ctx.githubToken) headers.authorization = `Bearer ${ctx.githubToken}`;
-  const data = await getJson<{ tree?: { path: string; type: string }[] }>(ctx, `https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`, { headers, robots: false, maxBytes: 40_000_000 });
-  return fromRepoTree((data.tree ?? []).filter((e) => e.type === 'blob').map((e) => e.path), source, repo);
+  return fromRepoTree(await repoFiles(ctx, repo), source, repo);
 }
 
 /** Every link of a sitemap, an llms.txt or an HTML page, with what a video sitemap says about it. */
@@ -126,7 +133,9 @@ export function matched(found: (Entry & { image?: string })[], source: Source, l
   for (const e of found) {
     const m = match.exec(e.url);
     if (!m) continue;
-    const groups = m.slice(1).filter(Boolean);
+    // A file in a repository is documentation, not a page of the library's site.
+    const file = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/blob\//.exec(e.url)?.[1];
+    const groups = m.slice(1).filter(Boolean).map((g) => (file ? g.replace(/([a-z0-9])([A-Z])/g, '$1-$2') : g));
     const id = groups.map(slug).join('/');
     const name = groups.at(-1)!;
     if (!id || name.length > 100 || skip?.test(slug(name)) || byName.has(id)) continue;
@@ -141,7 +150,7 @@ export function matched(found: (Entry & { image?: string })[], source: Source, l
       tags: groups.length > 1 ? [groups[0]!] : undefined,
       frameworks: source.frameworks?.map((f) => ({ ...f, via: 'catalog' as const })),
       images: image ? [image] : undefined,
-      links: { page: e.url, docs: e.url },
+      links: file ? { docs: e.url, repo: `https://github.com/${file}` } : { page: e.url, docs: e.url },
       licence: source.licence,
       price: source.price === 'free' ? 'free' : undefined,
       provenanceUrl: listUrl,
@@ -166,8 +175,16 @@ export async function fetchComponentList(ctx: Context, source: Source): Promise<
   };
   const results: ItemRecord[][] = [];
   if (source.match) {
-    const res = await ctx.fetch(source.list!, { maxBytes: 20_000_000 });
-    const items = matched(links(res.body, res.url), source, res.url);
+    // `list` is a page of links, or a repository whose file names are matched.
+    const repo = TREE.exec(source.list!)?.[1];
+    let found: Entry[], from = source.list!;
+    if (repo) found = (await repoFiles(ctx, repo)).map((path) => ({ url: `https://github.com/${repo}/blob/HEAD/${path.split('/').map(encodeURIComponent).join('/')}` }));
+    else {
+      const res = await ctx.fetch(source.list!, { maxBytes: 20_000_000 });
+      found = links(res.body, res.url);
+      from = res.url;
+    }
+    const items = matched(found, source, from);
     if (!items.length) throw new FetchError('http', `no component links found at ${source.list}`);
     return items;
   }

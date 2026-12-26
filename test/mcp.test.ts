@@ -85,11 +85,11 @@ describe('MCP server over stdio', () => {
 
   it('list_sources and status', async () => {
     const list = (await call('list_sources', { limit: 3 })).data;
-    expect(list.total).toBe(433);
+    expect(list.total).toBe(434);
     expect(list.facets.kind.component).toBeGreaterThan(100);
     const state = (await call('status', { limit: 2 })).data;
-    expect(state.records).toBeGreaterThan(433);
-    expect(state.sources.total).toBe(433);
+    expect(state.records).toBeGreaterThan(434);
+    expect(state.sources.total).toBe(434);
   });
 
   it('update: runs, reports, and the server then serves the new data', async () => {

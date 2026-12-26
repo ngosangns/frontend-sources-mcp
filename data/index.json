@@ -1,18 +1,18 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-25T21:18:59.718Z",
- "total": 119307,
+ "generatedAt": "2026-12-26T12:25:07.920Z",
+ "total": 121312,
  "counts": {
   "font": 4485,
-  "registry": 767,
-  "component": 82223,
+  "registry": 768,
+  "component": 83990,
   "library": 175,
-  "util": 1911,
-  "theme": 1469,
+  "util": 1912,
+  "theme": 1528,
   "icon-set": 333,
   "other": 1620,
-  "block": 25100,
-  "hook": 538,
+  "block": 25276,
+  "hook": 539,
   "template": 537,
   "tool": 96,
   "layout": 27,
@@ -22,16 +22,16 @@
  },
  "files": [
   {
-   "path": "block-1.3d9d3b7e.json",
-   "sha256": "3d9d3b7ea56509088c9d3094a6813caa0e6c8c3e708f56fc3631ee1b98c310c2",
+   "path": "block-1.d4fc8e16.json",
+   "sha256": "d4fc8e1686626c2f6f6aae524e917d6391160f5b1cfe2cfc44a1f014f4f593ba",
    "count": 23178,
-   "bytes": 19999323
+   "bytes": 19999265
   },
   {
-   "path": "block-2.93c6b122.json",
-   "sha256": "93c6b122e8ea3a635ece64d09633d21b30428c49771fa105314d0efb11a9fb5e",
-   "count": 1922,
-   "bytes": 1692890
+   "path": "block-2.f2c59f2a.json",
+   "sha256": "f2c59f2aa0ba2503f7180d08d4dea4355d0d0009d055e5e1b9e4fc9ee03426ca",
+   "count": 2098,
+   "bytes": 1813538
   },
   {
    "path": "component-1.5025be4c.json",
@@ -46,22 +46,22 @@
    "bytes": 19999051
   },
   {
-   "path": "component-3.57aaff54.json",
-   "sha256": "57aaff542f6ea3f2b770cbe2cd39f1bd15cd345fa7729f098f522198ef90b901",
-   "count": 24252,
-   "bytes": 19999024
+   "path": "component-3.9f09ad1d.json",
+   "sha256": "9f09ad1d64b6a21af27b5fad4db803cedee269b0396982eb4e2f488f6af2daaf",
+   "count": 24255,
+   "bytes": 19999996
   },
   {
-   "path": "component-4.172584b5.json",
-   "sha256": "172584b5c52d13b2965f6e8b7d477f2c10b6e1f8741cb8be1cd30aa35a9b6f35",
-   "count": 5153,
-   "bytes": 3416806
+   "path": "component-4.164737ea.json",
+   "sha256": "164737ea1d9f7318e2a08d5c9379b7245b32aa5596bb38fa78cb6bfae747a4ed",
+   "count": 6917,
+   "bytes": 4434688
   },
   {
-   "path": "font-1.e86497c9.json",
-   "sha256": "e86497c9caf0b7766e15d0b0597603781bcf63a845c8b42640ce0d75a16a5a13",
+   "path": "font-1.2d3ac2fe.json",
+   "sha256": "2d3ac2fe7e5de2aceaee77d5235273630b6aea7a46b836f0c235b274b0903bd5",
    "count": 4485,
-   "bytes": 2977093
+   "bytes": 2977054
   },
   {
    "path": "font-provider-1.151d606c.json",
@@ -70,10 +70,10 @@
    "bytes": 7478
   },
   {
-   "path": "hook-1.58054411.json",
-   "sha256": "58054411cf56817e5a39bdaa811c6d7ff34ac4a34e2221211026e43f9b006e73",
-   "count": 538,
-   "bytes": 404736
+   "path": "hook-1.901e3ce6.json",
+   "sha256": "901e3ce6b8a33863e18f4bcc0e80501a142441f171e2f1b71777188431237bdb",
+   "count": 539,
+   "bytes": 405306
   },
   {
    "path": "icon-set-1.8f76579d.json",
@@ -94,10 +94,10 @@
    "bytes": 29839
   },
   {
-   "path": "library-1.9c6472c7.json",
-   "sha256": "9c6472c7b85144da61f2ec1e4d5a7050a8ced01e4cf059d44e8a07b112ecd6c0",
+   "path": "library-1.cb445dc5.json",
+   "sha256": "cb445dc526b7c2e901b69cb0e391270a8c664fd3f4e903228f4cf74524466965",
    "count": 175,
-   "bytes": 204491
+   "bytes": 204487
   },
   {
    "path": "other-1.15e22e7c.json",
@@ -106,10 +106,10 @@
    "bytes": 1306019
   },
   {
-   "path": "registry-1.2bb08cca.json",
-   "sha256": "2bb08ccaa14defad2c47d25c0732af3049ef56f58224c16113de5150b2137d36",
-   "count": 767,
-   "bytes": 583286
+   "path": "registry-1.d97db256.json",
+   "sha256": "d97db2562013a9f4e14cd3386e28d48cd3f092eed1d88a408c4f5d8ea035f51a",
+   "count": 768,
+   "bytes": 584276
   },
   {
    "path": "skill-1.37434469.json",
@@ -124,22 +124,22 @@
    "bytes": 439282
   },
   {
-   "path": "theme-1.3a1786ca.json",
-   "sha256": "3a1786ca7d929ce9adf4900a197a04f22dbb531921142c27707db99b487b9b97",
-   "count": 1469,
-   "bytes": 1123984
+   "path": "theme-1.45fba8a7.json",
+   "sha256": "45fba8a7345f2da53e752c01ad70173eec4203c9fe9511b2dd641ab1b8733b30",
+   "count": 1528,
+   "bytes": 1161060
   },
   {
-   "path": "tool-1.26d1afe0.json",
-   "sha256": "26d1afe0d2662635da74f7116a0661c4a968060c133f1e4545a47537aadfa64c",
+   "path": "tool-1.c693e1d7.json",
+   "sha256": "c693e1d71e7811b89e640b72efdc4865c6c5d68accf1667354dffd6483266702",
    "count": 96,
-   "bytes": 93536
+   "bytes": 93497
   },
   {
-   "path": "util-1.1b6b2955.json",
-   "sha256": "1b6b2955387da3b079823f1bbda07da335080fc7bb6eaeb2db4614b22e74c1c0",
-   "count": 1911,
-   "bytes": 1401431
+   "path": "util-1.5d95523a.json",
+   "sha256": "5d95523a4387568d6340e6866f364bc1f382213915d9c04fc389c689e8d784b5",
+   "count": 1912,
+   "bytes": 1401944
   }
  ],
  "jobs": {
@@ -200,8 +200,8 @@
   "list:arco-design-vue": {
    "source": "arco-design-vue",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:03:16.758Z",
+   "count": 73
   },
   "list:ariakit": {
    "source": "ariakit",
@@ -248,8 +248,8 @@
   "list:buefy": {
    "source": "buefy",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:04:09.998Z",
+   "count": 46
   },
   "list:bulma": {
    "source": "bulma",
@@ -320,7 +320,7 @@
   "list:heroui": {
    "source": "heroui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:24:56.368Z",
    "count": 82
   },
   "list:hyperui": {
@@ -344,8 +344,8 @@
   "list:konsta-ui": {
    "source": "konsta-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:04:02.445Z",
+   "count": 41
   },
   "list:layui": {
    "source": "layui",
@@ -398,8 +398,8 @@
   "list:melt-ui": {
    "source": "melt-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:03:23.166Z",
+   "count": 36
   },
   "list:meraki-ui": {
    "source": "meraki-ui",
@@ -453,8 +453,8 @@
   "list:primevue": {
    "source": "primevue",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:03:04.287Z",
+   "count": 122
   },
   "list:quasar": {
    "source": "quasar",
@@ -489,8 +489,8 @@
   "list:semi-design": {
    "source": "semi-design",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:03:55.056Z",
+   "count": 62
   },
   "list:shoelace": {
    "source": "shoelace",
@@ -519,14 +519,14 @@
   "list:tamagui": {
    "source": "tamagui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:03:49.428Z",
+   "count": 59
   },
   "list:tremor": {
    "source": "tremor",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:02:59.885Z",
+   "count": 39
   },
   "list:tw-elements": {
    "source": "tw-elements",
@@ -549,20 +549,20 @@
   "list:una-ui": {
    "source": "una-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:03:45.840Z",
+   "count": 49
   },
   "list:vant": {
    "source": "vant",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:03:10.620Z",
+   "count": 86
   },
   "list:varlet": {
    "source": "varlet",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:03:36.127Z",
+   "count": 101
   },
   "list:vs-code-elements": {
    "source": "vs-code-elements",
@@ -573,8 +573,8 @@
   "list:vuestic": {
    "source": "vuestic",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
-   "count": 0
+   "fetchedAt": "2026-12-26T12:03:29.201Z",
+   "count": 78
   },
   "list:vuetify": {
    "source": "vuetify",
@@ -3042,7 +3042,7 @@
    "source": "neobrutalism",
    "status": "error",
    "reason": "HTTP 404",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:04:19.016Z",
    "count": 0
   },
   "registry:@neon-ui": {
@@ -3181,9 +3181,9 @@
    "count": 37
   },
   "registry:@oidc": {
-   "source": "shadcn-ui",
+   "source": "shadcn-oidc",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:02:17.375Z",
    "count": 78
   },
   "registry:@ombak": {
@@ -3653,7 +3653,7 @@
    "source": "reui",
    "status": "blocked",
    "reason": "robots.txt of reui.io disallows this path",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:19:15.325Z",
    "count": 0
   },
   "registry:@rhoe": {
@@ -5218,7 +5218,7 @@
   "source:arco-design-vue": {
    "source": "arco-design-vue",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:16.758Z",
    "count": 1
   },
   "source:argos": {
@@ -5386,7 +5386,7 @@
   "source:buefy": {
    "source": "buefy",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:04:09.998Z",
    "count": 1
   },
   "source:builder-io": {
@@ -5537,7 +5537,7 @@
   "source:cui-cui": {
    "source": "cui-cui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:04:48.281Z",
    "count": 1
   },
   "source:culori": {
@@ -5844,7 +5844,7 @@
   "source:google-sans-flex": {
    "source": "google-sans-flex",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:46:09.947Z",
+   "fetchedAt": "2026-12-26T12:25:03.959Z",
    "count": 1
   },
   "source:gpui": {
@@ -5916,7 +5916,7 @@
   "source:heroui": {
    "source": "heroui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:24:56.368Z",
    "count": 1
   },
   "source:heroui-theme-builder": {
@@ -6000,7 +6000,7 @@
   "source:inspira-ui": {
    "source": "inspira-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:41.674Z",
    "count": 1
   },
   "source:intel-one-mono": {
@@ -6066,7 +6066,7 @@
   "source:konsta-ui": {
    "source": "konsta-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:04:02.445Z",
    "count": 1
   },
   "source:konva": {
@@ -6318,7 +6318,7 @@
   "source:melt-ui": {
    "source": "melt-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:23.166Z",
    "count": 1
   },
   "source:meraki-ui": {
@@ -6421,7 +6421,7 @@
   "source:neobrutalism": {
    "source": "neobrutalism",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:04:19.016Z",
    "count": 1
   },
   "source:nerd-fonts": {
@@ -6674,7 +6674,7 @@
   "source:primevue": {
    "source": "primevue",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:04.287Z",
    "count": 1
   },
   "source:programming-fonts": {
@@ -6710,7 +6710,7 @@
   "source:radix-colors": {
    "source": "radix-colors",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:25:07.920Z",
    "count": 1
   },
   "source:radix-primitives": {
@@ -6878,13 +6878,13 @@
   "source:retroui": {
    "source": "retroui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:04:31.557Z",
    "count": 1
   },
   "source:reui": {
    "source": "reui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:19:15.325Z",
    "count": 1
   },
   "source:revogrid": {
@@ -6939,13 +6939,13 @@
   "source:semi-design": {
    "source": "semi-design",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:55.056Z",
    "count": 1
   },
   "source:seraui": {
    "source": "seraui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:04:39.538Z",
    "count": 1
   },
   "source:shadcn-admin": {
@@ -6981,7 +6981,7 @@
   "source:shadcn-ui": {
    "source": "shadcn-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:02:21.301Z",
    "count": 1
   },
   "source:shadcn-vue": {
@@ -7339,7 +7339,7 @@
   "source:tamagui": {
    "source": "tamagui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:49.428Z",
    "count": 1
   },
   "source:tanstack-db": {
@@ -7429,7 +7429,7 @@
   "source:tremor": {
    "source": "tremor",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:02:59.885Z",
    "count": 1
   },
   "source:tresjs": {
@@ -7501,7 +7501,7 @@
   "source:una-ui": {
    "source": "una-ui",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:45.840Z",
    "count": 1
   },
   "source:uncut-wtf": {
@@ -7567,13 +7567,13 @@
   "source:vant": {
    "source": "vant",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:10.620Z",
    "count": 1
   },
   "source:varlet": {
    "source": "varlet",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:36.127Z",
    "count": 1
   },
   "source:vaul": {
@@ -7645,7 +7645,7 @@
   "source:vuestic": {
    "source": "vuestic",
    "status": "ok",
-   "fetchedAt": "2026-12-25T20:22:29.500Z",
+   "fetchedAt": "2026-12-26T12:03:29.201Z",
    "count": 1
   },
   "source:vuetify": {
@@ -7726,6 +7726,54 @@
    "status": "ok",
    "fetchedAt": "2026-12-25T20:50:59.624Z",
    "count": 11839
+  },
+  "source:shadcn-oidc": {
+   "source": "shadcn-oidc",
+   "status": "ok",
+   "fetchedAt": "2026-12-26T12:02:17.375Z",
+   "count": 1
+  },
+  "registry:shadcn-ui": {
+   "source": "shadcn-ui",
+   "status": "ok",
+   "fetchedAt": "2026-12-26T12:02:21.301Z",
+   "count": 219
+  },
+  "list:inspira-ui": {
+   "source": "inspira-ui",
+   "status": "ok",
+   "fetchedAt": "2026-12-26T12:03:41.674Z",
+   "count": 155
+  },
+  "list:neobrutalism": {
+   "source": "neobrutalism",
+   "status": "ok",
+   "fetchedAt": "2026-12-26T12:04:19.016Z",
+   "count": 63
+  },
+  "list:retroui": {
+   "source": "retroui",
+   "status": "ok",
+   "fetchedAt": "2026-12-26T12:04:31.557Z",
+   "count": 486
+  },
+  "list:seraui": {
+   "source": "seraui",
+   "status": "ok",
+   "fetchedAt": "2026-12-26T12:04:39.538Z",
+   "count": 94
+  },
+  "list:cui-cui": {
+   "source": "cui-cui",
+   "status": "ok",
+   "fetchedAt": "2026-12-26T12:04:48.281Z",
+   "count": 29
+  },
+  "list:reui": {
+   "source": "reui",
+   "status": "ok",
+   "fetchedAt": "2026-12-26T12:19:15.325Z",
+   "count": 166
   }
  }
 }

@@ -31,6 +31,11 @@ describe('shadcn registries', () => {
     const magic = registries.find((r) => r.name === '@magicui')!;
     expect(matchSource(magic, [source({ id: 'magic-ui', url: 'https://magicui.design' }), source()])?.id).toBe('magic-ui');
     expect(matchSource(magic, [source()])).toBeUndefined();
+    // A registry under a path of a site is not the site's own source.
+    const oidc = { ...magic, name: '@oidc', homepage: 'https://ui.shadcn.com/oidc' };
+    const shadcn = source({ id: 'shadcn-ui', url: 'https://ui.shadcn.com', adapter: 'shadcn-registry' });
+    expect(matchSource(oidc, [shadcn])).toBeUndefined();
+    expect(matchSource(oidc, [shadcn, source({ id: 'shadcn-oidc', url: 'https://ui.shadcn.com/oidc', adapter: 'page' })])?.id).toBe('shadcn-oidc');
   });
 
   it('turns index items into records with install command and no source code', async () => {
@@ -219,6 +224,19 @@ describe('component lists', () => {
     valid(items);
     const anchors = matched(links('<a href=#button>Button</a><a href="#intro">Intro</a>', 'https://c.dev/x'), source({ id: 'c', match: '#([a-z]+)$', skip: 'intro' }), 'https://c.dev/x');
     expect(anchors.map((i) => i.name)).toEqual(['Button']);
+  });
+
+  it('matches the file names of a repository', async () => {
+    const list = 'https://api.github.com/repos/a/b/git/trees/HEAD?recursive=1';
+    const ctx = context({ [list]: JSON.stringify({ tree: ['src/DatePicker/index.ts', 'src/Tabs/index.ts', 'README.md'].map((path) => ({ path, type: 'blob' })) }) });
+    const items = await fetchComponentList(ctx, source({ list, match: '/src/([^/]+)/index\\.ts$' }));
+    expect(items.map((i) => [i.id, i.links.repo])).toEqual([['kobalte/date-picker', 'https://github.com/a/b'], ['kobalte/tabs', 'https://github.com/a/b']]);
+    valid(items);
+  });
+
+  it('leaves out the names a source skips', () => {
+    const entries = parseLlms('- [Button](/docs/components/button)\n- [c 1](/docs/components/c-button-1)', 'https://kobalte.dev/llms.txt');
+    expect(components(entries, source({ skip: 'c-.+-\\d+' }), 'https://kobalte.dev/llms.txt').map((i) => i.id)).toEqual(['kobalte/button']);
   });
 
   it('reads picture links from preview-like keys only', () => {

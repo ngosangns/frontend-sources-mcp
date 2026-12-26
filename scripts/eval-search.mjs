@@ -1,13 +1,13 @@
-// How many of the tasks in test/search/tasks.json have an expected record in the top 10.
-//   node scripts/eval-search.mjs [--mode text|meaning|both] [--data dir] [--verbose] [--count]
+// How many of the tasks in test/search/tasks.json (or --set heldout) have an expected record in the top 10.
+//   node scripts/eval-search.mjs [--mode text|meaning|both] [--data dir] [--set heldout] [--verbose] [--count]
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { catalogLoader } from '../dist/search.js';
 import { createSemantic } from '../dist/semantic.js';
 import { SHIPPED_DIR } from '../dist/store.js';
 
-const { values } = parseArgs({ options: { mode: { type: 'string' }, data: { type: 'string' }, verbose: { type: 'boolean' }, count: { type: 'boolean' } } });
-const tasks = JSON.parse(readFileSync(new URL('../test/search/tasks.json', import.meta.url), 'utf8'));
+const { values } = parseArgs({ options: { mode: { type: 'string' }, data: { type: 'string' }, verbose: { type: 'boolean' }, count: { type: 'boolean' }, set: { type: 'string' } } });
+const tasks = JSON.parse(readFileSync(new URL(`../test/search/${values.set ?? 'tasks'}.json`, import.meta.url), 'utf8'));
 const catalog = await catalogLoader(() => values.data ?? SHIPPED_DIR)();
 const semantic = createSemantic();
 

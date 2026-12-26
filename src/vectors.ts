@@ -69,6 +69,18 @@ export class VectorIndex {
     return this.has[n] ? this.matrix.subarray(n * this.dims, (n + 1) * this.dims) : undefined;
   }
 
+  /** The cosine of each row with the query; undefined for a row without a vector. */
+  similarity(query: Float32Array | Int8Array): (n: number) => number | undefined {
+    const q = shorten(query instanceof Int8Array ? query : quantize(query), this.dims);
+    const { matrix, has, dims } = this;
+    return (n) => {
+      if (!has[n]) return undefined;
+      let dot = 0;
+      for (let i = 0, at = n * dims; i < dims; i++) dot += q[i]! * matrix[at + i]!;
+      return dot / (SCALE * SCALE);
+    };
+  }
+
   /** The `k` closest rows as [row, cosine], closest first. */
   nearest(query: Float32Array | Int8Array, k: number, allowed: (n: number) => boolean): [number, number][] {
     const q = shorten(query instanceof Int8Array ? query : quantize(query), this.dims);

@@ -19,6 +19,9 @@ const TERMS: Record<string, string[]> = {
   'biểu đồ': ['chart', 'graph'], 'biểu đồ cột': ['bar chart'], 'biểu đồ tròn': ['pie chart', 'donut'], 'biểu đồ đường': ['line chart'], 'sơ đồ': ['diagram', 'flow'], 'bản đồ': ['map'],
   'bố cục': ['layout'], 'lưới': ['grid'], 'chia khung': ['resizable', 'split'], 'khung': ['frame', 'panel'], 'cuộn': ['scroll'], 'phông chữ': ['font'], 'phông': ['font'], 'kiểu chữ': ['typography', 'font'], 'chữ': ['text', 'font'],
   'biểu tượng': ['icon'], 'màu sắc': ['color'], 'giao diện': ['theme', 'ui'], 'chủ đề': ['theme'], 'chế độ tối': ['dark mode'], 'hiệu ứng': ['effect', 'animation'], 'chuyển động': ['animation', 'motion'], 'nền': ['background'],
+  'thẻ giá': ['pricing card'], 'chữ ký': ['signature'], 'ký tên': ['signature', 'sign'], 'biểu đồ nhỏ': ['sparkline'], 'biểu đồ mini': ['sparkline'], 'biểu đồ đường nhỏ': ['sparkline'], 'vẽ': ['draw'], 'vẽ tay': ['hand drawn'],
+  'chuột': ['mouse'], 'chuột phải': ['right click', 'context menu'], 'con trỏ': ['cursor'], 'bàn phím': ['keyboard'], 'phím tắt': ['shortcut'], 'người dùng': ['user'], 'tệp': ['file'], 'tập tin': ['file'], 'sao chép': ['copy'], 'xem trước': ['preview'],
+  'số điện thoại': ['phone number'], 'mã qr': ['qr code'], 'mã xác nhận': ['otp', 'verification code'], 'đếm ngược': ['countdown'], 'quả địa cầu': ['globe'], 'cờ': ['flag'],
   'soạn thảo': ['editor'], 'mã nguồn': ['code'], 'cây thư mục': ['tree', 'file tree'], 'đa ngôn ngữ': ['i18n'], 'thiết kế': ['design'], 'mẫu': ['template'], 'khối': ['block'], 'thành phần': ['component'], 'công cụ': ['tool'], 'thư viện': ['library'], 'dữ liệu': ['data'],
 };
 
@@ -32,6 +35,34 @@ const entries = Object.entries(TERMS)
 /** One thing the query asks for: any of these word lists satisfies it, the first being what was typed. */
 export type Group = string[][];
 
+/** Other words of Vietnamese UI requests. Not translated: they only help to read text typed without accents. */
+const PLAIN = ('người dùng,cho,bằng,trong,ngoài,trên,dưới,giữa,cạnh,bên,của,và,với,để,một,các,có,khi,theo,như,từ,không,nhiều,mỗi,đang,được,tự động,hiển thị,hiện,ẩn,chọn,nhập,xem,xóa,thêm,sửa,lưu,gửi,tải,mở,đóng,' +
+  'nhỏ,lớn,ngang,dọc,tròn,vuông,tối,sáng,màu,số,tiền,giá,ngày,giờ,tháng,năm,tên,mã,ảnh,chữ,tay,trang,web,dạng,kiểu,mục,bộ,phần,gói,ba,hai,đợt,giảm giá,đồng hồ,đường,cột,dòng,hàng,văn bản,trình,nút,đăng xuất,' +
+  'xác nhận,điện thoại,địa chỉ,họ,liên hệ,hỗ trợ,tiếng việt,thế giới,tương tác,quay,đẹp,đơn giản,trợ lý,cá nhân,nhóm,lịch sử,đơn hàng,khách hàng,nhân viên,báo cáo,doanh thu').split(',');
+
+const syllables = [...Object.keys(TERMS), ...PLAIN]
+  .map((vi) => ({ vi: vi.split(' '), key: fold(vi).split(' ') }))
+  .sort((a, b) => b.key.length - a.key.length);
+
+/**
+ * The accents of Vietnamese typed without them, from the terms above: "bieu do nho" -> "biểu đồ nhỏ". Text that has
+ * accents, or in which no term of two or more words is found (likely English), is returned as it is.
+ */
+export function restore(text: string): string {
+  const typed = text.normalize('NFC').toLowerCase().split(/\s+/).filter(Boolean);
+  if (typed.some((t) => t !== fold(t))) return text;
+  const out: string[] = [];
+  let known = 0, phrases = 0;
+  for (let i = 0; i < typed.length; ) {
+    const hit = syllables.find((e) => e.key.every((k, n) => typed[i + n] === k));
+    out.push(...(hit?.vi ?? [typed[i]!]));
+    if (hit) known += hit.key.length;
+    if (hit && hit.key.length > 1) phrases++;
+    i += hit?.key.length ?? 1;
+  }
+  return phrases && known * 2 > typed.length ? out.join(' ') : text;
+}
+
 export function expand(text: string): Group[] {
   const typed = text.normalize('NFC').toLowerCase().split(/\s+/).filter(Boolean);
   const words = typed.map(fold);
@@ -44,4 +75,15 @@ export function expand(text: string): Group[] {
     i += length;
   }
   return groups;
+}
+
+/**
+ * What is embedded for a query. Vietnamese is read worse than English by the model, so the English of the terms
+ * found goes with it.
+ */
+export function toEmbed(text: string): string {
+  const full = restore(text);
+  if (fold(full) === full.toLowerCase()) return full;
+  const english = new Set(expand(full).flatMap((group) => group.slice(1).map((alt) => alt.join(' '))));
+  return english.size ? `${full} (${[...english].join(', ')})` : full;
 }

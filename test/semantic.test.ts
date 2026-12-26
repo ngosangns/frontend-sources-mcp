@@ -19,13 +19,14 @@ const record = (id: string, description: string): CatalogRecord => ({
 const IDEAS = [/drag|kéo thả/i, /price|pricing|giá/i, /tooltip|hint|chú giải/i];
 const fake = (text: string) => {
   const v = new Float32Array(MODEL.dims);
-  IDEAS.forEach((idea, i) => (v[i] = idea.test(text) ? 1 : 0.01));
+  // Spread over many parts: a stored part cannot be large.
+  IDEAS.forEach((idea, i) => v.fill(idea.test(text) ? 1 : 0.01, i * 64, (i + 1) * 64));
   const norm = Math.hypot(...v);
   return v.map((x) => x / norm);
 };
 const embedMany = async (texts: string[]) => texts.map(fake);
 
-const records = [record('sortable', 'Drag items into order'), record('price-card', 'Card with a price'), record('hint', 'Tooltip on hover')];
+const records = [record('sortable', 'Drag items into order'), record('price-card', 'Card with a price'), record('hint', 'Tooltip on hover'), record('popup', 'A hint in a bubble')];
 const before = process.env.FRONTEND_SOURCES_DATA_DIR;
 let data: string;
 beforeAll(() => {
@@ -45,14 +46,14 @@ describe('meaning search', () => {
   it('embeds only new or changed records and drops the gone ones', async () => {
     const dir = tempDir();
     writeDataset(dir, records, {}, at);
-    expect(await embedRecords(dir, undefined, embedMany)).toMatchObject({ embedded: 3, removed: 0, total: 3 });
+    expect(await embedRecords(dir, undefined, embedMany)).toMatchObject({ embedded: 4, removed: 0, total: 4 });
     expect(await embedRecords(dir, undefined, embedMany)).toMatchObject({ embedded: 0, removed: 0 });
-    writeDataset(dir, [records[0]!, record('price-card', 'Card with a price tag'), records[2]!, record('new', 'Drag to upload')], {}, '2026-01-02T00:00:00.000Z');
-    expect(await embedRecords(dir, undefined, embedMany)).toMatchObject({ embedded: 2, removed: 1, total: 4 });
+    writeDataset(dir, [records[0]!, record('price-card', 'Card with a price tag'), records[2]!, records[3]!, record('new', 'Drag to upload')], {}, '2026-01-02T00:00:00.000Z');
+    expect(await embedRecords(dir, undefined, embedMany)).toMatchObject({ embedded: 2, removed: 1, total: 5 });
     const store = new DatabaseSync(vectorFile());
-    expect(store.prepare('SELECT count(*) AS n FROM vectors').get()!.n).toBe(4);
+    expect(store.prepare('SELECT count(*) AS n FROM vectors').get()!.n).toBe(5);
     store.close();
-    // Back to the three records for the tests below.
+    // Back to the records for the tests below.
     writeDataset(dir, records, {}, '2026-01-03T00:00:00.000Z');
     await embedRecords(dir, undefined, embedMany);
   });
@@ -64,8 +65,19 @@ describe('meaning search', () => {
     const both = await semantic.find(catalog(), { text: 'tooltip' });
     expect(both.results[0]).toMatchObject({ id: 'hint' });
     expect(both.results[0]).not.toHaveProperty('match');
-    expect(both.results.find((r) => r.id === 'sortable')).toMatchObject({ match: 'meaning' });
+    expect(both.results.find((r) => r.id === 'popup')).toMatchObject({ match: 'meaning' });
     expect(both.loosened).toBeUndefined();
+  });
+
+  it('does not show what is far from the query, by meaning or by a stray word', async () => {
+    const near = await semantic.find(catalog(), { text: 'tooltip', mode: 'meaning' });
+    expect(near.results.map((r) => r.id).sort()).toEqual(['hint', 'popup']);
+    // "card" is in price-card, which means nothing like the query.
+    const stray = await semantic.find(catalog(), { text: 'tooltip card', mode: 'both' });
+    expect(stray.results.map((r) => r.id).sort()).toEqual(['hint', 'popup']);
+    const none = await semantic.find(catalog(), { text: 'zzz', kind: 'font', mode: 'meaning' });
+    expect(none.results).toEqual([]);
+    expect(none.loosened!.note).toBe('Nothing is close to this query.');
   });
 
   it('lets the caller choose words, meaning or both, and keeps filters and exclusions', async () => {

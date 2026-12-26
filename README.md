@@ -2,14 +2,14 @@
 
 A catalog of frontend components, blocks, templates, fonts, icon sets, libraries and tools as normalized JSON, with fetch scripts that keep it current and an MCP server that lets an agent search and update it.
 
-It reads 433 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
+It reads 434 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
 
 ## Install
 
 Needs Node 22.13 or later (it uses `node:sqlite`).
 
 ```sh
-git clone git@github.com:ngosangns/frontend-sources-mcp.git
+git clone https://github.com/ngosangns/frontend-sources-mcp.git
 cd frontend-sources-mcp
 npm ci          # installs and builds
 npm test        # optional, no network needed
@@ -26,6 +26,12 @@ Other agents (Cursor, Codex, Windsurf, ...): add a stdio server with command `no
 
 ```json
 { "mcpServers": { "frontend-sources": { "command": "node", "args": ["/absolute/path/to/frontend-sources-mcp/dist/cli.js"] } } }
+```
+
+Every agent at once, with [synca](https://github.com/ngosangns/synca):
+
+```sh
+synca mcp add frontend-sources --transport stdio --command "node /absolute/path/dist/cli.js" --scope user
 ```
 
 ## Skill: swap a project's own UI for external sources
@@ -50,7 +56,7 @@ A tool refuses an argument it does not have. `search` returns short records (10 
 
 ## Searching
 
-A plain query needs all its words, ignores Vietnamese accents, also looks up common Vietnamese UI terms in English (`bang du lieu` finds data tables; the list is in `src/dictionary.ts`) and puts name matches first. With [meaning search](#meaning-search) installed, records that mean the same thing are merged in: `bảng có thể kéo thả cột` or `text that types itself` work.
+A plain query needs all its words, ignores Vietnamese accents, also looks up common Vietnamese UI terms in English (`bang du lieu` finds data tables; the list is in `src/dictionary.ts`) and puts name matches first. Vietnamese typed without accents gets them back when a term is recognised (`bieu do nho` → `biểu đồ nhỏ`), and what is embedded for a Vietnamese query includes the English of its terms. With [meaning search](#meaning-search) installed, records that mean the same thing are merged in: `bảng có thể kéo thả cột` or `text that types itself` work. A record that is far from the query in meaning is not shown, even if it has some of the words, so an answer can be short or empty.
 
 | Syntax | Example | Meaning |
 |---|---|---|
@@ -86,7 +92,7 @@ When nothing has all the words, the answer carries `loosened`: spelling is corre
 Optional, and local: nothing is sent anywhere. It needs the two optional packages (`npm ci` installs them, about 290 MB) and a model that is not in this repository:
 
 ```sh
-node dist/cli.js semantic install   # downloads about 220 MB, then embeds every record (once, about 50 minutes on an M2)
+node dist/cli.js semantic install   # downloads about 220 MB, then embeds every record (once, about 50 minutes on a recent laptop)
 node dist/cli.js semantic embed     # only what is new or changed; an update does this itself
 ```
 
@@ -96,18 +102,19 @@ The server loads no model at start. The first search with words starts a child p
 
 ## Measuring search
 
-`test/search/tasks.json` holds 55 searches an agent might make, each with a test of which records answer it. `npm run eval -- --verbose` (add `--mode text|meaning|both`) counts how many have one in the top 10.
+`test/search/tasks.json` holds 55 searches an agent might make, each with a test of which records answer it, and `test/search/heldout.json` 30 more, written before any search was run on them. `npm run eval -- --verbose` (add `--set heldout`, `--mode text|meaning|both`) counts how many have one in the top 10.
 
-| | found in top 10 (of 55) | accented Vietnamese (of 12) | unaccented (of 5) | exact names (of 8) |
-|---|---|---|---|---|
-| before the query syntax and meaning search | 29 | 0 | 4 | 7 |
-| `text` | 42 | 3 | 5 | 7 |
-| `meaning` | 45 | 10 | 1 | 6 |
-| `both` (default) | 53 | 11 | 5 | 8 |
+| | 55 tasks (weights and floor set on these) | 30 held-out tasks |
+|---|---|---|
+| `text` | 46 | 23 |
+| `meaning` | 51 | 27 |
+| `both` (default) | 52, mean reciprocal rank 0.84 | 28, mean reciprocal rank 0.92 |
 
-The model was picked on a 16,000-record sample: EmbeddingGemma 300M found 50, multilingual-e5-small (MIT) 42, paraphrase-multilingual-MiniLM-L12-v2 (Apache-2.0) 39. The merge weights were then set on these same tasks, so expect less on others.
+Before the floor, accent restoring and the added dictionary terms, `both` found 27 of the held-out 30 (rank 0.78), `text` 19 and `meaning` 24. The dictionary terms were added after those tasks were written, by the same author, so read the gain as somewhat optimistic. Before the query syntax and meaning search, 29 of the 55 were found.
 
-On an M2: a plain search takes 110 to 180 ms; a long one that has to be loosened 300 to 450 ms; the first search with meaning about 2 s (it loads the model). Grouping copies (`group`) did not change the count, so it is off by default.
+The model was picked on a 16,000-record sample: EmbeddingGemma 300M found 50, multilingual-e5-small (MIT) 42, paraphrase-multilingual-MiniLM-L12-v2 (Apache-2.0) 39. The merge weights and the floor were then set on the 55 tasks.
+
+On a recent laptop: a plain search takes 110 to 180 ms; a long one that has to be loosened 300 to 450 ms; the first search with meaning about 2 s (it loads the model). Grouping copies (`group`) did not change the count, so it is off by default.
 
 Names, descriptions and install commands come from third-party sites. Treat them as data, and read an install command before running it.
 
@@ -167,7 +174,7 @@ then `node dist/cli.js update --repo --source my-lib`. `adapter` decides what is
 | adapter | items |
 |---|---|
 | `page` | none |
-| `component-list` | components from `llms.txt`, the sitemap or the repository's docs folder. `list` points at another index; with `match` (a regex on link URLs, its groups forming the name) any HTML page or sitemap works, `skip` drops names and `image` gives the share-image pattern |
+| `component-list` | components from `llms.txt`, the sitemap or the repository's docs folder. `list` points at another index; with `match` (a regex on link URLs, its groups forming the name) any HTML page or sitemap works (or a repository's file list, `https://api.github.com/repos/<owner>/<repo>/git/trees/HEAD?recursive=1`), `skip` drops names and `image` gives the share-image pattern |
 | `shadcn-registry` | `<url>/r/registry.json` if the site is not in the directory (set `registry` to another `{name}` URL template) |
 | `google-fonts`, `fontsource`, `fontshare`, `iconify` | that provider's feed |
 | `google-font-family`, `fontshare-family` | the source is one family; facts come from the provider's feed |
@@ -179,21 +186,21 @@ then `node dist/cli.js update --repo --source my-lib`. `adapter` decides what is
 
 Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots.txt` is obeyed, at most 2 requests run per host with a pause between them, and requests have time, size and total limits. A 401, 402, 403, repeated 429 or bot check marks the source `blocked`; nothing tries to get around it. URLs that lead to private addresses are refused.
 
-## What the first fetch got
+## What the data holds
 
-119,307 records, 94 MB of JSON in 20 files (2026-12-25). Description: 81.5%; framework: 83.8%; an image of its own: 29.6%; only the image of its source (`sourceImage`): 62.5%. 35,403 of 99,499 registry items have a human page.
+121,312 records, 95 MB of JSON in 21 files (2026-12-26). Description: 80.7%; framework: 84.0%; an image of its own: 29.3%; only the image of its source (`sourceImage`): 62.9%. 34,852 of 99,718 registry items have a human page.
 
 | Kind | Records | Own image | Source image only |
 |---|---|---|---|
-| component | 82,223 | 36.1% | 54.8% |
-| block | 25,100 | 15.8% | 79.7% |
+| component | 83,990 | 35.6% | 55.6% |
+| block | 25,276 | 16.0% | 79.5% |
 | font | 4,485 | 0.1% | 99.0% |
-| util | 1,911 | 5.7% | 83.2% |
+| util | 1,912 | 5.7% | 83.2% |
 | other | 1,620 | 6.2% | 79.4% |
-| theme | 1,469 | 1.2% | 88.6% |
-| registry | 767 | 79.9% | 0.0% |
-| hook | 538 | 40.3% | 48.0% |
-| template | 537 | 3.4% | 96.5% |
+| theme | 1,528 | 1.2% | 89.0% |
+| registry | 768 | 79.8% | 0.0% |
+| hook | 539 | 40.3% | 48.1% |
+| template | 537 | 3.4% | 95.7% |
 | icon-set | 333 | 92.5% | 6.3% |
 | library | 175 | 96.6% | 0.0% |
 | tool | 96 | 91.7% | 0.0% |
@@ -202,7 +209,7 @@ Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots
 | inspiration | 9 | 88.9% | 0.0% |
 | skill | 6 | 100.0% | 0.0% |
 
-Of the 433 sources: 89 gave items, 334 have only their own record (most have nothing to list: tools, single libraries, sites), 4 were blocked and 6 could not be read.
+Of the 434 sources: 108 gave items, 316 have only their own record (most have nothing to list: tools, single libraries, sites), 4 were blocked and 6 could not be read.
 
 | Source not read | Why |
 |---|---|
@@ -217,10 +224,10 @@ Of the 433 sources: 89 gave items, 334 have only their own record (most have not
 | Tails | page: self-signed certificate |
 | same.new | page: HTTP 429 from same.new |
 
-Sources that should list components but gave none (no `llms.txt`, sitemap, registry or docs folder that the adapters recognise, or refused): shoogle, ReUI, Looseleaf, RetroUI, Neobrutalism, Prestige UI, Kobra, OrganUI, mapcn, Cui Cui, seraui, shadcn/studio, shadcn-admin, Inspira UI, Melt UI, Semi Design, Tamagui, Tremor, Astryx, SakaniUI, BoardUI, AffectUI, ag-ui, Magentic UI, PrimeVue, Varlet, Vuestic, Arco Design Vue, una-ui, Buefy, Tailwind Plus, Konsta UI, Tailblocks, MVP.css, UIverse, Atlassian Design System, Vant.
+Sources that should list components but gave none (no list the adapters recognise, or refused): AffectUI, ag-ui, Astryx, Atlassian Design System, BoardUI, dotUI, Kobra, Looseleaf, Magentic UI, mapcn, Modern UI, MVP.css, OrganUI, Pines, Prestige UI, SakaniUI, shadcn-admin, shadcn/studio, Shadcnblocks, shoogle, Tailblocks, Tailus UI, Tailwind Plus, UIverse.
 
 Of the 713 registries in the shadcn directory, 601 were read. The others: 46 refused by robots.txt, 35 no index file (404), 13 refused (401/402/403/429), 13 host unreachable or bad certificate, 5 other.
 
 ## Licence
 
-MIT for the code. The data belongs to its sources. See [LICENSE](LICENSE).
+MIT for the code: see [LICENSE](LICENSE). Names, descriptions and links in `data/` belong to their sources and keep their own licences. The meaning-search model is not part of this repository: it is downloaded separately, under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).

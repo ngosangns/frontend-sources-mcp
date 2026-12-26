@@ -1,6 +1,6 @@
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { correct, synonyms, STOPWORDS } from './correct.js';
-import { expand, type Group } from './dictionary.js';
+import { expand, restore, type Group } from './dictionary.js';
 import { ensureDb, fill, type SourceRow } from './db.js';
 import { conjuncts, parseQuery, QueryError, type Node, type Term } from './query.js';
 import { activeDir, readIndex, type Dataset } from './store.js';
@@ -329,7 +329,7 @@ function strict(catalog: Catalog, q: Query, tree: Node | undefined) {
 }
 
 /** When nothing has every word: how much of the query each record has, rarer words weighing more. */
-function loose(catalog: Catalog, q: Query, tree: Node | undefined) {
+function loose(catalog: Catalog, q: Query, tree: Node | undefined, alone: boolean) {
   const b = new Binder();
   const where = filters(b, q);
   const soft: Term[] = [];
@@ -351,8 +351,10 @@ function loose(catalog: Catalog, q: Query, tree: Node | undefined) {
   const often = (w: string) => Number(df.get(w)?.df ?? 0);
   const units: { label: string; alternatives: string[][]; weight: number }[] = [];
   const text = soft.map((t) => t.raw).join(' ');
-  const typed = text.split(/\s+/);
-  for (const group of expand(text)) {
+  const typed = restore(text).toLowerCase().split(/\s+/);
+  const groups = expand(text);
+  const translates = groups.some((g) => g.length > 1);
+  for (const group of groups) {
     let own = group[0]!;
     const label = own.join(' ');
     const translated = group.length > 1;
@@ -362,6 +364,12 @@ function loose(catalog: Catalog, q: Query, tree: Node | undefined) {
     }
     // A word with accents is Vietnamese: the English vocabulary has nothing to correct it with.
     if (!translated && typed.some((t) => t !== fold(t) && fold(t) === own[0])) {
+      // With nothing but words: beside ones that have an English form, a lone syllable only finds itself inside
+      // other words ("tay" in "stay").
+      if (alone && translates) {
+        ignored.push(label);
+        continue;
+      }
       units.push({ label, alternatives: [own], weight: Math.log(1 + total / (1 + often(own[0]!))) });
       continue;
     }
@@ -430,14 +438,28 @@ const unique = (q: Query) => (split(q.source).yes.length ? '' : 'WHERE id NOT IN
 const hitsSql = (where: string[], score: string) =>
   `WITH hits AS MATERIALIZED (SELECT rowid AS n, id, sameas, name, stars, updated, dupkey, ${score} AS score FROM search ${whereSql(where)})`;
 
+/** Written with accents, or restored to them. */
+const vietnamese = (text: string) => {
+  const full = restore(text).toLowerCase();
+  return fold(full) !== full;
+};
+
 const RRF = 60;
 /**
- * Words and meaning count the same, and words win a tie. Except when no record has all the words of a query
- * written with accents: the closest words are then a poor guide to Vietnamese, and meaning wins the tie.
+ * Words and meaning count the same, and words win a tie. Except for a Vietnamese query: its words are mostly
+ * found inside other words or through the dictionary, so the order is mainly that of meaning.
  */
-const TIE_TO_MEANING = 1.005;
+const VIETNAMESE_MEANING = 3;
 /** How many of each ranking are merged. */
 const POOL = 100;
+
+/**
+ * A meaning match this far from the query, or this much worse than the best one, is not shown. Measured on the
+ * tasks of test/search/tasks.json: the first right answer was at 0.42 or more
+ * (all but one at 0.45 or more) and within 0.1 of the best.
+ */
+const FLOOR = 0.43;
+const BELOW_BEST = 0.12;
 
 /** Merges two rankings by the places in them; a record named exactly as asked stays first. */
 function fuse(text: Hit[], meaning: Hit[], meaningWeight: number): Hit[] {
@@ -517,7 +539,7 @@ export function search(catalog: Catalog, q: Query, meaning?: Meaning) {
     text = rows.map(toHit);
   }
   if ((useText && !textTotal && tree) || (like && !byMeaning)) {
-    const l = loose(catalog, q, tree);
+    const l = loose(catalog, q, tree, !byMeaning);
     if (l) {
       ({ total: textTotal, hits: text, rows: near } = closest(db, q, l, fetch, sort, like?.n));
       units = l.units;
@@ -546,14 +568,23 @@ export function search(catalog: Catalog, q: Query, meaning?: Meaning) {
     const rows = top.map(([n]) => row.get(n)!).filter(Boolean);
     const ids = new Set(rows.map((r) => String(r.id)));
     similarity = new Map(rows.map((r, i) => [String(r.id), top[i]![1]]));
-    close = rows.filter((r) => split(q.source).yes.length || r.sameas === null || !ids.has(String(r.sameas))).map(toHit);
+    // "Similar to" asks for the nearest there are.
+    const floor = like ? -1 : Math.max(FLOOR, (top[0]?.[1] ?? 0) - BELOW_BEST);
+    close = rows.filter((r, i) => top[i]![1] >= floor && (split(q.source).yes.length || r.sameas === null || !ids.has(String(r.sameas)))).map(toHit);
+    // Records with only some of the words are held to the same floor: a stray syllable is no match.
+    if (loosened) {
+      const sim = byMeaning.similarity(vector!);
+      const near_ = (n: number) => (sim(n) ?? 1) >= floor;
+      text = text.filter((h) => near_(h.n));
+      if (near) textTotal = (near = near.filter(near_)).length;
+    }
     // Not the record itself under its other listing, nor its mirrors.
     if (like) close = close.filter((h) => h.id !== like!.same && (!like!.dupkey || h.dupkey !== like!.dupkey));
   }
 
   let ordered: Hit[];
   if (byMeaning && (mode === 'meaning' || like)) ordered = close;
-  else if (byMeaning && sort === 'relevance') ordered = fuse(text, close, loosened && fold(q.text ?? '') !== (q.text ?? '').toLowerCase() ? TIE_TO_MEANING : 1);
+  else if (byMeaning && sort === 'relevance') ordered = fuse(text, close, vietnamese(q.text ?? '') ? VIETNAMESE_MEANING : 1);
   else ordered = text;
   if (byMeaning && mode === 'meaning' && sort !== 'relevance') ordered = sortRows(db, ordered, sort);
 
@@ -585,7 +616,8 @@ export function search(catalog: Catalog, q: Query, meaning?: Meaning) {
       ...(also?.get(hit.id) ? { alsoIn: also.get(hit.id)!.slice(0, 3), copies: also.get(hit.id)!.length } : {}),
     };
   });
-  if (!textTotal && !loosened && useText && results.length && byMeaning) loosened = { note: 'No record has all the words; these are the closest by meaning, not exact matches.' };
+  if (byMeaning && !results.length && !offset) loosened = { note: 'Nothing is close to this query.' };
+  else if (!textTotal && !loosened && useText && results.length && byMeaning) loosened = { note: 'No record has all the words; these are the closest by meaning, not exact matches.' };
 
   return {
     total,

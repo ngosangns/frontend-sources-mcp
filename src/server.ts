@@ -58,7 +58,7 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
   server.registerTool('search', {
     title: 'Search the catalog',
     description: [
-      'Find components, blocks, templates, fonts, icon sets, libraries and tools, by words and by meaning (English or Vietnamese: say the need, e.g. "bảng kéo thả cột"). Returns short records: call get with ids for everything.',
+      'Find components, blocks, templates, fonts, icon sets, libraries and tools, by words and by meaning (English or Vietnamese: say the need, e.g. "bảng kéo thả cột"). Far-off matches are left out, so an answer can be empty. Returns short records: call get with ids for everything.',
       'Query syntax, optional: "exact phrase", a OR b, -exclude, ( ), prefix*, and name: tag: desc: dep: licence: source: framework: kind: category:. Example: (table OR grid) tag:block -dep:framer-motion.',
       'List filters take several values; a leading "-" excludes: {"framework":"react","dependency":["-framer-motion","-motion"]}.',
       'If nothing has all the words the answer says "loosened"; a result marked match:"meaning" lacks some words.',

@@ -8,6 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { ensureDb } from './db.js';
+import { toEmbed } from './dictionary.js';
 import { docKey, docOf } from './doc.js';
 import { acquireLock } from './lock.js';
 import { MODEL, modelDir, modelPath, unavailable, vectorFile } from './model.js';
@@ -132,7 +133,7 @@ export function createSemantic(embed: (text: string) => Promise<Float32Array> = 
     if (!off) {
       try {
         const store = index(catalog);
-        meaning = { store, vector: text ? await vectorOf(text) : new Float32Array(0) };
+        meaning = { store, vector: text ? await vectorOf(toEmbed(text)) : new Float32Array(0) };
       } catch (e) {
         problem = (e as Error).message;
       }
