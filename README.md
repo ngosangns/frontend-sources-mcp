@@ -36,7 +36,7 @@ synca mcp add frontend-sources --transport stdio --command "node /absolute/path/
 
 ## Skill: swap a project's own UI for external sources
 
-[`skills/swap-internal-ui`](skills/swap-internal-ui/SKILL.md) tells an agent to list every component, layout, hook, style, font and icon a project wrote itself (`scripts/scan.mjs`, no dependencies, reads only), look for replacements here, try several options in the project, show them with pictures on a local page where you choose and submit (`scripts/choose.mjs`, no dependencies), and only then swap them in small checked steps. Install it for every agent with [synca](https://github.com/ngosangns/synca):
+[`skills/swap-internal-ui`](skills/swap-internal-ui/SKILL.md) tells an agent to list every component, layout, hook, style, font and icon a project wrote itself (`scripts/scan.mjs`, no dependencies, reads only), look for replacements here, try several options in the project, show them, and the combinations that go well together, with pictures on a local page where you choose and submit (`scripts/choose.mjs`, no dependencies), and only then swap them in small checked steps. Install it for every agent with [synca](https://github.com/ngosangns/synca):
 
 ```sh
 synca skills install ngosangns/frontend-sources-mcp@swap-internal-ui --scope user

@@ -74,9 +74,11 @@ A description or a vendor's own picture does not show how a part looks here. Bui
 
 **What to ask.** Group the table into decisions a person can judge by eye, about 4 to 10: font, colours and shape, icon set, overall layout, then the parts seen most (navigation, buttons and forms, tables and lists, dialogs, search). Tools and helpers count when candidates differ in what the user gets, for example a chart or date library. For each: the current state, plus two to four candidates that differ visibly and come from different sources where possible. Leave out what fails on framework, behaviour or licence. Everything with one sensible answer goes on the `auto` list instead, so that the page stays short.
 
-**Trials.** Work in a throwaway copy of the project outside the repository (a clone, not a worktree unless the project allows it), one small patch per option; never in the user's checkout, never pushed or deployed. Use real screens and real content: long names, every language of the project, empty and full lists. Install packages only in the copy, after reading them as in step 4. Try the parts together once in the combination you recommend. A candidate that breaks in the trial is dropped, and the table says why.
+**Trials.** Work in a throwaway copy of the project outside the repository (a clone, not a worktree unless the project allows it), one small patch per option; never in the user's checkout, never pushed or deployed. Use real screens and real content: long names, every language of the project, empty and full lists. Install packages only in the copy, after reading them as in step 4. A candidate that breaks in the trial is dropped, and the table says why.
 
-**Pictures.** Same screen, content, size and crop for all options of a decision, current one included: desktop light, desktop dark, phone 360 px. Take whole screens only for layout and colours. For fonts, icons and single parts crop to the area concerned, at double pixel density: in a shrunk full page they all look alike. Parts with states (open menu, focus, error) get one picture per state that matters. Wait for fonts to load, and check that the font on the picture is the one meant. Look at every picture yourself before showing it.
+**Combinations.** Parts that are fine alone can clash together, and few people can picture a mix from single crops. So build two to four complete sets, each with one option for every decision, and run each as a whole in the copy. Make them differ in character, not in one detail: for example one closest to today with the least change, one calm for long reading, one compact for dense data. Judge every set on the running screens: letter widths and x-height of the font against the control heights, corner and line weight of components against the icons, contrast of the colours in both themes, density against the layout, total KB. Change or drop a set that does not hold together. The recommended set consists of the recommended options. Options that fit no set may stay as single choices, with the reason under `less`.
+
+**Pictures.** Same screen, content, size and crop for all options of a decision, current one included: desktop light, desktop dark, phone 360 px. Take whole screens for the sets, layout and colours. For fonts, icons and single parts crop to the area concerned, at double pixel density: in a shrunk full page they all look alike. Parts with states (open menu, focus, error) get one picture per state that matters. Wait for fonts to load, and check that the font on the picture is the one meant. Look at every picture yourself before showing it.
 
 **The page.** Put the pictures and an `options.json` in a temporary folder outside the repository:
 
@@ -91,11 +93,15 @@ A description or a vendor's own picture does not show how a part looks here. Bui
        "good": ["Rõ hơn ở cỡ nhỏ"], "less": ["Thêm 28 KB"], "shots": [{"src": "shots/font-geist-desktop.png", "label": "Máy tính"}]}
     ]
   }],
+  "sets": [
+    {"id": "calm", "name": "Dễ đọc", "recommended": true, "text": "Chữ rộng và ít đường kẻ, hợp với trang nhiều chữ.",
+     "choices": {"font": "geist"}, "shots": [{"src": "shots/set-calm-desktop.png", "label": "Máy tính"}]}
+  ],
   "auto": [{"what": "own copy hook", "to": "library hook", "why": "same behaviour"}]
 }
 ```
 
-`lang` is `vi` or `en`; write names, `text`, `good` and `less` in the user's language, short and in plain words, with measured numbers (KB, own lines removed). Exactly one option is `current` and one `recommended` (it may be the same one). Then:
+`lang` is `vi` or `en`; write names, `text`, `good` and `less` in the user's language, short and in plain words, with measured numbers (KB, own lines removed). Exactly one option is `current` and one `recommended` (it may be the same one). `sets` stand at the top of the page: picking one fills in every decision below, and the user can still change single rows. Its `text` says why the parts fit and whom it suits. The script asks for two to four sets as soon as there is more than one decision. Then:
 
 ```sh
 node <this skill's folder>/scripts/choose.mjs <folder> --check   # validates, writes options.html
@@ -106,7 +112,8 @@ It prints a local address. Open it in a browser the user can see, give them the 
 
 - Wait for the answer. No answer is not consent, and an earlier "decide yourself" does not cover this step; skip it only if the user says so for this run. An agent that cannot reach the user reports the folder to the one who can, and stops there.
 - `choice: "more"`, or a note that asks for something else: try other candidates for that decision and show a new page with only the open ones (`"round": 2`).
-- Choosing the current option means that item stays. Notes count as instructions. If two choices clash, say so and ask about those two.
+- `set` in the answer names the chosen set, or is `null` for an own mix. An own mix was never seen as a whole: build it in the copy and look at it before step 4. If something clashes, show the user that picture next to the nearest set and ask.
+- Choosing the current option means that item stays. Notes count as instructions.
 - Write the choices into the table, then delete the trial copy; keep the pictures until the work is finished.
 
 ## 4. Replace
