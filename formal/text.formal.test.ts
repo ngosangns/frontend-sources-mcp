@@ -41,6 +41,9 @@ describe('clean properties', () => {
     expect(clean('<p></p>')).toBeUndefined();
     expect(clean('word '.repeat(100), 20)).toMatch(/^word word word word…$/);
     expect(clean('a < b')).toBe('a < b');
+    // Nested fragments: a tag run goes to the next '>', and a stray '<' before a letter or '/' is dropped.
+    expect(clean('<scr<script>ipt>alert(1)</script>', 200)).toBe('ipt>alert(1)');
+    expect(clean('</</s</s>cript>', 200)).toBe('/ cript>');
     expect(clean('x'.repeat(500))!.length).toBe(300);
   });
 
