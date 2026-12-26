@@ -11,6 +11,7 @@ export interface Registry { name: string; homepage?: string; template: string; d
 export function parseDirectory(data: any[]): Registry[] {
   const out: Registry[] = [];
   for (const r of data) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) continue;
     const name = typeof r.name === 'string' && /^@[\w.-]+$/.test(r.name) ? r.name : undefined;
     const template = typeof r.url === 'string' && r.url.includes('{name}') && safeLink(r.url.replace('{name}', 'x').replace('{style}', 'x')) ? r.url : undefined;
     if (!name || !template) continue;

@@ -34,7 +34,8 @@ export function distance(a: string, b: string, most: number): number {
     before = row;
     row = next;
   }
-  return row[b.length]!;
+  const result = row[b.length]!;
+  return result > most ? most + 1 : result;
 }
 
 /** A much more common word one or two edits away from a word the catalog hardly knows. */

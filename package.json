@@ -24,7 +24,8 @@
     "eval": "npm run build && node scripts/eval-search.mjs",
     "update": "node dist/cli.js update",
     "update:repo": "node dist/cli.js update --repo",
-    "start": "node dist/cli.js serve"
+    "start": "node dist/cli.js serve",
+    "formal": "npm run build && vitest run formal --testTimeout=30000"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.6.0",
@@ -39,6 +40,7 @@
     "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^26.6.12",
     "@types/semver": "^7.8.0",
+    "fast-check": "^4.10.2",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

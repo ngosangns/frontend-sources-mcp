@@ -9,7 +9,9 @@ export function clean(value: unknown, max = 300): string | undefined {
       return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ' ';
     })
     .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m)
-    .replace(/<\/?[a-zA-Z!][^<>]*>/g, ' ')
+    .replace(/<\/?[a-zA-Z!][^>]*>/g, ' ')
+    // A stray `<` or `</` left next to removed markup is an HTML fragment too; plain "a < b" stays.
+    .replace(/<(?=[/!a-zA-Z])/g, ' ')
     .replace(/[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();

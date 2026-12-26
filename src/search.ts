@@ -1,4 +1,5 @@
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
+import { intersects, Range, validRange } from 'semver';
 import { correct, synonyms, STOPWORDS } from './correct.js';
 import { expand, restore, type Group } from './dictionary.js';
 import { ensureDb, fill, type SourceRow } from './db.js';
@@ -107,18 +108,21 @@ export function catalogLoader(dir: () => string = () => activeDir()): () => Prom
   };
 }
 
-/** Whether a range such as "^1.8 || ^2.0" or ">=1.6" allows a major version. Unknown range: yes. */
+/** Whether a range such as "^1.8 || ^2.0", ">=1.6" or "<2" allows a major version. Unknown range: yes. */
 export function supports(range: string | undefined, major: string | undefined): boolean {
   if (!range || !major) return true;
   const want = Number(major);
+  if (!Number.isFinite(want)) return false;
+  const majorRange = new Range(`>=${want}.0.0 <${want + 1}.0.0`);
   return range.split('||').some((part) => {
     const p = part.trim();
-    const from = Number(/^>=?\s*v?(\d+)/.exec(p)?.[1] ?? NaN);
-    if (!Number.isNaN(from)) {
-      const to = /<\s*(=?)\s*v?(\d+)/.exec(p);
-      return want >= from && (!to || want < Number(to[2]) || (to[1] === '=' && want === Number(to[2])));
-    }
+    if (!p) return false;
     if (/^(\*|x|workspace:|catalog:|latest)/.test(p)) return true;
+    const parsed = validRange(p);
+    if (parsed !== null) {
+      return parsed === '*' || intersects(new Range(parsed), majorRange);
+    }
+    // Ranges semver does not parse: keep the digits heuristic for forms such as "node18".
     return [...p.matchAll(/(?:^|[\s^~=])v?(\d+)(?:\.[\dx*]+)*(?:-[\w.]+)?/g)].some((m) => Number(m[1]) === want);
   });
 }

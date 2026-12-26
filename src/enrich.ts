@@ -49,10 +49,29 @@ const LOCALE = /^\/(de|es|fr|it|ja|ko|pt|pt-br|ru|zh|zh-cn|tr|vi|ar|hi|id|nl|pl)
  * Which of a site's links are the pages of these items. A directory counts as the items' home only if it
  * holds several of them, or one and is named like a catalog, so that /blog is not the page of an item "blog".
  */
+/** Two-label public suffixes where the registrable site has three labels (example.co.uk). */
+const MULTI_SUFFIX = new Set([
+  'co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'me.uk', 'co.jp', 'ne.jp', 'or.jp', 'ac.jp', 'com.au', 'net.au', 'org.au',
+  'edu.au', 'gov.au', 'co.nz', 'net.nz', 'org.nz', 'com.br', 'net.br', 'org.br', 'com.cn', 'net.cn', 'org.cn',
+  'com.sg', 'com.my', 'com.hk', 'com.tw', 'co.kr', 'co.in', 'net.in', 'org.in', 'co.id', 'co.th', 'com.vn',
+  'com.ph', 'com.pk', 'com.bd', 'com.ng', 'com.eg', 'com.sa', 'com.ae', 'com.tr', 'com.mx', 'com.ar', 'com.co',
+  'com.pe', 'com.ua', 'com.pl', 'co.il', 'co.za',
+]);
+/** Shared hosting/tenant domains: only the very same host belongs to the site. */
+const SHARED_ROOT = /^(?:vercel\.app|netlify\.app|github\.io|pages\.dev|workers\.dev|blogspot\.com|wordpress\.com|wixsite\.com|webflow\.io|tumblr\.com|appspot\.com|herokuapp\.com|gitlab\.io|bitbucket\.io|azurewebsites\.net|firebaseapp\.com|sourceforge\.io)$/i;
+
+const registrableRoot = (site: string): string => {
+  const labels = site.split('.');
+  if (labels.length <= 2) return site;
+  const last2 = labels.slice(-2).join('.');
+  return MULTI_SUFFIX.has(last2) ? labels.slice(-3).join('.') : last2;
+};
+
 export function matchPages(names: string[], urls: string[], home: string): Map<string, string> {
   const wanted = new Map(names.map((n) => [slug(n), n]));
   const site = new URL(home).hostname.replace(/^www\./, '');
-  const root = site.split('.').slice(-2).join('.');
+  const root = registrableRoot(site);
+  const shared = SHARED_ROOT.test(root);
   const byDir = new Map<string, Map<string, string>>();
   for (const value of new Set(urls)) {
     let url: URL;
@@ -61,9 +80,9 @@ export function matchPages(names: string[], urls: string[], home: string): Map<s
     } catch {
       continue;
     }
-    // Subdomains count; other sites (and shared hosts' neighbours) do not.
+    // Subdomains of the same registrable domain count; other sites and shared hosts' neighbours do not.
     const host = url.hostname.replace(/^www\./, '');
-    if (host !== site && (/(vercel|netlify|github|pages|workers)\.(app|io|dev)$/.test(root) || !host.endsWith(`.${root}`) && host !== root)) continue;
+    if (shared ? host !== site : !(host === site || host === root || host.endsWith(`.${root}`))) continue;
     if (url.hash || LOCALE.test(url.pathname)) continue;
     const path = url.pathname.replace(/\/$/, '');
     const cut = path.lastIndexOf('/');

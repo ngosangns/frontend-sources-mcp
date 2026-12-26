@@ -18,8 +18,12 @@ const alive = (pid: number) => {
 
 export function lockHolder(dir: string): number | undefined {
   try {
-    const pid = Number(readFileSync(join(dir, 'update.lock'), 'utf8'));
-    return pid && alive(pid) ? pid : undefined;
+    const raw = readFileSync(join(dir, 'update.lock'), 'utf8').trim();
+    // Only a plain positive pid (as written by acquireLock) can name a live holder; "-1" would
+    // otherwise signal every process and block the update for ever.
+    if (!/^[1-9]\d{0,9}$/.test(raw)) return undefined;
+    const pid = Number(raw);
+    return pid <= 0x7fffffff && alive(pid) ? pid : undefined;
   } catch {
     return undefined;
   }
