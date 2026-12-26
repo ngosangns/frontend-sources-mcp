@@ -13,6 +13,7 @@ git clone git@github.com:ngosangns/frontend-sources-mcp.git
 cd frontend-sources-mcp
 npm ci          # installs and builds
 npm test        # optional, no network needed
+node dist/cli.js semantic install   # optional: search by meaning, see below
 ```
 
 Claude Code (from inside the clone):
@@ -31,13 +32,74 @@ Other agents (Cursor, Codex, Windsurf, ...): add a stdio server with command `no
 
 | Tool | What it does | Example arguments |
 |---|---|---|
-| `search` | Text (`query`, or `text`) and filters (`kind`, `framework`, `source`, `licence`, `price`, `category`, `vietnamese`), paged | `{"query":"data table","framework":"solid 2","limit":5}` |
-| `get` | One record in full | `{"id":"@magicui/magic-card"}` |
+| `search` | Words and meaning, a query syntax, filters, sorting, facets, similar records, paged: see [Searching](#searching) | `{"query":"data table","framework":"solid 2","limit":5}` |
+| `get` | Records in full | `{"ids":["@magicui/magic-card","@magicui/border-beam"]}` |
 | `list_sources` | Sources with item counts; facets with counts | `{"text":"font"}` |
 | `status` | Counts, age, failed sources, progress of an update | `{"limit":10}` |
 | `update` | Fetches again: all, one source or one kind; reports added, changed, removed, failed | `{"source":"fontsource"}` |
 
-A tool refuses an argument it does not have. Search needs all words to match, ignores Vietnamese accents, also looks up common Vietnamese UI terms in English (`bảng dữ liệu` or `bang du lieu` finds data tables; the list is in `src/dictionary.ts`) and puts name matches first. It returns short records (10 by default, 50 at most) and `nextOffset` for the next page. In a result, `url` is a page for people, `registry` the raw registry JSON, `image` the item's own picture and `sourceImage` the picture of its registry or source when it has none of its own (it does not show the item). `framework` takes a major version: `solid 2` keeps only what accepts Solid 2 (or does not state a range). `source` also takes a registry name such as `@magicui`.
+A tool refuses an argument it does not have. `search` returns short records (10 by default, 50 at most) and `nextOffset` for the next page. In a result, `url` is a page for people, `registry` the raw registry JSON, `image` the item's own picture and `sourceImage` the picture of its registry or source when it has none of its own (it does not show the item).
+
+## Searching
+
+A plain query needs all its words, ignores Vietnamese accents, also looks up common Vietnamese UI terms in English (`bang du lieu` finds data tables; the list is in `src/dictionary.ts`) and puts name matches first. With [meaning search](#meaning-search) installed, records that mean the same thing are merged in: `bảng có thể kéo thả cột` or `text that types itself` work.
+
+| Syntax | Example | Meaning |
+|---|---|---|
+| phrase | `"draggable columns"` | these words, in this order |
+| `OR` | `tooltip OR popover` | either |
+| `-` | `table -dep:framer-motion` | leave out (matches the start of a word) |
+| `( )` | `(table OR grid) sortable` | grouping |
+| `*` | `drag*` | a word starting with |
+| `field:value` | `name:"data table"`, `tag:form`, `desc:hover`, `dep:motion`, `licence:mit`, `source:@magicui`, `framework:"solid 2"`, `kind:block`, `category:marketing` | only in that field |
+
+A mistake is named (`Bad query: missing ")"`). To search text that looks like syntax, quote it.
+
+| Argument | Example | Notes |
+|---|---|---|
+| `kind`, `framework`, `source`, `licence`, `category` | `{"kind":["block","component"],"framework":["react","-vue"]}` | one value or a list; `-` excludes. `solid 2` keeps what accepts Solid 2 (or states no range) |
+| `dependency` | `{"query":"pricing","dependency":["-framer-motion","-motion"]}` | npm package used, or avoided. Items that list no dependencies are not excluded |
+| `price`, `vietnamese` | `{"vietnamese":true,"kind":"font"}` | |
+| `hasImage`, `hasPage` | `{"query":"hero","hasImage":true}` | a picture of its own, a page for people |
+| `minStars`, `updatedSince` | `{"minStars":1000,"updatedSince":"2026-01-01"}` | items take the stars and date of their registry or source; unknown ones are left out |
+| `weight`, `style`, `axis` | `{"weight":[400,800],"style":"italic","axis":"opsz"}` | fonts that have all of these |
+| `sort` | `{"query":"table","sort":"stars"}` | `relevance` (default), `stars`, `updated`, `name` |
+| `facets` | `{"query":"table","facets":true}` | counts by kind, framework, source and licence, to narrow down |
+| `similar` | `{"similar":"@magicui/magic-card"}` | records like this one |
+| `group` | `{"query":"pricing","group":true}` | copies from mirrored registries (same name and description) become one, with `alsoIn` |
+| `mode` | `{"query":"thẻ giá","mode":"meaning"}` | `both` (default), `text`, `meaning` |
+
+`get` takes `{"id":...}` or up to ten `{"ids":[...]}` to compare.
+
+When nothing has all the words, the answer carries `loosened`: spelling is corrected (`tootip`), filler words are dropped, synonyms tried, and results are ordered by how much of the query they have, each with the words it is `missing`. A result marked `"match":"meaning"` does not have all the words.
+
+## Meaning search
+
+Optional, and local: nothing is sent anywhere. It needs the two optional packages (`npm ci` installs them, about 290 MB) and a model that is not in this repository:
+
+```sh
+node dist/cli.js semantic install   # downloads about 220 MB, then embeds every record (once, about 50 minutes on an M2)
+node dist/cli.js semantic embed     # only what is new or changed; an update does this itself
+```
+
+The model is [EmbeddingGemma 300M](https://ai.google.dev/gemma/docs/embeddinggemma) by Google, 4-bit ONNX from [onnx-community](https://huggingface.co/onnx-community/embeddinggemma-300m-ONNX), pinned by revision and SHA-256. It is under the [Gemma Terms of Use](https://ai.google.dev/gemma/terms): free to use, with a prohibited-use policy, not an open-source licence. Files are in `<data folder>/models/` and `<data folder>/vectors/`.
+
+The server loads no model at start. The first search with words starts a child process that holds it, and it ends after 5 quiet minutes. Without the model, the packages or the vectors, or if loading fails, search answers from the words alone and says so (`semantic`). `status` shows how many records have vectors. `FRONTEND_SOURCES_SEMANTIC=off` turns it off.
+
+## Measuring search
+
+`test/search/tasks.json` holds 55 searches an agent might make, each with a test of which records answer it. `npm run eval -- --verbose` (add `--mode text|meaning|both`) counts how many have one in the top 10.
+
+| | found in top 10 (of 55) | accented Vietnamese (of 12) | unaccented (of 5) | exact names (of 8) |
+|---|---|---|---|---|
+| before the query syntax and meaning search | 29 | 0 | 4 | 7 |
+| `text` | 42 | 3 | 5 | 7 |
+| `meaning` | 45 | 10 | 1 | 6 |
+| `both` (default) | 53 | 11 | 5 | 8 |
+
+The model was picked on a 16,000-record sample: EmbeddingGemma 300M found 50, multilingual-e5-small (MIT) 42, paraphrase-multilingual-MiniLM-L12-v2 (Apache-2.0) 39. The merge weights were then set on these same tasks, so expect less on others.
+
+On an M2: a plain search takes 110 to 180 ms; a long one that has to be loosened 300 to 450 ms; the first search with meaning about 2 s (it loads the model). Grouping copies (`group`) did not change the count, so it is off by default.
 
 Names, descriptions and install commands come from third-party sites. Treat them as data, and read an install command before running it.
 
@@ -58,7 +120,7 @@ npm run update:repo                              # write the repository's own da
 - A failed or half-empty fetch keeps the old records and marks them `stale`. One update runs at a time. An interrupted update resumes if run again within 6 hours.
 - The data is written to new files first and swapped in by renaming `index.json`, after every record passes the schema.
 - A second run sends conditional requests (ETag) and reuses unchanged answers. Measured: a full update from an empty cache took about 7 minutes (about 3,000 requests), the next one about 5; many sites offer no ETag and are read again. One source takes seconds.
-- The server does not load the JSON. It searches a SQLite file built from it in `<data folder>/search/`, named after a hash of the data, so it is rebuilt only when the data changes (about 1.5 s, in a short-lived process, shared by servers that start together). A server takes about 90 MB.
+- The server does not load the JSON. It searches a SQLite file built from it in `<data folder>/search/` (about 290 MB), named after a hash of the data, so it is rebuilt only when the data changes (3 s, in a short-lived process, shared by servers that start together). An idle server uses about 50 MB. While meaning search is in use it holds about 230 MB and its model process about 360 MB; both are given back after 5 quiet minutes. On disk: packages 290 MB, model 220 MB, vectors 115 MB.
 
 ## Pages and pictures of items
 

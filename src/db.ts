@@ -1,25 +1,31 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { Busy, acquireLock } from './lock.js';
 import { readIndex, userDir } from './store.js';
-import { fold } from './text.js';
+import { docOf, docKey } from './doc.js';
+import { fold, words } from './text.js';
 import type { CatalogRecord, Index } from './types.js';
 
 /** Raise when the tables or what goes into them change, so that old files are rebuilt. */
-const VERSION = 2;
+const VERSION = 3;
+/** The version servers started before VERSION 3 ask for. The tables only gained columns, so they can read a new file. */
+const OLD_VERSION = 2;
 
 const DIRECTORY_SOURCE = 'shadcn-registry-directory';
 
-export const dbKey = (index: Index) =>
-  createHash('sha256').update(`${VERSION}|${index.files.map((f) => f.sha256).join()}|${JSON.stringify(index.jobs)}`).digest('hex').slice(0, 16);
+export const dbKey = (index: Index, version = VERSION) =>
+  createHash('sha256').update(`${version}|${index.files.map((f) => f.sha256).join()}|${JSON.stringify(index.jobs)}`).digest('hex').slice(0, 16);
 
 const count = (values: Map<string, number>, value: string | undefined) => value && values.set(value, (values.get(value) ?? 0) + 1);
 const top = (values: Map<string, number>, n: number) => Object.fromEntries([...values].sort((a, b) => b[1] - a[1]).slice(0, n));
+
+const list = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v) => typeof v === 'string') : []);
+const numbers = (value: unknown) => (Array.isArray(value) && value.length ? `|${value.join('|')}|` : null);
 
 export interface SourceRow { id: string; name: string; kind: string; group?: string; items: number; status: string }
 
@@ -29,17 +35,22 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
     CREATE TABLE records(id TEXT PRIMARY KEY, json TEXT NOT NULL) WITHOUT ROWID;
     CREATE TABLE search(id TEXT NOT NULL, kind TEXT, source TEXT, sourcef TEXT, registry TEXT, registryf TEXT, price TEXT, vn INTEGER,
       licence TEXT, category TEXT, tags TEXT, fwnames TEXT, fw TEXT, own INTEGER, sameas TEXT, described INTEGER, image TEXT,
-      name TEXT, tagtext TEXT, body TEXT);
+      name TEXT, tagtext TEXT, body TEXT,
+      namew TEXT, tagw TEXT, bodyw TEXT, deps TEXT, page INTEGER, stars INTEGER, updated TEXT, weights TEXT, styles TEXT, axes TEXT, dupkey TEXT, emb TEXT, spdx TEXT, hay TEXT);
+    CREATE TABLE vocab(word TEXT PRIMARY KEY, df INTEGER) WITHOUT ROWID;
+    CREATE TEMP TABLE owners(owner TEXT PRIMARY KEY, stars INTEGER, updated TEXT);
     CREATE TABLE images(owner TEXT PRIMARY KEY, url TEXT) WITHOUT ROWID;
     CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID;
     BEGIN;`);
   const addRecord = db.prepare('INSERT OR IGNORE INTO records VALUES(?, ?)');
-  const addSearch = db.prepare(`INSERT INTO search VALUES(${Array(20).fill('?').join(',')})`);
+  const addSearch = db.prepare(`INSERT INTO search VALUES(${Array(34).fill('?').join(',')})`);
   const addImage = db.prepare('INSERT OR IGNORE INTO images VALUES(?, ?)');
   const facets = { kind: new Map<string, number>(), framework: new Map<string, number>(), licence: new Map<string, number>(), price: new Map<string, number>(), category: new Map<string, number>() };
   const items = new Map<string, number>();
   const sources: SourceRow[] = [];
   const statuses = new Map<string, number>();
+  const vocab = new Map<string, number>();
+  const addOwner = db.prepare('INSERT OR IGNORE INTO owners VALUES(?, ?, ?)');
 
   for (const records of batches) {
     for (const r of records) {
@@ -47,6 +58,19 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
       const registry = a.registry === undefined ? undefined : String(a.registry);
       const own = r.id === r.source;
       addRecord.run(r.id, JSON.stringify(r));
+      const name = fold(`${r.name} ${r.title && r.kind !== 'registry' && !own ? r.title : ''}`).trim();
+      const tagtext = fold([r.category, ...(r.tags ?? []), r.source, registry, a.package].filter(Boolean).join(' '));
+      const body = fold([r.description, r.title, a.catalogNote].filter(Boolean).join(' '));
+      const [namew, tagw, bodyw] = [words(name), words(tagtext), words(body)];
+      for (const word of new Set(`${namew}${tagw}${bodyw}`.split(' '))) if (/^[a-z]{3,24}$/.test(word)) count(vocab, word);
+      const used = [...list(a.dependencies), ...Object.keys((a.peerDependencies as object) ?? {})].map((d) => fold(d.replace(/(.)@[^@/]*$/, '$1')));
+      const release = (a.latestRelease as { publishedAt?: string } | undefined)?.publishedAt;
+      const updated = (a.pushedAt ?? release ?? a.lastModified) as string | undefined;
+      const stars = typeof a.stars === 'number' ? a.stars : null;
+      // The record of a registry or source lends its stars and date to what it publishes.
+      const owner = r.kind === 'registry' && registry ? registry : own ? `source:${r.id}` : undefined;
+      if (owner) addOwner.run(owner, stars, updated?.slice(0, 10) ?? null);
+      const description = fold(r.description ?? '').replace(/[^a-z0-9]+/g, ' ').trim();
       addSearch.run(
         r.id, r.kind, r.source, fold(r.source), registry ?? null, registry ? fold(registry) : null, r.price ?? null,
         a.vietnamese === undefined ? null : a.vietnamese ? 1 : 0, fold(r.licence ?? ''), fold(r.category ?? ''),
@@ -54,9 +78,16 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
         `|${(r.frameworks ?? []).map((f) => f.name.replace(/[^a-z0-9]/g, '')).join('|')}|`,
         r.frameworks?.some((f) => f.range) ? JSON.stringify(r.frameworks) : null,
         own ? 1 : 0, (a.sameAs as string | undefined) ?? null, r.description ? 1 : 0, r.images?.[0]?.url ?? null,
-        fold(`${r.name} ${r.title && r.kind !== 'registry' && !own ? r.title : ''}`).trim(),
-        fold([r.category, ...(r.tags ?? []), r.source, registry, a.package].filter(Boolean).join(' ')),
-        fold([r.description, r.title, a.catalogNote].filter(Boolean).join(' ')),
+        name, tagtext, body, namew, tagw, bodyw,
+        used.length ? `\n${used.join('\n')}\n` : null,
+        r.links.page ? 1 : 0, stars, updated?.slice(0, 10) ?? null,
+        numbers(a.weights), numbers(a.styles), numbers((a.axes as { tag: string }[] | undefined)?.map((x) => fold(x.tag))),
+        // Mirrored registries repeat an item: same name, same words about it.
+        description.length >= 20 ? `${namew.trim()}|${description.slice(0, 100)}` : null,
+        docKey(docOf(r)),
+        r.licence ?? null,
+        // All three at once, for "is this word anywhere".
+        `${name}\n${tagtext}\n${body}`,
       );
       // A registry's picture stands for its items, a source's for what it publishes.
       if (r.images?.[0] && (r.kind === 'registry' && registry)) addImage.run(registry, r.images[0].url);
@@ -72,6 +103,12 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
         count(statuses, r.status);
       } else items.set(r.source, (items.get(r.source) ?? 0) + 1);
     }
+  }
+  const word = db.prepare('INSERT INTO vocab VALUES(?, ?)');
+  for (const [w, df] of vocab) word.run(w, df);
+  for (const column of ['stars', 'updated']) {
+    db.exec(`UPDATE search SET ${column} = coalesce(${column}, (SELECT ${column} FROM owners WHERE owner = search.registry),
+      (SELECT ${column} FROM owners WHERE owner = 'source:' || search.source AND NOT (search.source = '${DIRECTORY_SOURCE}' AND search.registry IS NOT NULL)))`);
   }
   for (const s of sources) s.items = items.get(s.id) ?? 0;
   sources.sort((a, b) => b.items - a.items || (a.id < b.id ? -1 : 1));
@@ -131,6 +168,23 @@ export function buildDb(dataDir: string): string {
   }
 }
 
+/**
+ * A server started before an upgrade asks this newer code to build, then opens the file name it knows.
+ * Give it that name too.
+ */
+export function buildForOldServer(dataDir: string): string {
+  const path = buildDb(dataDir);
+  const old = join(dbDir(), `${dbKey(readIndex(dataDir)!, OLD_VERSION)}.sqlite`);
+  if (!existsSync(old)) {
+    try {
+      linkSync(path, old);
+    } catch {
+      copyFileSync(path, old);
+    }
+  }
+  return path;
+}
+
 /** Keeps the few newest databases: servers of other data folders may still use them. */
 function prune(keep: string) {
   const dir = dbDir();
@@ -174,7 +228,7 @@ export async function buildLocked(dataDir: string, build: () => Promise<void>): 
 /** Parsing the whole catalog takes hundreds of MB, so it happens in a process that then ends. */
 const inChild = (dataDir: string) => () =>
   new Promise<void>((resolve, reject) => {
-    const child = spawn(process.execPath, [fileURLToPath(new URL('cli.js', import.meta.url)), 'index', '--dir', dataDir], { stdio: ['ignore', 'ignore', 'pipe'] });
+    const child = spawn(process.execPath, [fileURLToPath(new URL('cli.js', import.meta.url)), 'index', '--dir', dataDir, '--schema', String(VERSION)], { stdio: ['ignore', 'ignore', 'pipe'] });
     let errors = '';
     child.stderr.on('data', (c) => (errors = (errors + c).slice(-500)));
     child.on('error', reject);

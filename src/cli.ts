@@ -6,23 +6,46 @@ import { KINDS, type Kind } from './types.js';
 const USAGE = `frontend-sources-mcp [serve]                      start the MCP server on stdio
 frontend-sources-mcp update [--source id|@registry] [--kind ${KINDS.join('|')}] [--repo]
     fetch the sources again. --repo writes the package's own data/ folder; default is the user data folder
-    (FRONTEND_SOURCES_DATA_DIR, else ~/.local/share/frontend-sources-mcp).`;
+    (FRONTEND_SOURCES_DATA_DIR, else ~/.local/share/frontend-sources-mcp).
+frontend-sources-mcp semantic install             download the meaning-search model (about 220 MB) and embed the records
+frontend-sources-mcp semantic embed               embed records that are new or changed (update does this too)`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { source: { type: 'string' }, kind: { type: 'string' }, repo: { type: 'boolean' }, dir: { type: 'string' }, minutes: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+  options: { source: { type: 'string' }, kind: { type: 'string' }, repo: { type: 'boolean' }, dir: { type: 'string' }, schema: { type: 'string' }, minutes: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
 });
 const command = positionals[0] ?? 'serve';
 
-if (values.help || !['serve', 'update', 'images', 'index'].includes(command)) {
+if (values.help || !['serve', 'update', 'images', 'index', 'semantic', 'embedder'].includes(command)) {
   console.log(USAGE);
 } else if (command === 'serve') {
   // Loaded per command, to keep the server small.
   (await import('./server.js')).serve();
 } else if (command === 'index') {
-  const { buildDb } = await import('./db.js');
+  const { buildDb, buildForOldServer } = await import('./db.js');
   const { activeDir } = await import('./store.js');
-  console.log(buildDb(values.dir ?? activeDir()));
+  // No --schema: a server from before the upgrade is asking.
+  console.log((values.schema ? buildDb : buildForOldServer)(values.dir ?? activeDir()));
+} else if (command === 'embedder') {
+  // Started by the server, to hold the model in a process of its own.
+  await (await import('./semantic.js')).serveEmbedder();
+} else if (command === 'semantic') {
+  const { installModel, embedRecords } = await import('./semantic.js');
+  const { activeDir } = await import('./store.js');
+  const { MODEL, unavailable } = await import('./model.js');
+  if (positionals[1] === 'install') await installModel((line) => console.error(line));
+  else if (positionals[1] !== 'embed') {
+    console.log(USAGE);
+    process.exit(1);
+  }
+  let shown = 0;
+  const result = await embedRecords(values.dir ?? activeDir(), (done, total) => {
+    if (Date.now() - shown > 30_000) {
+      shown = Date.now();
+      console.error(`${done}/${total} records embedded`);
+    }
+  });
+  console.log(JSON.stringify({ model: MODEL.id, ...result, off: unavailable() }));
 } else if (command === 'images') {
   let shown = 0;
   const { addImages } = await import('./update.js');

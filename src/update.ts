@@ -10,6 +10,8 @@ import { acquireLock } from './lock.js';
 import { merge, type JobResult, type Report } from './merge.js';
 import { FetchError, createFetcher, type Fetcher } from './net/http.js';
 import { ensureDb } from './db.js';
+import { existsSync } from 'node:fs';
+import { unavailable, vectorFile } from './model.js';
 import { readState, type Selector, type UpdateState } from './state.js';
 import { SHIPPED_DIR, activeDir, invalid, loadSources, readDataset, userDir, writeDataset } from './store.js';
 import type { CatalogRecord, Kind, Source } from './types.js';
@@ -172,6 +174,19 @@ export async function update(options: UpdateOptions = {}): Promise<UpdateState> 
     rmSync(staging, { recursive: true, force: true });
     // Ready the search database now, so that the next search does not wait for it.
     if (!options.repo && !options.dir) await ensureDb(activeDir(dir)).catch(() => {});
+    // Where meaning search is installed, the new and changed records get their vectors.
+    let embedded: number | undefined;
+    if (!options.repo && !options.dir && existsSync(vectorFile()) && !unavailable()) {
+      try {
+        const { embedRecords } = await import('./semantic.js');
+        embedded = (await embedRecords(activeDir(dir), (done, total) => {
+          state.embedding = { done, total };
+          save();
+        })).embedded;
+      } catch (e) {
+        state.embedError = (e as Error).message;
+      }
+    }
 
     const { report } = merged;
     state.finishedAt = (options.now ?? (() => new Date()))().toISOString();
@@ -181,6 +196,7 @@ export async function update(options: UpdateOptions = {}): Promise<UpdateState> 
       removed: report.removed.length,
       failed: report.failed.length,
       records: merged.records.length,
+      embedded,
       requests: 'requests' in fetch ? (fetch as ReturnType<typeof createFetcher>).requests() : 0,
       seconds: Math.round((Date.parse(state.finishedAt) - Date.parse(state.startedAt)) / 1000),
       examples: { added: report.added.slice(0, 10), changed: report.changed.slice(0, 10), removed: report.removed.slice(0, 10), failed: report.failed.slice(0, 10) },

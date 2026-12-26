@@ -14,8 +14,11 @@ export interface UpdateState {
   total: number;
   /** Item pages looked at for pictures. */
   pages?: { done: number; total: number };
+  /** Records given vectors for meaning search, and why that failed if it did. */
+  embedding?: { done: number; total: number };
+  embedError?: string;
   error?: string;
-  report?: { added: number; changed: number; removed: number; failed: number; records: number; requests: number; seconds: number; examples: Report };
+  report?: { added: number; changed: number; removed: number; failed: number; embedded?: number; records: number; requests: number; seconds: number; examples: Report };
 }
 
 export function readState(dir: string): UpdateState | undefined {

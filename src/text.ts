@@ -21,6 +21,9 @@ export function clean(value: unknown, max = 300): string | undefined {
 /** Lower case without diacritics, so that "bang du lieu" finds "Bảng dữ liệu". */
 export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 
+/** Folded words with a space on each side, so that a whole word or a phrase can be looked for as text. */
+export const words = (folded: string) => ` ${folded.replace(/[^a-z0-9]+/g, ' ').trim()} `;
+
 export const slug = (s: string) => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 export const titleCase = (s: string) => s.split(/[-_]+/).filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join(' ');

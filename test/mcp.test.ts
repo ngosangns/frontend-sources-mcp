@@ -26,7 +26,9 @@ beforeAll(async () => {
     args: [cli],
     env: { ...(process.env as Record<string, string>), FRONTEND_SOURCES_DATA_DIR: join(dir, 'data'), FRONTEND_SOURCES_FILE: join(dir, 'sources.json') },
   }));
-}, 30_000);
+  // The first call waits for the search database to be built.
+  await call('status');
+}, 60_000);
 
 afterAll(async () => {
   await client?.close();
@@ -57,6 +59,24 @@ describe('MCP server over stdio', () => {
     }
   });
 
+  it('search: query syntax, filters, facets and a clear error for a mistake', async () => {
+    const { data } = await call('search', { query: '"data table" -dep:framer-motion', framework: ['react', '-vue'], facets: true, limit: 3 });
+    expect(data.results.length).toBeGreaterThan(0);
+    expect(data.facets.kind).toBeDefined();
+    expect(data.semantic).toMatch(/meaning search is off/);
+    const bad = await call('search', { query: '(table' });
+    expect(bad).toMatchObject({ error: true, text: 'Bad query: missing ")"' });
+    expect((await call('search', { similar: 'kobalte', limit: 3 })).data.results).toHaveLength(3);
+  });
+
+  it('get: several records at once', async () => {
+    const { data } = await call('get', { ids: ['kobalte', 'no/such', 'corvu'] });
+    expect(data.records.map((r: { id: string }) => r.id)).toEqual(['kobalte', 'corvu']);
+    expect(data.missing).toEqual(['no/such']);
+    expect((await call('get', {})).error).toBe(true);
+    expect((await call('get', { id: 'kobalte', ids: ['corvu'] })).error).toBe(true);
+  });
+
   it('get: the full record, or a helpful error', async () => {
     const { data } = await call('get', { id: 'kobalte' });
     expect(data).toMatchObject({ id: 'kobalte', provenance: { job: 'source:kobalte' } });
@@ -74,9 +94,14 @@ describe('MCP server over stdio', () => {
 
   it('update: runs, reports, and the server then serves the new data', async () => {
     expect((await call('update', { source: 'nope' })).error).toBe(true);
-    const { data } = await call('update', { source: 'offline-source' });
+    let { data } = await call('update', { source: 'offline-source' });
+    // On a busy machine the update outlasts the call; status follows it.
+    while (data.update.state === 'running') {
+      await new Promise((r) => setTimeout(r, 500));
+      data = (await call('status')).data;
+    }
     expect(data.update).toMatchObject({ state: 'done', report: { added: 1, failed: 1 } });
     expect((await call('get', { id: 'offline-source' })).data).toMatchObject({ status: 'error', statusReason: 'no URL in the catalog' });
     expect((await call('status')).data.update.state).toBe('done');
-  }, 40_000);
+  }, 120_000);
 });

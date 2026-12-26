@@ -6,7 +6,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as z from 'zod/v4';
 import { lockHolder } from './lock.js';
-import { catalogLoader, listSources, search, status } from './search.js';
+import { MODES, QueryError, SORTS, catalogLoader, listSources, status } from './search.js';
+import { createSemantic } from './semantic.js';
 import { activeDir, loadSources, userDir } from './store.js';
 import { KINDS, PRICES } from './types.js';
 import { readState, type UpdateState } from './state.js';
@@ -37,7 +38,9 @@ const view = (state: UpdateState | undefined, dir: string) => {
   return { state: running ? 'running' : state.finishedAt ? (state.error ? 'failed' : 'done') : 'interrupted (run update again to resume)', ...rest };
 };
 
-export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs = 20_000): McpServer {
+const MAX_GET = 10;
+
+export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs = 20_000, semantic = createSemantic()): McpServer {
   const server = new McpServer(
     { name: 'frontend-sources', version: '0.1.0' },
     { instructions: `Catalog of frontend components, blocks, templates, fonts, icon sets, libraries and tools. Use search, then get for the full record. ${UNTRUSTED}` },
@@ -50,35 +53,67 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
       error: (issue) => (issue.code === 'unrecognized_keys' ? `unknown argument ${issue.keys.join(', ')}; this tool takes: ${Object.keys(shape).join(', ') || 'none'}` : undefined),
     });
 
+  const values = z.union([z.string().max(80), z.array(z.string().max(80)).max(20)]).optional();
+
   server.registerTool('search', {
     title: 'Search the catalog',
-    description: 'Find components, blocks, templates, fonts, icon sets, libraries and tools. All words must match; Vietnamese accents are optional; name matches come first. Returns short records: call get with an id for everything.',
+    description: [
+      'Find components, blocks, templates, fonts, icon sets, libraries and tools, by words and by meaning (English or Vietnamese: say the need, e.g. "bảng kéo thả cột"). Returns short records: call get with ids for everything.',
+      'Query syntax, optional: "exact phrase", a OR b, -exclude, ( ), prefix*, and name: tag: desc: dep: licence: source: framework: kind: category:. Example: (table OR grid) tag:block -dep:framer-motion.',
+      'List filters take several values; a leading "-" excludes: {"framework":"react","dependency":["-framer-motion","-motion"]}.',
+      'If nothing has all the words the answer says "loosened"; a result marked match:"meaning" lacks some words.',
+    ].join(' '),
     inputSchema: args({
-      query: z.string().max(200).optional().describe('Words to look for, e.g. "data table"; Vietnamese UI terms work too'),
+      query: z.string().max(200).optional(),
       text: z.string().max(200).optional().describe('Same as query'),
-      kind: z.enum(KINDS).optional(),
-      framework: z.string().max(30).optional().describe('react, vue, svelte, solid, astro, angular, web-components, css... A number selects the major version: "solid 2"'),
-      source: z.string().max(80).optional().describe('Source id (see list_sources) or registry name such as "@magicui"'),
-      licence: z.string().max(40).optional().describe('Part of the licence id, e.g. MIT, OFL'),
+      similar: z.string().max(300).optional().describe('An id: find records like it (instead of query)'),
+      kind: values.describe(KINDS.join(', ')),
+      framework: values.describe('react, vue, svelte, solid, astro, angular, css... A number selects the major version: "solid 2"'),
+      source: values.describe('Source id or registry such as "@magicui"'),
+      licence: values.describe('Part of the licence id, e.g. MIT, OFL'),
       price: z.enum(PRICES).optional(),
-      category: z.string().max(80).optional(),
+      category: values,
+      dependency: values.describe('npm package the item uses; "-name" avoids it (items listing no dependencies stay)'),
+      hasImage: z.boolean().optional().describe('Has a picture of its own'),
+      hasPage: z.boolean().optional().describe('Has a page for people'),
+      minStars: z.number().int().min(0).optional().describe('GitHub stars of the item, else of its registry or source'),
+      updatedSince: z.string().max(10).optional().describe('YYYY-MM-DD; items with no known date are left out'),
       vietnamese: z.boolean().optional().describe('Fonts with (true) or without (false) Vietnamese'),
+      weight: z.union([z.number().int(), z.array(z.number().int()).max(9)]).optional().describe('Fonts having all these weights'),
+      style: z.enum(['normal', 'italic']).optional().describe('Fonts having this style'),
+      axis: values.describe('Fonts having these variable axes, e.g. wght, opsz'),
+      sort: z.enum(SORTS).optional().describe('Default relevance'),
+      mode: z.enum(MODES).optional().describe('Default both (words and meaning)'),
+      facets: z.boolean().optional().describe('Also count matches by kind, framework, source, licence'),
+      group: z.boolean().optional().describe('Fold copies from mirrored registries into one (alsoIn)'),
       limit: z.number().int().min(1).max(50).optional().describe('Default 10'),
       offset: z.number().int().min(0).optional().describe('nextOffset of the previous page'),
     }),
     annotations: readOnly,
-  }, async ({ query, text, ...filters }) => {
+  }, async ({ query, text, ...rest }) => {
     if (query && text && query !== text) return fail('Give query or text, not both.');
-    return json(search(await load(), { ...filters, text: query ?? text }));
+    try {
+      return json(await semantic.find(await load(), { ...rest, text: query ?? text }));
+    } catch (e) {
+      if (e instanceof QueryError) return fail(`Bad query: ${e.message}`);
+      throw e;
+    }
   });
 
   server.registerTool('get', {
-    title: 'Get one record',
-    description: `The full record of one id from search: attributes, images, links, install command, status and provenance. ${UNTRUSTED}`,
-    inputSchema: args({ id: z.string().min(1).max(300) }),
+    title: 'Get records',
+    description: `Full records by id (from search): attributes, images, links, install command, status and provenance. Give id, or ids to compare up to ${MAX_GET}. ${UNTRUSTED}`,
+    inputSchema: args({ id: z.string().min(1).max(300).optional(), ids: z.array(z.string().min(1).max(300)).min(1).max(MAX_GET).optional() }),
     annotations: readOnly,
-  }, async ({ id }) => {
-    const record = (await load()).get(id);
+  }, async ({ id, ids }) => {
+    if ((id === undefined) === (ids === undefined)) return fail('Give id or ids.');
+    const catalog = await load();
+    if (ids) {
+      const found = ids.map((one) => catalog.get(one));
+      const missing = ids.filter((_, i) => !found[i]);
+      return json({ records: found.filter(Boolean), missing: missing.length ? missing : undefined });
+    }
+    const record = catalog.get(id!);
     return record ? json(record) : fail(`No record "${id}". Use search to find the id.`);
   });
 
@@ -98,7 +133,16 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
     description: 'Record counts, age of the data, failed or blocked fetches, and the progress or result of the last update.',
     inputSchema: args({ limit: z.number().int().min(0).max(100).optional().describe('How many failed jobs to list, default 15') }),
     annotations: readOnly,
-  }, async (input) => json({ ...status(await load(), input), update: view(readState(dataDir), dataDir) }));
+  }, async (input) => {
+    const catalog = await load();
+    let meaning;
+    try {
+      meaning = semantic.state();
+    } catch (e) {
+      meaning = { off: (e as Error).message };
+    }
+    return json({ ...status(catalog, input), semantic: meaning, update: view(readState(dataDir), dataDir) });
+  });
 
   server.registerTool('update', {
     title: 'Update the catalog',
