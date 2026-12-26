@@ -28,6 +28,14 @@ Other agents (Cursor, Codex, Windsurf, ...): add a stdio server with command `no
 { "mcpServers": { "frontend-sources": { "command": "node", "args": ["/absolute/path/to/frontend-sources-mcp/dist/cli.js"] } } }
 ```
 
+## Skill: swap a project's own UI for external sources
+
+[`skills/swap-internal-ui`](skills/swap-internal-ui/SKILL.md) tells an agent to list every component, layout, hook, style, font and icon a project wrote itself (`scripts/scan.mjs`, no dependencies, reads only), look for replacements here, and swap them in small checked steps. Install it for every agent with [synca](https://github.com/ngosangns/synca):
+
+```sh
+synca skills install ngosangns/frontend-sources-mcp@swap-internal-ui --scope user
+```
+
 ## Tools
 
 | Tool | What it does | Example arguments |
