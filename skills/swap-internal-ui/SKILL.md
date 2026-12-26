@@ -1,13 +1,13 @@
 ---
 name: swap-internal-ui
-description: Replace the components, layouts, hooks, styles, icons, fonts and UI helpers a project wrote itself with ready-made ones found through the frontend-sources MCP server. Scans the project, searches the catalog, picks a match per item, swaps them in small checked steps. Use when asked to stop using custom UI, use external or existing components, reduce custom CSS, audit internal UI, find replacements for internal components, or "thay component tự viết", "dùng component nguồn ngoài", "bớt custom style".
+description: Replace the components, layouts, hooks, styles, icons, fonts and UI helpers a project wrote itself with ready-made ones found through the frontend-sources MCP server. Scans the project, searches the catalog, tries several options per decision in the project, shows them with pictures on a page where the user chooses and submits, then swaps in small checked steps. Use when asked to stop using custom UI, use external or existing components, reduce custom CSS, audit internal UI, find replacements for internal components, or "thay component tự viết", "dùng component nguồn ngoài", "bớt custom style".
 ---
 
 # Swap internal UI for external sources
 
 Needs the `frontend-sources` MCP server (tools `search`, `get`, `list_sources`, `status`). If its tools are missing, say so and stop: do not fill in from memory.
 
-Three steps: scan, search, replace. If the user asked only for an audit or a list, stop after step 2 and show the table. Otherwise carry on to the end without asking, except for the cases under "Ask first".
+Four steps: scan, search, try and let the user choose, replace. Nothing in the project changes before the user has submitted a choice in step 3. After that carry on to the end without asking, except for the cases under "Ask first". If the user asked only for an audit or a list, stop after step 2 and show the table.
 
 ## 1. Scan everything internal
 
@@ -59,6 +59,8 @@ Choose by, in order: works with this framework and major version; does all the i
 
 Licence: MIT, Apache-2.0, ISC, BSD, OFL and CC0 are fine. "Commons Clause", "Fair Use", CC-BY and unknown or none need reading: note the condition, prefer another. Never copy from a source without a licence.
 
+Keep two to four good candidates, not one, for every decision the user will see in step 3.
+
 Write the result as one table before changing code, in the chat or where the project keeps such notes:
 
 | Internal (path, used by) | Class | Replacement (id, link, licence) | Why, what differs | Effort | Order |
@@ -66,9 +68,50 @@ Write the result as one table before changing code, in the chat or where the pro
 
 List what stays, with the reason. That part matters as much as the swaps.
 
-## 3. Replace
+## 3. Try the options and let the user choose
 
-Order: tokens, font and icons first, then small widely used parts, then composite parts, then layouts, then pages. Shared packages before apps.
+A description or a vendor's own picture does not show how a part looks here. Build each candidate into the project and photograph it.
+
+**What to ask.** Group the table into decisions a person can judge by eye, about 4 to 10: font, colours and shape, icon set, overall layout, then the parts seen most (navigation, buttons and forms, tables and lists, dialogs, search). Tools and helpers count when candidates differ in what the user gets, for example a chart or date library. For each: the current state, plus two to four candidates that differ visibly and come from different sources where possible. Leave out what fails on framework, behaviour or licence. Everything with one sensible answer goes on the `auto` list instead, so that the page stays short.
+
+**Trials.** Work in a throwaway copy of the project outside the repository (a clone, not a worktree unless the project allows it), one small patch per option; never in the user's checkout, never pushed or deployed. Use real screens and real content: long names, every language of the project, empty and full lists. Install packages only in the copy, after reading them as in step 4. Try the parts together once in the combination you recommend. A candidate that breaks in the trial is dropped, and the table says why.
+
+**Pictures.** Same screen, content, size and crop for all options of a decision, current one included: desktop light, desktop dark, phone 360 px. Take whole screens only for layout and colours. For fonts, icons and single parts crop to the area concerned, at double pixel density: in a shrunk full page they all look alike. Parts with states (open menu, focus, error) get one picture per state that matters. Wait for fonts to load, and check that the font on the picture is the one meant. Look at every picture yourself before showing it.
+
+**The page.** Put the pictures and an `options.json` in a temporary folder outside the repository:
+
+```json
+{
+  "project": "my-app", "lang": "vi",
+  "decisions": [{
+    "id": "font", "title": "Phông chữ", "text": "Dùng cho mọi chữ, trừ code.",
+    "options": [
+      {"id": "now", "name": "Inter", "current": true, "shots": [{"src": "shots/font-now-desktop.png", "label": "Máy tính"}]},
+      {"id": "geist", "name": "Geist", "recommended": true, "licence": "OFL-1.1", "source": "https://…",
+       "good": ["Rõ hơn ở cỡ nhỏ"], "less": ["Thêm 28 KB"], "shots": [{"src": "shots/font-geist-desktop.png", "label": "Máy tính"}]}
+    ]
+  }],
+  "auto": [{"what": "own copy hook", "to": "library hook", "why": "same behaviour"}]
+}
+```
+
+`lang` is `vi` or `en`; write names, `text`, `good` and `less` in the user's language, short and in plain words, with measured numbers (KB, own lines removed). Exactly one option is `current` and one `recommended` (it may be the same one). Then:
+
+```sh
+node <this skill's folder>/scripts/choose.mjs <folder> --check   # validates, writes options.html
+node <this skill's folder>/scripts/choose.mjs <folder>           # serves it on this machine and waits; run in the background
+```
+
+It prints a local address. Open it in a browser the user can see, give them the address and say in one line what to do. The command ends when they submit; the answer is in `choices.json`. If they are on another machine, or the server has stopped, the page (`options.html` with its pictures) shows the answer as text to paste in the chat instead. Exit code 2 means no answer yet: run it again, the draft is kept.
+
+- Wait for the answer. No answer is not consent, and an earlier "decide yourself" does not cover this step; skip it only if the user says so for this run. An agent that cannot reach the user reports the folder to the one who can, and stops there.
+- `choice: "more"`, or a note that asks for something else: try other candidates for that decision and show a new page with only the open ones (`"round": 2`).
+- Choosing the current option means that item stays. Notes count as instructions. If two choices clash, say so and ask about those two.
+- Write the choices into the table, then delete the trial copy; keep the pictures until the work is finished.
+
+## 4. Replace
+
+Do only what was chosen and what stood on the `auto` list. Order: tokens, font and icons first, then small widely used parts, then composite parts, then layouts, then pages. Shared packages before apps.
 
 For each item, or small group that changes together:
 
@@ -77,7 +120,7 @@ For each item, or small group that changes together:
 3. Map colours, spacing, radius and type to the project's tokens. Take out hard-coded values, and any second icon set, font or animation library that comes along.
 4. Keep every behaviour the old one had: props, events, focus order, labels, test ids, translated text, saved state, loading, empty and error states. Tests describe behaviour: change a test only when it is tied to old markup, never to hide a loss.
 5. Delete the old component, its CSS, tests of its insides, assets and packages that nothing uses now.
-6. Check: types, lint, tests, build, then the screen itself at phone and desktop width, light and dark, with the keyboard. Compare with the "before" picture. Watch the bundle size.
+6. Check: types, lint, tests, build, then the screen itself at phone and desktop width, light and dark, with the keyboard. Compare with the "before" picture and with the picture the user chose: the result must look like it. Watch the bundle size.
 7. Commit that step alone, following the project's rules for commits. If a swap turns out worse, undo it and move the item to "stays".
 
 Go on until every row is swapped or has a reason to stay. Then run the scan again.
@@ -90,4 +133,4 @@ Go on until every row is swapped or has a reason to stay. Then run the scan agai
 
 ## Report
 
-Before and after from the scan: number of own components, layouts, helpers, lines of own CSS, raw controls. What was swapped for what, with link and licence. What stays and why. New and removed packages, bundle size, checks that ran, and anything not checked.
+Before and after from the scan: number of own components, layouts, helpers, lines of own CSS, raw controls. What the user chose, and what was swapped for what, with link and licence. What stays and why. New and removed packages, bundle size, checks that ran, and anything not checked.
