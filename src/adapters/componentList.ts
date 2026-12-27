@@ -15,12 +15,22 @@ const LLMS_SUFFIX = /\/(llms|index)\.(txt|md)$/i;
 const PACKAGE_PREFIXED = /\/llms\/(core|dates|charts)-([a-z0-9-]+)\.md$/i;
 const NOT_COMPONENT = /^(index|overview|introduction|installation|getting-started|changelog|all|new|theming|styling|usage|releases?|categor(y|ies)|props|api)$|changelog|migration/i;
 
-/** Links of a llms.txt: `- [Title](url): description`. */
+/** Links of a llms.txt: `- [Title](url): description`, or the description indented on the next line. */
 export function parseLlms(text: string, base: string): Entry[] {
   const out: Entry[] = [];
-  for (const m of text.matchAll(/^[ \t]*[-*][ \t]*\[([^\]\n]{1,100})\]\(([^)\s]+)\)(?:[ \t]*[:–-][ \t]*(.*))?/gm)) {
+  const lines = text.split(/\r?\n/);
+  const link = /^[ \t]*[-*][ \t]*\[([^\]\n]{1,100})\]\(([^)\s]+)\)(?:[ \t]*[:–-][ \t]*(.*))?/;
+  for (let i = 0; i < lines.length; i++) {
+    const m = link.exec(lines[i]!);
+    if (!m) continue;
     const url = safeLink(m[2], base);
-    if (url) out.push(compact({ url, title: clean(m[1], 100), description: clean(m[3]) }));
+    if (!url) continue;
+    let description = clean(m[3]);
+    if (!description) {
+      const next = lines[i + 1] ?? '';
+      if (/^[ \t]{2,}\S/.test(next) && !/^[ \t]*[-*][ \t]*\[/.test(next)) description = clean(next);
+    }
+    out.push(compact({ url, title: clean(m[1], 100), description }));
   }
   return out;
 }
@@ -141,6 +151,8 @@ export function matched(found: (Entry & { image?: string })[], source: Source, l
     if (!id || name.length > 100 || skip?.test(slug(name)) || byName.has(id)) continue;
     const og = source.image?.replace(/\{(\d)\}/g, (_, n) => m[Number(n)] ?? '');
     const image = e.image ? { url: e.image, type: 'preview' as const } : og ? { url: og, type: 'og' as const } : undefined;
+    // Some indexes list Markdown twins of pages: link people to the page and keep the Markdown as docs.
+    const mdTwin = !file && /\.md$/i.test(e.url) ? e.url.replace(/\.md$/i, '') : undefined;
     byName.set(id, compact({
       id: `${source.id}/${id}`,
       name: e.title ?? titleCase(name),
@@ -150,7 +162,7 @@ export function matched(found: (Entry & { image?: string })[], source: Source, l
       tags: groups.length > 1 ? [groups[0]!] : undefined,
       frameworks: source.frameworks?.map((f) => ({ ...f, via: 'catalog' as const })),
       images: image ? [image] : undefined,
-      links: file ? { docs: e.url, repo: `https://github.com/${file}` } : { page: e.url, docs: e.url },
+      links: file ? { docs: e.url, repo: `https://github.com/${file}` } : mdTwin ? { page: mdTwin, docs: e.url } : { page: e.url, docs: e.url },
       licence: source.licence,
       price: source.price === 'free' ? 'free' : undefined,
       provenanceUrl: listUrl,
@@ -183,6 +195,17 @@ export async function fetchComponentList(ctx: Context, source: Source): Promise<
       const res = await ctx.fetch(source.list!, { maxBytes: 20_000_000 });
       found = links(res.body, res.url);
       from = res.url;
+      // A Markdown index that says "Page 1 of N" is read to the end.
+      const paged = /\bPage[ \t]+(\d+)[ \t]+of[ \t]+(\d+)\b/i.exec(res.body);
+      if (paged) {
+        const total = Math.min(Number(paged[2]), 100);
+        for (let page = Number(paged[1]) + 1; page <= total; page++) {
+          const next = new URL(res.url);
+          next.searchParams.set('page', String(page));
+          const more = await ctx.fetch(next.href, { maxBytes: 20_000_000 });
+          found.push(...links(more.body, more.url));
+        }
+      }
     }
     const items = matched(found, source, from);
     if (!items.length) throw new FetchError('http', `no component links found at ${source.list}`);

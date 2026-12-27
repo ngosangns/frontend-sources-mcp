@@ -2,7 +2,7 @@
 
 A catalog of frontend components, blocks, templates, fonts, icon sets, libraries and tools as normalized JSON, with fetch scripts that keep it current and an MCP server that lets an agent search and update it.
 
-It reads 600 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
+It reads 601 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
 
 ## Install
 
@@ -194,11 +194,11 @@ Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots
 
 ## What the data holds
 
-139,769 records, 110 MB of JSON in 20 files (2026-12-27). Description: 78.8%; framework: 84.1%; an image of its own: 26.8%; only the image of its source (`sourceImage`): 64.0%. 37,540 of 111,219 registry items have a human page.
+140,496 records, 111 MB of JSON in 20 files (2026-12-27). Description: 78.9%; framework: 83.7%; an image of its own: 26.7%; only the image of its source (`sourceImage`): 64.2%. 37,540 of 111,219 registry items have a human page.
 
 | Kind | Records | Own image | Source image only |
 |---|---|---|---|
-| component | 96,558 | 31.8% | 58.2% |
+| component | 97,284 | 31.6% | 58.5% |
 | block | 29,387 | 16.5% | 77.0% |
 | font | 5,202 | 0.1% | 99.2% |
 | util | 2,234 | 6.8% | 82.0% |
@@ -208,14 +208,14 @@ Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots
 | registry | 771 | 78.9% | 0.0% |
 | hook | 607 | 39.5% | 47.4% |
 | icon-set | 334 | 91.9% | 6.6% |
-| library | 321 | 97.5% | 0.0% |
+| library | 322 | 97.5% | 0.0% |
 | tool | 99 | 81.8% | 0.0% |
 | layout | 27 | 96.3% | 0.0% |
 | inspiration | 15 | 66.7% | 0.0% |
 | skill | 14 | 100.0% | 0.0% |
 | font-provider | 11 | 81.8% | 0.0% |
 
-Of the 600 sources: 151 gave items, 449 have only their own record (most have nothing to list: tools, single libraries, sites), 3 were blocked and 4 could not be read.
+Of the 601 sources: 152 gave items, 449 have only their own record (most have nothing to list: tools, single libraries, sites), 3 were blocked and 4 could not be read.
 
 | Source not read | Why |
 |---|---|

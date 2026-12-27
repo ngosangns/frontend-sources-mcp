@@ -295,6 +295,20 @@ describe('component lists', () => {
     expect(anchors.map((i) => i.name)).toEqual(['Button']);
   });
 
+  it('reads a paginated Markdown index with descriptions on the next line and page twins', async () => {
+    const page1 = '726 records match. Page 1 of 2.\n\n- [Card press](https://a.dev/patterns/card-press.md) · category press\n  Nudge the card in half a pixel.\n';
+    const page2 = '- [Tabs switch](https://a.dev/patterns/tabs-switch.md) · category tabs\n  SLide the indicator over 200 ms.\n';
+    const ctx = context({ 'https://a.dev/gallery.md': page1, 'https://a.dev/gallery.md?page=2': page2 });
+    const s = source({ id: 'm', url: 'https://a.dev', adapter: 'component-list', list: 'https://a.dev/gallery.md', match: '^https://a\\.dev/patterns/([^/]+)\\.md$' });
+    const items = await fetchComponentList(ctx, s);
+    expect(items.map((i) => [i.id, i.name, i.description])).toEqual([
+      ['m/card-press', 'Card press', 'Nudge the card in half a pixel.'],
+      ['m/tabs-switch', 'Tabs switch', 'SLide the indicator over 200 ms.'],
+    ]);
+    expect(items[0]!.links).toEqual({ page: 'https://a.dev/patterns/card-press', docs: 'https://a.dev/patterns/card-press.md' });
+    valid(items);
+  });
+
   it('matches the file names of a repository', async () => {
     const list = 'https://api.github.com/repos/a/b/git/trees/HEAD?recursive=1';
     const ctx = context({ [list]: JSON.stringify({ tree: ['src/DatePicker/index.ts', 'src/Tabs/index.ts', 'README.md'].map((path) => ({ path, type: 'blob' })) }) });
