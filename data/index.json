@@ -1,23 +1,23 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-27T20:12:08.813Z",
- "total": 140496,
+ "generatedAt": "2026-12-27T20:26:16.613Z",
+ "total": 140625,
  "counts": {
   "font": 5202,
   "registry": 771,
   "component": 97284,
   "inspiration": 15,
-  "library": 322,
+  "library": 323,
   "util": 2234,
-  "theme": 1755,
+  "theme": 1811,
   "icon-set": 334,
   "other": 1654,
   "block": 29387,
-  "template": 780,
+  "template": 809,
   "hook": 607,
   "tool": 99,
   "layout": 27,
-  "skill": 14,
+  "skill": 57,
   "font-provider": 11
  },
  "files": [
@@ -94,10 +94,10 @@
    "bytes": 29739
   },
   {
-   "path": "library-1.1511556c.json",
-   "sha256": "1511556c9bbd95c39628a4126bf99ba10061b49fa0c43450916d340b3481d4fd",
-   "count": 322,
-   "bytes": 378190
+   "path": "library-1.460be500.json",
+   "sha256": "460be50043cdd1e451d06d3a38578a66fa12e86c53e7368403bd9040be1dcb39",
+   "count": 323,
+   "bytes": 379576
   },
   {
    "path": "other-1.1fec25ac.json",
@@ -112,22 +112,22 @@
    "bytes": 590956
   },
   {
-   "path": "skill-1.2624ae06.json",
-   "sha256": "2624ae06c0efb456b0fd692fbd0bd0c93a9047ad60277a0b50227220e7a53b70",
-   "count": 14,
-   "bytes": 12070
+   "path": "skill-1.f48d844a.json",
+   "sha256": "f48d844af4552b1c04fa26da2d8288043adcabb186823d791525562c6e77b857",
+   "count": 57,
+   "bytes": 50520
   },
   {
-   "path": "template-1.e56cc086.json",
-   "sha256": "e56cc08670ae52e06ed5ec4c79980c11732c06059558751819d0ab8bb9478ede",
-   "count": 780,
-   "bytes": 691920
+   "path": "template-1.ff583c8d.json",
+   "sha256": "ff583c8dcf74af7e362338e9931992e1e9a8fbd14513abedef2653c731eea2f8",
+   "count": 809,
+   "bytes": 719805
   },
   {
-   "path": "theme-1.30abafba.json",
-   "sha256": "30abafba5f55a00f22b7cc0e9c41de11019e356d3d8d7a9782e893a566febc9f",
-   "count": 1755,
-   "bytes": 1336929
+   "path": "theme-1.a95a5abf.json",
+   "sha256": "a95a5abfbc45abbcd864e0b92e5b329182b335bdea41b23b3391423d1d3ead13",
+   "count": 1811,
+   "bytes": 1381253
   },
   {
    "path": "tool-1.3cf2efcf.json",
@@ -9227,6 +9227,18 @@
    "source": "motion-ui",
    "status": "ok",
    "fetchedAt": "2026-12-27T20:12:08.813Z",
+   "count": 1
+  },
+  "items:open-design": {
+   "source": "open-design",
+   "status": "ok",
+   "fetchedAt": "2026-12-27T20:26:16.613Z",
+   "count": 128
+  },
+  "source:open-design": {
+   "source": "open-design",
+   "status": "ok",
+   "fetchedAt": "2026-12-27T20:26:16.613Z",
    "count": 1
   }
  }

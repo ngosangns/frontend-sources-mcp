@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { components, fetchComponentList, fromRepoTree, links, matched, parseLlms, parseSitemap } from '../src/adapters/componentList.js';
 import { fontById, fontsourceFonts, parseFontshare, parseGoogle } from '../src/adapters/fonts.js';
+import { fetchGitHubCollection, licenceOf, parseFrontmatter } from '../src/adapters/githubCollection.js';
 import { fromGraphql, fromRest, lookupRepos, repoOf } from '../src/adapters/github.js';
 import { parseIconify } from '../src/adapters/iconify.js';
 import { fetchPackage } from '../src/adapters/npm.js';
@@ -271,6 +272,51 @@ describe('component lists', () => {
   it('reads Mantine and per-component llms links', () => {
     const items = components(parseLlms('- [Button](/llms/core-button.md)\n- [Dialog](/docs/components/dialog/llms.txt)', 'https://kobalte.dev/llms.txt'), source(), 'https://kobalte.dev/llms.txt');
     expect(items.map((i) => i.id)).toEqual(['kobalte/button', 'kobalte/dialog']);
+  });
+
+  it('reads a GitHub collection of metadata files with per-folder licences and kinds', async () => {
+    const repo = 'acme/design';
+    const tree = `https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`;
+    const raw = (path: string) => `https://raw.githubusercontent.com/${repo}/HEAD/${path}`;
+    const files: Record<string, string> = {
+      'design-systems/minimal/manifest.json': JSON.stringify({ name: 'Minimal', description: 'A minimal package.', category: 'Modern & Minimal' }),
+      'skills/animate/SKILL.md': '---\nname: animate\ndescription: |\n  Implement purposeful interface animations.\n  Use on existing components.\nod:\n  mode: utility\n  category: animation-motion\n---\n\n# Animate\n',
+      'skills/animate/LICENSE': 'MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\n',
+      'skills/frontend-design/SKILL.md': '---\nname: frontend-design\ndescription: Create distinctive interfaces.\n---\n',
+      'skills/frontend-design/LICENSE.txt': 'Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/LICENSE-2.0\n',
+      'design-templates/aster-atelier/SKILL.md': '---\nname: aster-atelier\ndescription: A creative studio website.\nod:\n  mode: prototype\n---\n',
+      'design-templates/aster-atelier/LICENSE': 'MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\n',
+      'design-templates/dashboard/SKILL.md': '---\nname: dashboard\ndescription: An admin dashboard.\n---\n',
+    };
+    const table: Record<string, string> = { [tree]: JSON.stringify({ tree: Object.keys(files).map((path) => ({ path, type: 'blob' })) }) };
+    for (const [path, body] of Object.entries(files)) table[raw(path)] = body;
+    const ctx = context(table);
+    const items = await fetchGitHubCollection(ctx, source({
+      id: 'od', url: 'https://github.com/acme/design', adapter: 'github-collection', licence: 'Apache-2.0', price: 'free',
+      list: tree,
+      parts: [
+        { match: '^design-systems/(minimal)/manifest\\.json$', meta: 'json', kind: 'theme' },
+        { match: '^skills/(animate|frontend-design)/SKILL\\.md$', meta: 'frontmatter', kind: 'skill' },
+        { match: '^design-templates/(aster-atelier|dashboard)/SKILL\\.md$', meta: 'frontmatter', kind: 'template' },
+      ],
+    }));
+    expect(items.map((i) => [i.id, i.kind, i.name, i.licence, i.category])).toEqual([
+      ['od/theme/minimal', 'theme', 'Minimal', 'Apache-2.0', 'Modern & Minimal'],
+      ['od/skill/animate', 'skill', 'Animate', 'MIT', 'animation-motion'],
+      ['od/skill/frontend-design', 'skill', 'Frontend Design', 'Apache-2.0', undefined],
+      ['od/template/aster-atelier', 'template', 'Aster Atelier', 'MIT', 'prototype'],
+      ['od/template/dashboard', 'template', 'Dashboard', 'Apache-2.0', undefined],
+    ]);
+    expect(items[0]).toMatchObject({
+      description: 'A minimal package.', price: 'free',
+      links: { page: 'https://github.com/acme/design/tree/HEAD/design-systems/minimal', docs: 'https://github.com/acme/design/blob/HEAD/design-systems/minimal/manifest.json', repo: 'https://github.com/acme/design' },
+      provenanceUrl: raw('design-systems/minimal/manifest.json'),
+    });
+    expect(items[1]!.description).toBe('Implement purposeful interface animations. Use on existing components.');
+    valid(items);
+    expect(parseFrontmatter('---\nname: x\ndescription: |\n  Two\n  lines\nod:\n  mode: utility\n  category: animation-motion\n---\n')).toMatchObject({ name: 'x', description: 'Two lines', od: { mode: 'utility', category: 'animation-motion' } });
+    expect(licenceOf('Apache License\nVersion 2.0')).toBe('Apache-2.0');
+    expect(licenceOf('MIT License')).toBe('MIT');
   });
 
   it('falls back to the documentation folder of the repository', async () => {

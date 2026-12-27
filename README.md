@@ -2,7 +2,7 @@
 
 A catalog of frontend components, blocks, templates, fonts, icon sets, libraries and tools as normalized JSON, with fetch scripts that keep it current and an MCP server that lets an agent search and update it.
 
-It reads 601 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
+It reads 602 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
 
 ## Install
 
@@ -181,6 +181,7 @@ then `node dist/cli.js update --repo --source my-lib`. A source may also have `"
 |---|---|
 | `page` | none |
 | `component-list` | components from `llms.txt`, the sitemap or the repository's docs folder. `list` points at another index; with `match` (a regex on link URLs, its groups forming the name) any HTML page or sitemap works (or a repository's file list, `https://api.github.com/repos/<owner>/<repo>/git/trees/HEAD?recursive=1`), `skip` drops names and `image` gives the share-image pattern |
+| `github-collection` | items from a GitHub repository's collection folders. `list` is the repository tree URL and `parts` names the metadata files (`match` regex, `meta` `json` or `frontmatter`, `kind`): JSON manifests or `SKILL.md` frontmatter become `theme`, `skill` or `template` records with links to the folder and file. A `LICENSE` file in the item's folder wins over the source licence; folders without one keep the repository licence |
 | `shadcn-registry` | `<url>/r/registry.json` if the site is not in the directory (set `registry` to another `{name}` URL template) |
 | `google-fonts`, `fontsource`, `fontshare`, `iconify` | that provider's feed |
 | `google-font-family`, `fontshare-family` | the source is one family; facts come from the provider's feed |
@@ -194,7 +195,7 @@ Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots
 
 ## What the data holds
 
-140,496 records, 111 MB of JSON in 20 files (2026-12-27). Description: 78.9%; framework: 83.7%; an image of its own: 26.7%; only the image of its source (`sourceImage`): 64.2%. 37,540 of 111,219 registry items have a human page.
+140,625 records, 111 MB of JSON in 20 files (2026-12-27). Description: 79.0%; framework: 83.6%; an image of its own: 26.6%; only the image of its source (`sourceImage`): 64.2%. 37,540 of 111,219 registry items have a human page.
 
 | Kind | Records | Own image | Source image only |
 |---|---|---|---|
@@ -202,20 +203,20 @@ Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots
 | block | 29,387 | 16.5% | 77.0% |
 | font | 5,202 | 0.1% | 99.2% |
 | util | 2,234 | 6.8% | 82.0% |
-| theme | 1,755 | 1.0% | 86.4% |
+| theme | 1,811 | 1.0% | 86.8% |
 | other | 1,654 | 4.7% | 78.0% |
-| template | 780 | 2.3% | 66.3% |
+| template | 809 | 2.2% | 67.5% |
 | registry | 771 | 78.9% | 0.0% |
 | hook | 607 | 39.5% | 47.4% |
 | icon-set | 334 | 91.9% | 6.6% |
-| library | 322 | 97.5% | 0.0% |
+| library | 323 | 97.5% | 0.0% |
 | tool | 99 | 81.8% | 0.0% |
 | layout | 27 | 96.3% | 0.0% |
 | inspiration | 15 | 66.7% | 0.0% |
-| skill | 14 | 100.0% | 0.0% |
+| skill | 57 | 24.6% | 75.4% |
 | font-provider | 11 | 81.8% | 0.0% |
 
-Of the 601 sources: 152 gave items, 449 have only their own record (most have nothing to list: tools, single libraries, sites), 3 were blocked and 4 could not be read.
+Of the 602 sources: 153 gave items, 449 have only their own record (most have nothing to list: tools, single libraries, sites), 3 were blocked and 4 could not be read.
 
 | Source not read | Why |
 |---|---|

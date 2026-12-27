@@ -1,6 +1,7 @@
 import type { Context, ItemRecord } from './adapters/context.js';
 import { fetchComponentList } from './adapters/componentList.js';
 import { fontshareFonts, fontsourceFonts, googleFonts } from './adapters/fonts.js';
+import { fetchGitHubCollection } from './adapters/githubCollection.js';
 import { lookupRepos, repoLoader, type RepoInfo } from './adapters/github.js';
 import { iconSets } from './adapters/iconify.js';
 import { DIRECTORY_URL, directory, displayName, fetchRegistry, matchSource, type Registry, type RegistryTarget } from './adapters/registry.js';
@@ -130,6 +131,11 @@ export async function planJobs(ctx: Context, sources: Source[]): Promise<Plan> {
     else if (source.adapter === 'component-list') {
       const id = `list:${source.id}`;
       jobs.push({ id, source: source.id, kinds: ['component', 'block'], run: async (c) => finish(c, id, 'component-list', source.url ? await fetchComponentList(c, source) : [], source.styles) });
+    }
+    else if (source.adapter === 'github-collection') {
+      const id = `items:${source.id}`;
+      const kinds = [...new Set(source.parts?.map((p) => p.kind) ?? ['other'])] as Kind[];
+      jobs.push({ id, source: source.id, kinds, run: async (c) => finish(c, id, 'github-collection', await fetchGitHubCollection(c, source)) });
     }
   }
 

@@ -39,8 +39,19 @@ export interface CatalogRecord {
   provenance: { adapter: string; job: string; url?: string };
 }
 
+export interface CollectionPart {
+  /** Regex on repository file paths; capture group 1 forms the item key. */
+  match: string;
+  /** Metadata file shape. */
+  meta: 'json' | 'frontmatter';
+  /** Kind of the records this part makes. */
+  kind: Kind;
+  /** Licence when neither the folder's LICENSE file nor the source states one. */
+  licence?: string;
+}
+
 export type Adapter =
-  | 'registry-directory' | 'shadcn-registry' | 'component-list' | 'google-fonts' | 'google-font-family'
+  | 'registry-directory' | 'shadcn-registry' | 'component-list' | 'github-collection' | 'google-fonts' | 'google-font-family'
   | 'fontsource' | 'fontshare' | 'fontshare-family' | 'iconify' | 'page';
 
 export interface Source {
@@ -70,6 +81,8 @@ export interface Source {
   skip?: string;
   /** Pattern of each component's share image, {1} {2} being the capture groups of `match`. */
   image?: string;
+  /** With adapter `github-collection`: which metadata files in `list` make items, how to read them and their kind. */
+  parts?: CollectionPart[];
 }
 
 export interface Index {
