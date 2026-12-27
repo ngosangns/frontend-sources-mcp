@@ -113,7 +113,7 @@ The server loads no model at start. The first search with words starts a child p
 | `meaning` | 52 (50 of the first 55) | 27 |
 | `both` (default) | 55, mean reciprocal rank 0.82 | 28, mean reciprocal rank 0.89 |
 
-Before the style change and the new data, the same scripts found on the first 55 tasks: `text` 46 (0.68), `meaning` 51 (0.75), `both` 52 (0.84); held-out: 23 (0.73), 27 (0.90), 28 (0.92). All three new style tasks pass in `both`, `text` and `meaning` except `nút kiểu pixel` in meaning (2 of 3); the extra sources and records moved a few old ranks by one place without changing the `both` count.
+Before the style change and the new data, the same scripts found on the first 55 tasks: `text` 46 (0.68), `meaning` 51 (0.75), `both` 52 (0.84); held-out: 23 (0.73), 27 (0.90), 28 (0.92). The three new style tasks pass 3 of 3 in `text` and `both`, and 2 of 3 in meaning; the extra sources and records moved a few old ranks by one place without changing the `both` count.
 
 Before the floor, accent restoring and the added dictionary terms, `both` found 27 of the held-out 30 (rank 0.78), `text` 19 and `meaning` 24. The dictionary terms were added after those tasks were written, by the same author, so read the gain as somewhat optimistic. Before the query syntax and meaning search, 29 of the 55 were found.
 
