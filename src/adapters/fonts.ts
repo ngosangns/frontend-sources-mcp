@@ -1,3 +1,4 @@
+import { fontStyles } from '../styles.js';
 import { clean, compact, slug } from '../text.js';
 import { getJson, once, type Context, type ItemRecord } from './context.js';
 
@@ -19,6 +20,7 @@ export function parseGoogle(data: any): ItemRecord[] {
       source: 'google-fonts',
       category: clean(f.category, 50),
       tags: [...new Set([f.stroke, ...(f.classifications ?? [])].map((t) => clean(t, 50)).filter(Boolean))] as string[],
+      styles: fontStyles(family, f.category, [f.stroke, ...(f.classifications ?? [])].filter(Boolean) as string[]),
       attributes: compact({
         weights: [...new Set(styles.map((s) => parseInt(s, 10)).filter(Boolean))],
         styles: [styles.some((s) => !s.endsWith('i')) && 'normal', styles.some((s) => s.endsWith('i')) && 'italic'].filter(Boolean),
@@ -49,6 +51,7 @@ export function parseFontsource(list: any[], axes: Record<string, any> = {}): It
       kind: 'font' as const,
       source: 'fontsource',
       category: clean(f.category, 50),
+      styles: fontStyles(f.family, f.category),
       attributes: compact({
         weights: f.weights,
         styles: f.styles,
@@ -84,6 +87,7 @@ export function parseFontshare(fonts: any[]): ItemRecord[] {
       category: clean(f.category, 50),
       description: clean(f.story),
       tags: (f.font_tags ?? []).map((t: any) => clean(t.name, 40)).filter(Boolean),
+      styles: fontStyles(f.name, f.category, (f.font_tags ?? []).map((t: any) => t.name)),
       attributes: compact({
         // weight.number is Fontshare's own style code (1, 101, 401, ...); weight.weight is the CSS weight.
         weights: [...new Set(styles.filter((s) => !s.is_variable).map((s) => s.weight?.weight).filter((n) => n >= 1 && n <= 1000))].sort((a: any, b: any) => a - b),

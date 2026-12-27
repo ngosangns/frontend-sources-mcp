@@ -6,6 +6,7 @@ import { parseIconify } from '../src/adapters/iconify.js';
 import { fetchPackage } from '../src/adapters/npm.js';
 import { parsePage } from '../src/adapters/page.js';
 import { condense, fetchRegistry, matchSource, metaImages, parseDirectory, parseRegistry } from '../src/adapters/registry.js';
+import { fontStyles } from '../src/styles.js';
 import { sourceRecord } from '../src/adapters/source.js';
 import { FetchError } from '../src/net/http.js';
 import { invalid } from '../src/store.js';
@@ -93,6 +94,66 @@ describe('shadcn registries', () => {
   it('fails rather than returning nothing for a file that is not an index', () => {
     expect(() => parseRegistry({ error: 'no' }, { id: 'a', template: 'https://a.dev/{name}', source: { id: 's' } }, 'u')).toThrow(FetchError);
   });
+
+  it('inherits styles from its registry and records the GitHub repository it was read from', async () => {
+    const index = JSON.stringify({ items: [{ name: 'card', type: 'registry:ui', description: 'A chunky card' }] });
+    const raw = 'https://raw.githubusercontent.com/acme/ui/HEAD/registry.json';
+    const down = new FetchError('robots', 'robots.txt of ui.acme.dev disallows this path');
+    const ctx = context({ 'https://ui.acme.dev/r/registry.json': down, 'https://ui.acme.dev/r/index.json': down, [raw]: index });
+    const items = await fetchRegistry(ctx, {
+      id: '@acme', namespace: '@acme', template: 'https://ui.acme.dev/r/{name}.json', homepage: 'https://ui.acme.dev',
+      repo: 'acme/ui', licence: 'MIT', styles: ['pixel'], source: { id: 's' },
+    });
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      id: '@acme/card', styles: ['pixel'], licence: 'MIT',
+      attributes: { registryRepo: 'acme/ui' },
+      links: { install: 'npx shadcn@latest add acme/ui/card', registryItem: raw, repo: 'https://github.com/acme/ui' },
+      provenanceUrl: raw,
+    });
+    // The site was not asked again after it refused, and the author's repository is another host.
+    expect((ctx.fetch as any).asked).not.toContain('https://ui.acme.dev/r/card.json');
+    expect((ctx.fetch as any).asked).toContain(raw);
+    valid(items);
+  });
+
+  it('reads one file per item from a registry/ folder through the GitHub API', async () => {
+    const tree = 'https://api.github.com/repos/acme/ui/git/trees/HEAD?recursive=1';
+    const raw = 'https://raw.githubusercontent.com/acme/ui/HEAD/registry/card/registry.json';
+    const ctx = context({
+      [tree]: JSON.stringify({ tree: [{ path: 'registry/card/registry.json', type: 'blob' }, { path: 'registry/card/package.json', type: 'blob' }] }),
+      [raw]: JSON.stringify({ name: 'card', type: 'registry:ui', description: 'A card item' }),
+    });
+    const items = await fetchRegistry(ctx, { id: '@acme', namespace: '@acme', template: 'https://ui.acme.dev/r/{name}.json', repo: 'acme/ui', licence: 'MIT', source: { id: 's' } });
+    expect(items.map((i) => i.id)).toEqual(['@acme/card']);
+    expect(items[0]).toMatchObject({
+      licence: 'MIT', description: 'A card item',
+      links: { registryItem: raw, install: 'npx shadcn@latest add ' + raw },
+      provenanceUrl: 'https://github.com/acme/ui/tree/HEAD',
+    });
+    valid(items);
+  });
+
+  it('reads a root registry.json that lists its items with include', async () => {
+    const raw = 'https://raw.githubusercontent.com/acme/ui/HEAD/registry.json';
+    const part = 'https://raw.githubusercontent.com/acme/ui/HEAD/packages/table/registry.json';
+    const ctx = context({
+      [raw]: JSON.stringify({ name: 'acme', include: ['packages/table/registry.json'] }),
+      [part]: JSON.stringify({ items: [{ name: 'data-table', type: 'registry:block', description: 'A sortable data table' }] }),
+    });
+    const items = await fetchRegistry(ctx, { id: '@acme', namespace: '@acme', template: 'https://ui.acme.dev/r/{name}.json', repo: 'acme/ui', source: { id: 's' } });
+    expect(items.map((i) => [i.id, i.kind])).toEqual([['@acme/data-table', 'block']]);
+    expect(items[0]!.links.install).toBe('npx shadcn@latest add acme/ui/data-table');
+  });
+
+  it('falls back to a root registry.json when the site has no index', async () => {
+    const raw = 'https://raw.githubusercontent.com/acme/ui/HEAD/registry.json';
+    const ctx = context({ [raw]: JSON.stringify({ items: [{ name: 'tabs', type: 'registry:ui', description: 'Tabs' }] }) });
+    const items = await fetchRegistry(ctx, { id: '@acme', namespace: '@acme', template: 'https://ui.acme.dev/r/{name}.json', repo: 'acme/ui', source: { id: 's' } });
+    expect(items.map((i) => i.name)).toEqual(['tabs']);
+    expect(items[0]!.licence).toBeUndefined();
+    expect(items[0]!.links.install).toBe('npx shadcn@latest add acme/ui/tabs');
+  });
 });
 
 describe('fonts', () => {
@@ -113,6 +174,14 @@ describe('fonts', () => {
     expect(inter.attributes).toMatchObject({ vietnamese: true, axes: [{ tag: 'wght', min: 100, max: 900, default: 400 }] });
     expect(inter.links.install).toBe('npm install @fontsource-variable/inter');
     valid(fonts);
+  });
+
+  it('styles of a font family from its category and the checked pixel names', () => {
+    expect(fontStyles('VT323', 'Monospace')).toEqual(['pixel', 'monospace']);
+    expect(fontStyles('Handjet', 'Display')).toEqual(['pixel', 'display']);
+    expect(fontStyles('Tiny5', 'Sans Serif')).toEqual(['pixel']);
+    expect(fontStyles('Caveat', 'Handwriting')).toEqual(['handwriting']);
+    expect(fontStyles('Inter', 'Sans Serif')).toEqual([]);
   });
 
   it('Fontshare: keeps the correction for families that claim Vietnamese without the glyphs', () => {
@@ -257,9 +326,9 @@ describe('source records', () => {
   it('combines page, npm and repository, and takes the repository from the package', async () => {
     const ctx = context({ 'https://kobalte.dev': fixture('page.html'), 'https://registry.npmjs.org/virtua/latest': fixture('npm.json') });
     const repos: string[] = [];
-    const record = await sourceRecord(ctx, source({ npm: ['virtua'], note: 'Ghi chú' }), async (r) => (repos.push(r), fromRest(json('github-rest.json'))));
+    const record = await sourceRecord(ctx, source({ npm: ['virtua'], note: 'Ghi chú', styles: ['minimal', 'dense'] }), async (r) => (repos.push(r), fromRest(json('github-rest.json'))));
     expect(repos).toEqual(['inokawa/virtua']);
-    expect(record).toMatchObject({ status: 'ok', links: { install: 'npm install virtua' } });
+    expect(record).toMatchObject({ status: 'ok', styles: ['minimal', 'dense'], links: { install: 'npm install virtua' } });
     expect(record.attributes!.stars).toBeGreaterThan(0);
     expect(invalid(record)).toBeUndefined();
   });

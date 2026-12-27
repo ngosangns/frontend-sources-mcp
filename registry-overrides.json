@@ -1,0 +1,494 @@
+{
+ "@1st-pouf": {
+  "repo": "moji2002/1st-pouf",
+  "styles": [
+   "neumorphism",
+   "playful"
+  ]
+ },
+ "@8bitcn": {
+  "repo": "TheOrcDev/8bitcn-ui",
+  "styles": [
+   "pixel",
+   "retro-os"
+  ]
+ },
+ "@abstract": {
+  "repo": "Abstract-Foundation/agw-reusables"
+ },
+ "@afterglow": {
+  "styles": [
+   "terminal"
+  ]
+ },
+ "@afterglowui": {
+  "styles": [
+   "glass"
+  ]
+ },
+ "@ai-blocks": {
+  "repo": "webllm-org/ai-blocks"
+ },
+ "@amicro": {
+  "repo": "Subhan-code/Amicro--Micro-transitions-"
+ },
+ "@animbits": {
+  "repo": "Garvit1000/AnimBits"
+ },
+ "@audio-ui": {
+  "repo": "ouestlabs/audio-ui"
+ },
+ "@balick": {
+  "repo": "Balick/balick-ui"
+ },
+ "@bevel": {
+  "styles": [
+   "skeuomorphic"
+  ]
+ },
+ "@boldkit": {
+  "styles": [
+   "neobrutalism",
+   "brutalist"
+  ]
+ },
+ "@brainless": {
+  "styles": [
+   "terminal"
+  ]
+ },
+ "@bricked": {
+  "styles": [
+   "pixel",
+   "retro-os"
+  ]
+ },
+ "@brut-ui": {
+  "styles": [
+   "neobrutalism",
+   "brutalist"
+  ]
+ },
+ "@chewypixel": {
+  "styles": [
+   "playful"
+  ]
+ },
+ "@cupertinoui": {
+  "styles": [
+   "apple"
+  ]
+ },
+ "@d2": {
+  "styles": [
+   "minimal",
+   "dense"
+  ]
+ },
+ "@design-for-ai": {
+  "styles": [
+   "glass"
+  ]
+ },
+ "@designali": {
+  "repo": "designali-com/designali"
+ },
+ "@dgit": {
+  "styles": [
+   "minimal"
+  ]
+ },
+ "@doodle-icons": {
+  "styles": [
+   "hand-drawn"
+  ]
+ },
+ "@ecomcn": {
+  "repo": "its-Inbarajan/ecomcn"
+ },
+ "@einui": {
+  "styles": [
+   "glass"
+  ]
+ },
+ "@elevenlabs-ui": {
+  "repo": "elevenlabs/ui"
+ },
+ "@emerald-ui": {
+  "repo": "Shatlyk1011/emerald-ui"
+ },
+ "@evex": {
+  "repo": "TommyBez/evex"
+ },
+ "@fluent2-react-kit": {
+  "styles": [
+   "fluent"
+  ]
+ },
+ "@fonttrio": {
+  "repo": "kapishdima/fonttrio"
+ },
+ "@frame12": {
+  "styles": [
+   "hand-drawn",
+   "editorial"
+  ]
+ },
+ "@glass-ui": {
+  "styles": [
+   "glass",
+   "apple"
+  ]
+ },
+ "@glasscn": {
+  "styles": [
+   "glass",
+   "apple"
+  ]
+ },
+ "@glassyui": {
+  "styles": [
+   "glass"
+  ]
+ },
+ "@glassyui-native": {
+  "styles": [
+   "glass",
+   "apple"
+  ]
+ },
+ "@grainly-icons": {
+  "repo": "abhix4/grainly-icons"
+ },
+ "@gymnopedies": {
+  "styles": [
+   "editorial"
+  ]
+ },
+ "@icons-animated": {
+  "repo": "ln-dev7/icons-animated"
+ },
+ "@ikada": {
+  "styles": [
+   "dense"
+  ]
+ },
+ "@inferencesh": {
+  "repo": "inference-sh/shadcn-registry"
+ },
+ "@jolyui": {
+  "repo": "Johuniq/jolyui"
+ },
+ "@jyotirmoydas": {
+  "styles": [
+   "glass",
+   "apple"
+  ]
+ },
+ "@keyline-ui": {
+  "styles": [
+   "dense",
+   "corporate"
+  ]
+ },
+ "@klar": {
+  "styles": [
+   "hand-drawn"
+  ]
+ },
+ "@liquefy-ui": {
+  "styles": [
+   "glass"
+  ]
+ },
+ "@liquid-glass": {
+  "styles": [
+   "glass"
+  ]
+ },
+ "@liquikit": {
+  "styles": [
+   "glass"
+  ]
+ },
+ "@livedocs": {
+  "repo": "berlified/livedocsxyz"
+ },
+ "@loadercn": {
+  "repo": "mnove/loadercn"
+ },
+ "@mangacn": {
+  "styles": [
+   "hand-drawn",
+   "playful"
+  ]
+ },
+ "@materialcn": {
+  "styles": [
+   "material"
+  ]
+ },
+ "@mekai-ui": {
+  "styles": [
+   "pixel",
+   "playful"
+  ]
+ },
+ "@moleculeui": {
+  "repo": "molecule-lab/molecule-ui"
+ },
+ "@morphiq": {
+  "styles": [
+   "glass"
+  ]
+ },
+ "@n3wth": {
+  "styles": [
+   "minimal",
+   "apple"
+  ]
+ },
+ "@neobrutal-ui": {
+  "styles": [
+   "neobrutalism",
+   "brutalist"
+  ]
+ },
+ "@neobrutalism": {
+  "repo": "ekmas/neobrutalism-components",
+  "styles": [
+   "neobrutalism",
+   "brutalist"
+  ]
+ },
+ "@nessra-ui": {
+  "repo": "mcinarpro/nessra-ui"
+ },
+ "@neumorphism-ui": {
+  "styles": [
+   "neumorphism"
+  ]
+ },
+ "@nostalgia-ui": {
+  "styles": [
+   "retro-os",
+   "apple"
+  ]
+ },
+ "@ombak": {
+  "repo": "arishrdi/ombak-ui"
+ },
+ "@opaline": {
+  "styles": [
+   "glass",
+   "apple"
+  ]
+ },
+ "@oui": {
+  "repo": "mw10013/oui"
+ },
+ "@pane": {
+  "styles": [
+   "glass"
+  ]
+ },
+ "@phucbm": {
+  "repo": "phucbm/ui.phucbm.com"
+ },
+ "@pixel-openspace": {
+  "styles": [
+   "pixel"
+  ]
+ },
+ "@pixelact-ui": {
+  "styles": [
+   "pixel",
+   "retro-os"
+  ]
+ },
+ "@plopui": {
+  "styles": [
+   "hand-drawn"
+  ]
+ },
+ "@plotcn": {
+  "repo": "CodeWithEswar/plotcn"
+ },
+ "@pmndrs": {
+  "styles": [
+   "material"
+  ]
+ },
+ "@qrdx": {
+  "repo": "qrdxinc/qrdx"
+ },
+ "@quill": {
+  "styles": [
+   "editorial"
+  ]
+ },
+ "@rawkitui": {
+  "styles": [
+   "neobrutalism",
+   "brutalist"
+  ]
+ },
+ "@react-easy-modals": {
+  "repo": "AlexDemzz/alexandrejoly.me"
+ },
+ "@react95-ui": {
+  "styles": [
+   "retro-os"
+  ]
+ },
+ "@retroui": {
+  "styles": [
+   "neobrutalism",
+   "brutalist"
+  ]
+ },
+ "@reui": {
+  "repo": "keenthemes/reui"
+ },
+ "@s7ui": {
+  "styles": [
+   "retro-os",
+   "apple"
+  ]
+ },
+ "@saaskit": {
+  "styles": [
+   "minimal",
+   "corporate"
+  ]
+ },
+ "@sabraman": {
+  "repo": "sabraman/sabraman.ru",
+  "styles": [
+   "skeuomorphic"
+  ]
+ },
+ "@scrollfx": {
+  "repo": "DhruvilChauahan0210/scrollfx"
+ },
+ "@sf-fleet-hud": {
+  "styles": [
+   "sci-fi"
+  ]
+ },
+ "@shadcn-opentui": {
+  "styles": [
+   "terminal"
+  ]
+ },
+ "@shadcn-studio": {
+  "repo": "shadcnstudio/shadcn-studio",
+  "styles": [
+   "minimal"
+  ]
+ },
+ "@shadcn-table": {
+  "repo": "anindosarker/shadcn-table"
+ },
+ "@shadcndesign": {
+  "repo": "mateusz-wierzbicki/shadcndesign-free"
+ },
+ "@shark": {
+  "repo": "sharkui-inc/shark-ui"
+ },
+ "@skins": {
+  "styles": [
+   "minimal"
+  ]
+ },
+ "@skiper-ui": {
+  "repo": "cpiprint/legacy-skiper-ui"
+ },
+ "@slidecn": {
+  "repo": "DEVTKITS/slidecn"
+ },
+ "@sona-ui": {
+  "repo": "Dinil-Thilakarathne/sona-ui"
+ },
+ "@spaceui": {
+  "repo": "usespaceui/ui"
+ },
+ "@square-ui": {
+  "repo": "zerostaticthemes/square-ui"
+ },
+ "@ssych": {
+  "repo": "savvasicevs/ssych-ui",
+  "styles": [
+   "dense"
+  ]
+ },
+ "@starseam": {
+  "styles": [
+   "sci-fi"
+  ]
+ },
+ "@studio-blocks": {
+  "repo": "arhamkhnz/studio-blocks"
+ },
+ "@svg-scroll-draw": {
+  "repo": "DhruvilChauahan0210/ink-scroll"
+ },
+ "@tenvell": {
+  "repo": "raven-ai-esh/tenvell",
+  "styles": [
+   "glass",
+   "minimal"
+  ]
+ },
+ "@termcn": {
+  "styles": [
+   "terminal"
+  ]
+ },
+ "@thegridcn": {
+  "repo": "educlopez/thegridcn-ui",
+  "styles": [
+   "sci-fi"
+  ]
+ },
+ "@tuffui": {
+  "repo": "yurigok/tuffui"
+ },
+ "@tuiparts": {
+  "styles": [
+   "terminal"
+  ]
+ },
+ "@ui95": {
+  "styles": [
+   "retro-os"
+  ]
+ },
+ "@uiable": {
+  "repo": "codedthemes/uiable"
+ },
+ "@usva": {
+  "styles": [
+   "minimal",
+   "dense"
+  ]
+ },
+ "@vip-ui": {
+  "repo": "thevipinmishra/vip-ui"
+ },
+ "@w3-kit": {
+  "repo": "w3-kit/ui"
+ },
+ "@wandry-ui": {
+  "repo": "WandryDev/wandry-ui"
+ },
+ "@xcn": {
+  "repo": "radiumcoders/ui"
+ },
+ "@zyx1121": {
+  "styles": [
+   "terminal",
+   "minimal"
+  ]
+ }
+}

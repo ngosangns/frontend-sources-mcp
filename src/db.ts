@@ -8,13 +8,14 @@ import { fileURLToPath } from 'node:url';
 import { Busy, acquireLock } from './lock.js';
 import { readIndex, userDir } from './store.js';
 import { docOf, docKey } from './doc.js';
+import { sortStyles, styleHay } from './styles.js';
 import { fold, words } from './text.js';
 import type { CatalogRecord, Index } from './types.js';
 
 /** Raise when the tables or what goes into them change, so that old files are rebuilt. */
-const VERSION = 3;
-/** The version servers started before VERSION 3 ask for. The tables only gained columns, so they can read a new file. */
-const OLD_VERSION = 2;
+const VERSION = 4;
+/** The version servers started before VERSION 4 ask for. The tables only gained columns, so they can read a new file. */
+const OLD_VERSION = 3;
 
 const DIRECTORY_SOURCE = 'shadcn-registry-directory';
 
@@ -36,16 +37,16 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
     CREATE TABLE search(id TEXT NOT NULL, kind TEXT, source TEXT, sourcef TEXT, registry TEXT, registryf TEXT, price TEXT, vn INTEGER,
       licence TEXT, category TEXT, tags TEXT, fwnames TEXT, fw TEXT, own INTEGER, sameas TEXT, described INTEGER, image TEXT,
       name TEXT, tagtext TEXT, body TEXT,
-      namew TEXT, tagw TEXT, bodyw TEXT, deps TEXT, page INTEGER, stars INTEGER, updated TEXT, weights TEXT, styles TEXT, axes TEXT, dupkey TEXT, emb TEXT, spdx TEXT, hay TEXT);
+      namew TEXT, tagw TEXT, bodyw TEXT, deps TEXT, page INTEGER, stars INTEGER, updated TEXT, weights TEXT, styles TEXT, axes TEXT, dupkey TEXT, emb TEXT, spdx TEXT, hay TEXT, looks TEXT);
     CREATE TABLE vocab(word TEXT PRIMARY KEY, df INTEGER) WITHOUT ROWID;
     CREATE TEMP TABLE owners(owner TEXT PRIMARY KEY, stars INTEGER, updated TEXT);
     CREATE TABLE images(owner TEXT PRIMARY KEY, url TEXT) WITHOUT ROWID;
     CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID;
     BEGIN;`);
   const addRecord = db.prepare('INSERT OR IGNORE INTO records VALUES(?, ?)');
-  const addSearch = db.prepare(`INSERT INTO search VALUES(${Array(34).fill('?').join(',')})`);
+  const addSearch = db.prepare(`INSERT INTO search VALUES(${Array(35).fill('?').join(',')})`);
   const addImage = db.prepare('INSERT OR IGNORE INTO images VALUES(?, ?)');
-  const facets = { kind: new Map<string, number>(), framework: new Map<string, number>(), licence: new Map<string, number>(), price: new Map<string, number>(), category: new Map<string, number>() };
+  const facets = { kind: new Map<string, number>(), framework: new Map<string, number>(), licence: new Map<string, number>(), price: new Map<string, number>(), category: new Map<string, number>(), looks: new Map<string, number>() };
   const items = new Map<string, number>();
   const sources: SourceRow[] = [];
   const statuses = new Map<string, number>();
@@ -86,8 +87,9 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
         description.length >= 20 ? `${namew.trim()}|${description.slice(0, 100)}` : null,
         docKey(docOf(r)),
         r.licence ?? null,
-        // All three at once, for "is this word anywhere".
-        `${name}\n${tagtext}\n${body}`,
+        // All three at once, for "is this word anywhere"; style words stay out of the embedded text.
+        `${name}\n${tagtext}\n${body}${r.styles?.length ? `\n${styleHay(r.styles)}` : ''}`,
+        r.styles?.length ? `|${sortStyles(r.styles).join('|')}|` : null,
       );
       // A registry's picture stands for its items, a source's for what it publishes.
       if (r.images?.[0] && (r.kind === 'registry' && registry)) addImage.run(registry, r.images[0].url);
@@ -98,6 +100,7 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
       count(facets.licence, r.licence);
       count(facets.price, r.price);
       count(facets.category, r.category);
+      for (const style of r.styles ?? []) count(facets.looks, style);
       if (own) {
         sources.push({ id: r.id, name: r.name, kind: r.kind, group: r.category, items: 0, status: r.status });
         count(statuses, r.status);
@@ -115,7 +118,7 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
   const meta = db.prepare('INSERT INTO meta VALUES(?, ?)');
   meta.run('index', JSON.stringify(index));
   meta.run('sources', JSON.stringify(sources));
-  meta.run('facets', JSON.stringify({ kind: top(facets.kind, 20), framework: top(facets.framework, 15), licence: top(facets.licence, 12), price: top(facets.price, 3), category: top(facets.category, 25) }));
+  meta.run('facets', JSON.stringify({ kind: top(facets.kind, 20), framework: top(facets.framework, 15), licence: top(facets.licence, 12), price: top(facets.price, 3), category: top(facets.category, 25), look: top(facets.looks, 21) }));
   meta.run('statuses', JSON.stringify(Object.fromEntries(statuses)));
   db.exec('CREATE INDEX search_id ON search(id); COMMIT');
 }

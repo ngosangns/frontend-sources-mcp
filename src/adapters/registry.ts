@@ -1,5 +1,6 @@
 import { FetchError } from '../net/http.js';
 import { safeLink } from '../net/url.js';
+import { sortStyles, type Style } from '../styles.js';
 import { clean, compact, titleCase } from '../text.js';
 import type { Framework, Kind, Source } from '../types.js';
 import { getJson, once, type Context, type ItemRecord } from './context.js';
@@ -88,7 +89,23 @@ export function itemFrameworks(item: any): string[] {
 
 const list = (v: unknown, max = 25) => (Array.isArray(v) ? (v.slice(0, max).map((x) => clean(x, 200)).filter(Boolean) as string[]) : undefined);
 
-export interface RegistryTarget { id: string; namespace?: string; template: string; description?: string; homepage?: string; source: Source | { id: string; frameworks?: Framework[]; licence?: string; price?: Source['price'] } }
+export interface RegistryTarget {
+  id: string;
+  namespace?: string;
+  template: string;
+  description?: string;
+  homepage?: string;
+  /** Public GitHub repository used as a fallback when the registry's own site cannot be read. */
+  repo?: string;
+  /** The repository's own licence, used when the repository is the source of the items. */
+  licence?: string;
+  styles?: Style[];
+  /** Root registry.json of a GitHub repository: items install as owner/repo/item. */
+  gitHub?: boolean;
+  /** Raw item file URL by item name, when the repository keeps one file per item. */
+  itemUrls?: Record<string, string>;
+  source: Source | { id: string; frameworks?: Framework[]; licence?: string; price?: Source['price']; styles?: Style[] };
+}
 
 export function parseRegistry(data: any, target: RegistryTarget, indexUrl: string): ItemRecord[] {
   const items: any[] = Array.isArray(data) ? data : data?.items;
@@ -116,7 +133,8 @@ export function parseRegistry(data: any, target: RegistryTarget, indexUrl: strin
     if (known?.length === 1) frameworks = [{ ...known[0]!, via: 'catalog' }];
     else if (fallback === 'solid') frameworks = [{ name: 'solid', via: 'inferred' }];
     else frameworks = (own.length ? own : fallback ? [fallback] : []).map((f) => ({ name: f, via: 'inferred' as const }));
-    const install = target.namespace ? `${target.namespace}/${name}` : safeLink(target.template.replace('{name}', encodeURIComponent(name)).replace('{style}', 'new-york'));
+    const registryItem = safeLink(target.itemUrls?.[name] ?? target.template.replace('{name}', encodeURIComponent(name)).replace('{style}', 'new-york'));
+    const install = target.gitHub && target.repo ? `${target.repo}/${name}` : target.repo ? registryItem : target.namespace ? `${target.namespace}/${name}` : registryItem;
     out.push(compact({
       id: `${target.namespace ?? target.id}/${name}`,
       name,
@@ -126,9 +144,11 @@ export function parseRegistry(data: any, target: RegistryTarget, indexUrl: strin
       source: source.id,
       category: list(item.categories, 1)?.[0],
       tags: list(item.categories, 8),
+      styles: target.styles?.length ? sortStyles(target.styles) : undefined,
       frameworks,
       attributes: compact({
         registry: target.namespace,
+        registryRepo: target.repo,
         type: clean(item.type, 40),
         dependencies: list(item.dependencies),
         registryDependencies: list(item.registryDependencies),
@@ -136,10 +156,11 @@ export function parseRegistry(data: any, target: RegistryTarget, indexUrl: strin
       images: metaImages(item, indexUrl),
       links: compact({
         docs: safeLink(item.docs) ?? safeLink(item.meta?.docs) ?? safeLink(item.meta?.links?.docs),
-        registryItem: safeLink(target.template.replace('{name}', encodeURIComponent(name)).replace('{style}', 'new-york')),
+        registryItem,
+        repo: target.repo ? `https://github.com/${target.repo}` : undefined,
         install: install && !/[\s"'`$;&|<>\\]/.test(install) ? `npx shadcn@latest add ${install}` : undefined,
       }),
-      licence: source.licence,
+      licence: target.licence ?? source.licence,
       price: source.price === 'free' ? 'free' : undefined,
       provenanceUrl: indexUrl,
     }));
@@ -213,22 +234,163 @@ async function checkPreviews(ctx: Context, items: ItemRecord[]): Promise<ItemRec
   return items;
 }
 
+const GITHUB_INDEXES = ['registry.json', 'public/r/registry.json', 'r/registry.json', 'public/registry.json', 'public/r/index.json', 'r/index.json'];
+const RAW = (repo: string, path: string) => `https://raw.githubusercontent.com/${repo}/HEAD/${path.replace(/^\/+/, '')}`;
+
+/** Parses an index file found in a GitHub repository; a root registry.json follows the GitHub registry layout. */
+function githubIndex(target: RegistryTarget, repo: string, path: string, data: any): { target: RegistryTarget; items: ItemRecord[] } | undefined {
+  const url = RAW(repo, path);
+  const root = path === 'registry.json';
+  const inR = /(^|\/)(public\/)?r\/(?:[^/]+\/)*(registry|index)\.json$/.test(path);
+  // A root registry.json is the GitHub registry itself: items install as owner/repo/item.
+  const template = root ? url : inR ? url.replace(/(registry|index)\.json$/, '{name}.json') : url;
+  const fromGitHub: RegistryTarget = { ...target, gitHub: root, template };
+  const items = condense(parseRegistry(data, fromGitHub, url), fromGitHub);
+  return items.length ? { target: fromGitHub, items } : undefined;
+}
+
+/** The files of a repository through the GitHub API; only used after the usual index paths were missing. */
+async function repoPaths(ctx: Context, repo: string): Promise<string[]> {
+  const headers: Record<string, string> = { accept: 'application/vnd.github+json' };
+  if (ctx.githubToken) headers.authorization = `Bearer ${ctx.githubToken}`;
+  const data = await getJson<{ tree?: { path: string; type: string }[]; truncated?: boolean }>(ctx, `https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`, { headers, robots: false, maxBytes: 40_000_000 });
+  return (data.tree ?? []).filter((e) => e.type === 'blob').map((e) => e.path);
+}
+
+/** Reads one file per item from a repository's registry/ folder or registry-item.json files. */
+async function fetchGitHubItems(ctx: Context, target: RegistryTarget, repo: string, paths: string[]): Promise<ItemRecord[] | undefined> {
+  const files = [...new Set([
+    ...paths.filter((p) => /\/registry-item\.json$/.test(p)),
+    ...paths.filter((p) => /(^|\/)(public\/)?registry\/.*\.json$/.test(p) && !/(package|tsconfig|components|index)\.json$/.test(p) && !/\/colors\/[^/]+\.json$/.test(p)),
+    ...paths.filter((p) => /(^|\/)(public\/)?r\/[^/]+\.json$/.test(p) && !/(registry|index)\.json$/.test(p)),
+  ])].sort().slice(0, 120);
+  if (!files.length) return undefined;
+  let next = 0;
+  const found: { item: any; url: string }[] = [];
+  const worker = async () => {
+    for (let path = files[next++]; path; path = files[next++]) {
+      try {
+        const url = RAW(repo, path);
+        const data = await getJson<any>(ctx, url);
+        const items = Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : data && typeof data === 'object' && typeof data.name === 'string' && typeof data.type === 'string' ? [data] : [];
+        for (const item of items) if (typeof item?.name === 'string' && typeof item?.type === 'string') found.push({ item, url });
+      } catch {
+        // A stray JSON file in the folder is not an item.
+      }
+    }
+  };
+  await Promise.all([worker(), worker()]);
+  if (!found.length) return undefined;
+  const itemUrls: Record<string, string> = {};
+  for (const f of found) itemUrls[f.item.name] ??= f.url;
+  const provenance = `https://github.com/${repo}/tree/HEAD`;
+  const fromGitHub: RegistryTarget = { ...target, itemUrls, template: provenance };
+  const items = condense(parseRegistry({ items: found.map((f) => f.item) }, fromGitHub, provenance), fromGitHub);
+  return items.length ? checkPreviews(ctx, items) : undefined;
+}
+
+/** Reads a registry from the author's public GitHub repository: a root registry.json (GitHub registry layout), a built index, or item files. */
+export async function fetchGitHubRegistry(ctx: Context, target: RegistryTarget): Promise<ItemRecord[]> {
+  const repo = target.repo!;
+  let failure: FetchError | undefined;
+  const loadIndex = async (path: string) => {
+    const url = RAW(repo, path);
+    try {
+      let data: any = await getJson(ctx, url);
+      // A root registry.json may name other files with `include` instead of holding the items itself.
+      if (!Array.isArray(data?.items) && Array.isArray(data?.include)) {
+        const base = path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
+        const items: any[] = [];
+        for (const included of data.include.slice(0, 30)) {
+          if (typeof included !== 'string') continue;
+          const parts: string[] = [];
+          for (const part of (base + included).split('/')) {
+            if (part === '..') parts.pop();
+            else if (part && part !== '.') parts.push(part);
+          }
+          const sub = await getJson<any>(ctx, RAW(repo, parts.join('/')));
+          if (Array.isArray(sub?.items)) items.push(...sub.items);
+          else if (Array.isArray(sub)) items.push(...sub);
+        }
+        data = { ...data, items };
+      }
+      const parsed = githubIndex(target, repo, path, data);
+      if (!parsed) throw new FetchError('http', 'no items in the repository registry');
+      return parsed;
+    } catch (e) {
+      failure ??= e as FetchError;
+      if (e instanceof FetchError && !['notfound', 'http'].includes(e.kind)) throw e;
+      return undefined;
+    }
+  };
+  for (const path of GITHUB_INDEXES) {
+    const found = await loadIndex(path);
+    if (found) return await checkPreviews(ctx, found.items);
+  }
+  // The index may live in a sub-site (apps/www/public/r/registry.json) or items in a registry/ folder.
+  let paths: string[] | undefined;
+  try {
+    paths = await repoPaths(ctx, repo);
+  } catch (e) {
+    if (e instanceof FetchError && !['notfound', 'http'].includes(e.kind)) throw e;
+    failure ??= e as FetchError;
+  }
+  if (paths?.length) {
+    const indexes = paths
+      .filter((p) => /(^|\/)(public\/)?r\/(?:[^/]+\/)*(registry|index)\.json$/.test(p))
+      .sort((a, b) => (/(registry|index)\.json$/.test(b) ? 1 : 0) - (/(registry|index)\.json$/.test(a) ? 1 : 0) || a.length - b.length || (a < b ? -1 : 1));
+    let best: { target: RegistryTarget; items: ItemRecord[] } | undefined;
+    for (const path of indexes.slice(0, 8)) {
+      const found = await loadIndex(path);
+      if (found && (!best || found.items.length > best.items.length)) best = found;
+    }
+    if (best) return await checkPreviews(ctx, best.items);
+    const items = await fetchGitHubItems(ctx, target, repo, paths);
+    if (items) return items;
+  }
+  throw failure ?? new FetchError('notfound', 'no registry index in the repository');
+}
+
 /** Fetches a registry index: `{name}` = registry, as the shadcn CLI publishes it. */
 export async function fetchRegistry(ctx: Context, target: RegistryTarget): Promise<ItemRecord[]> {
   const styles = target.template.includes('{style}') ? ['new-york', 'default', 'new-york-v4'] : [''];
   let failure: unknown;
-  for (const style of styles) {
-    for (const name of ['registry', 'index']) {
-      const url = target.template.replace('{name}', name).replace('{style}', style);
-      try {
-        return await checkPreviews(ctx, condense(parseRegistry(await getJson(ctx, url), target, url), target));
-      } catch (e) {
-        failure ??= e;
-        // Only a missing or malformed file is worth another guess.
-        if (e instanceof FetchError && !['notfound', 'http'].includes(e.kind)) throw e;
+  let origin = '';
+  try {
+    origin = new URL(target.template).origin;
+  } catch {
+    // No usable origin: only the GitHub fallback can answer.
+  }
+  const urls: string[] = [];
+  for (const style of styles) for (const name of ['registry', 'index']) urls.push(target.template.replace('{name}', name).replace('{style}', style));
+  // A 404 on the old pattern may mean the registry moved its index.
+  for (const path of ['/registry.json', '/r/registry.json', '/r/index.json']) if (origin && !urls.includes(origin + path)) urls.push(origin + path);
+  let empty: ItemRecord[] | undefined;
+  for (const url of urls) {
+    try {
+      const items = await checkPreviews(ctx, condense(parseRegistry(await getJson(ctx, url), target, url), target));
+      if (items.length || !target.repo) return items;
+      empty = items;
+    } catch (e) {
+      failure ??= e;
+      const missing = e instanceof FetchError && ['notfound', 'http'].includes(e.kind);
+      // Only a missing or malformed file is worth another guess, or the author's repository when the site refuses.
+      if (!missing) {
+        if (!target.repo) throw e;
+        break;
       }
     }
   }
+  if (target.repo) {
+    try {
+      return await fetchGitHubRegistry(ctx, target);
+    } catch (e) {
+      // The site's own refusal still says why nothing was read.
+      if (failure && !empty) throw failure;
+      throw e;
+    }
+  }
+  if (empty) return empty;
   throw failure;
 }
 

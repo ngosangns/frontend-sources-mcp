@@ -97,6 +97,7 @@ export async function sourceRecord(ctx: Context, source: Source, repoLookup: Rep
     source: source.id,
     category: source.group,
     tags: [...new Set([...(repo?.topics ?? []), ...(pkg?.keywords ?? []), ...(font?.tags ?? [])])].slice(0, 15),
+    styles: source.styles,
     frameworks: mergeFrameworks(source.frameworks, pkg?.frameworks),
     attributes: compact({
       catalogNote: source.note,

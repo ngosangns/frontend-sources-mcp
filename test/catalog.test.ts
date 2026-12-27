@@ -24,6 +24,9 @@ describe('schema and shipped data', () => {
     expect(invalid({ ...record('a'), extra: 1 })).toBeTruthy();
     expect(invalid({ ...record('a'), kind: 'thing' })).toBeTruthy();
     expect(invalid(record('a', { links: { page: 'javascript:alert(1)' } }))).toBeTruthy();
+    expect(invalid(record('a', { styles: ['pixel', 'glass'] }))).toBeUndefined();
+    expect(invalid(record('a', { styles: ['pixel', 'pixel'] }))).toBeTruthy();
+    expect(invalid(record('a', { styles: ['not-a-look'] as never }))).toBeTruthy();
   });
 
   it('every shipped record matches, ids are unique and every source has its own record', () => {
@@ -38,7 +41,7 @@ describe('schema and shipped data', () => {
     expect(wrong).toEqual([]);
     expect(data.records.length).toBe(data.index.total);
     expect(loadSources().filter((s) => !ids.has(s.id)).map((s) => s.id)).toEqual([]);
-    expect(loadSources()).toHaveLength(434);
+    expect(loadSources()).toHaveLength(600);
   });
 });
 
@@ -133,6 +136,25 @@ describe('search', () => {
     expect(listSources(catalog, {}).sources.map((s) => s.id)).toContain('s');
     expect(listSources(catalog, {}).facets!.kind).toMatchObject({ component: 3, font: 3 });
     expect(status(catalog)).toMatchObject({ records: 7 });
+  });
+});
+
+describe('shipped styles', () => {
+  const catalog = buildCatalog(readDataset(SHIPPED_DIR)!);
+  const ids = (q: Parameters<typeof search>[1]) => search(catalog, q).results.map((r) => r.id);
+
+  it('lists the pixel kits for button with look pixel, and pixel fonts with Vietnamese', () => {
+    const buttons = ids({ text: 'button', look: 'pixel', limit: 50 });
+    for (const kit of ['8bitcn', 'pixelact-ui', 'bricked', 'mekai-ui']) {
+      expect(buttons.some((id) => id.startsWith(`@${kit}/`)), kit).toBe(true);
+    }
+    const fonts = search(catalog, { text: 'pixel font', kind: 'font', vietnamese: true, limit: 20 }).results.map((r) => r.name);
+    expect(fonts).toEqual(expect.arrayContaining(['VT323', 'Handjet', 'Tiny5']));
+  });
+
+  it('finds pixel buttons from a Vietnamese query with the look word', () => {
+    const found = ids({ text: 'nút kiểu pixel', limit: 50 });
+    expect(found.some((id) => /button/.test(id) && /^@(8bitcn|pixelact-ui|bricked|mekai-ui)\//.test(id))).toBe(true);
   });
 });
 

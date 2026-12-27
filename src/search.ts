@@ -5,6 +5,7 @@ import { expand, restore, type Group } from './dictionary.js';
 import { ensureDb, fill, type SourceRow } from './db.js';
 import { conjuncts, parseQuery, QueryError, type Node, type Term } from './query.js';
 import { activeDir, readIndex, type Dataset } from './store.js';
+import { STYLES, sortStyles, type Style } from './styles.js';
 import { fold, words } from './text.js';
 import type { VectorIndex } from './vectors.js';
 import { KINDS, type CatalogRecord, type Framework, type Index, type Price } from './types.js';
@@ -26,6 +27,8 @@ export interface Query {
   licence?: Many;
   price?: Price;
   category?: Many;
+  /** Looks, from the closed list of styles: pixel, retro-os, terminal, ... */
+  look?: Many;
   vietnamese?: boolean;
   dependency?: Many;
   hasImage?: boolean;
@@ -178,6 +181,16 @@ function frameworkTest(b: Binder, value: string): string {
 const dependencyTest = (b: Binder, value: string) => `coalesce(instr(deps, ${b.p(`\n${value}\n`)}), 0)`;
 const sourceTest = (b: Binder, value: string) => `(sourcef = ${b.p(value)} OR coalesce(registryf = ${b.p(value)}, 0))`;
 const categoryTest = (b: Binder, value: string) => `(instr(category, ${b.p(value)}) OR instr(tags, char(10) || ${b.p(value)} || char(10)))`;
+const LOOK_SYNONYMS: Record<string, string[]> = { brutalist: ['brutalist', 'neobrutalism'], neobrutalism: ['neobrutalism', 'brutalist'] };
+const lookName = (value: string) => {
+  const look = fold(value);
+  if (!(STYLES as readonly string[]).includes(look)) throw new QueryError(`unknown look "${value}". Looks: ${STYLES.join(', ')}`);
+  return look;
+};
+const lookTest = (b: Binder, value: string) => {
+  const look = lookName(value);
+  return or((LOOK_SYNONYMS[look] ?? [look]).map((v) => `instr(looks, ${b.p(`|${v}|`)})`));
+};
 const kindName = (value: string) => {
   const kind = fold(value);
   if (!(KINDS as readonly string[]).includes(kind)) throw new QueryError(`unknown kind "${value}". Kinds: ${KINDS.join(', ')}`);
@@ -196,6 +209,7 @@ function filters(b: Binder, q: Query): string[] {
   list(q.source, (v) => sourceTest(b, v));
   list(q.licence, (v) => `instr(licence, ${b.p(v)})`);
   list(q.category, (v) => categoryTest(b, v));
+  list(q.look, (v) => lookTest(b, v));
   list(q.dependency, (v) => dependencyTest(b, v));
   if (q.price) where.push(`price = ${b.p(q.price)}`);
   if (q.vietnamese !== undefined) where.push(`vn = ${b.p(q.vietnamese ? 1 : 0)}`);
@@ -243,6 +257,7 @@ function fieldTest(b: Binder, term: Term): string {
     case 'framework': return frameworkTest(b, value);
     case 'kind': return `kind = ${b.p(kindName(value))}`;
     case 'category': return categoryTest(b, value);
+    case 'look': return lookTest(b, value);
   }
 }
 
@@ -267,7 +282,10 @@ function compile(b: Binder, tree: Node | undefined): Compiled {
     const parts: string[] = [];
     // Bare words next to each other are read together, so that a two-word Vietnamese term is found.
     const run = items.filter(bare).map((t) => (t as Term).raw).join(' ');
-    for (const group of run ? expand(run) : []) {
+    const expanded = run ? expand(run) : [];
+    // Filler words alone carry no meaning ("nút kiểu pixel"): needless next to other words, they only widen a lone query.
+    const active = expanded.length > 1 ? expanded.filter((g) => !(g[0]!.length === 1 && STOPWORDS.has(g[0]![0]!))) : expanded;
+    for (const group of active) {
       // An exclusion is narrower than a search: "-tab" drops words starting with "tab", not every "sortable".
       if (negated) parts.push(or(group.map((alt) => and(alt.map((w) => wordTest(b, w, WORD_COLUMNS, false))))));
       else {
@@ -659,17 +677,18 @@ function missing(db: DatabaseSync, n: number, units: { label: string; alternativ
 /** How the matches spread over kinds, frameworks, sources and licences, to narrow a search down. */
 function facets(db: DatabaseSync, b: Binder, where: string[], only?: number[]) {
   const condition = only ? `WHERE rowid IN (${only.map((n) => Math.trunc(n)).join(',') || '0'})` : whereSql(where);
-  const rows = b.all(db, `SELECT kind, fwnames, coalesce(registry, source) AS source, spdx AS licence, count(*) AS n FROM search ${condition} GROUP BY 1, 2, 3, 4`);
-  const counts = { kind: new Map<string, number>(), framework: new Map<string, number>(), source: new Map<string, number>(), licence: new Map<string, number>() };
+  const rows = b.all(db, `SELECT kind, fwnames, coalesce(registry, source) AS source, spdx AS licence, looks, count(*) AS n FROM search ${condition} GROUP BY 1, 2, 3, 4, 5`);
+  const counts = { kind: new Map<string, number>(), framework: new Map<string, number>(), source: new Map<string, number>(), licence: new Map<string, number>(), look: new Map<string, number>() };
   for (const row of rows) {
     const add = (facet: keyof typeof counts, value: unknown) => value && counts[facet].set(String(value), (counts[facet].get(String(value)) ?? 0) + Number(row.n));
     add('kind', row.kind);
     add('source', row.source);
     add('licence', row.licence);
     for (const name of String(row.fwnames).split('|')) add('framework', name);
+    for (const name of String(row.looks ?? '').split('|')) add('look', name);
   }
   const top = (values: Map<string, number>) => Object.fromEntries([...values].sort((x, y) => y[1] - x[1]).slice(0, 8));
-  return { kind: top(counts.kind), framework: top(counts.framework), source: top(counts.source), licence: top(counts.licence) };
+  return { kind: top(counts.kind), framework: top(counts.framework), source: top(counts.source), licence: top(counts.licence), look: top(counts.look) };
 }
 
 export function brief(r: CatalogRecord & { sourceImage?: string }) {
@@ -682,6 +701,7 @@ export function brief(r: CatalogRecord & { sourceImage?: string }) {
     source: r.source,
     description: description && description.length > 140 ? `${description.slice(0, 139)}…` : description,
     frameworks: r.frameworks?.map((f) => (f.range ? `${f.name} ${f.range}` : f.name)),
+    styles: r.styles?.length ? sortStyles(r.styles) : undefined,
     licence: r.licence,
     price: r.price,
     vietnamese: r.attributes?.vietnamese as boolean | undefined,

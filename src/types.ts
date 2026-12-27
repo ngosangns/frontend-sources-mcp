@@ -1,3 +1,5 @@
+import type { Style } from './styles.js';
+
 export const KINDS = [
   'registry', 'component', 'block', 'template', 'layout', 'hook', 'theme', 'util', 'font', 'font-provider',
   'icon-set', 'library', 'tool', 'skill', 'inspiration', 'other',
@@ -23,6 +25,8 @@ export interface CatalogRecord {
   source: string;
   category?: string;
   tags?: string[];
+  /** Looks this record has, inherited from its source or registry. */
+  styles?: Style[];
   frameworks?: Framework[];
   attributes?: Record<string, unknown>;
   images?: Image[];
@@ -51,6 +55,8 @@ export interface Source {
   frameworks?: Framework[];
   licence?: string;
   price?: Price;
+  /** Looks this source has, inherited by the items it publishes. */
+  styles?: Style[];
   /** Note from the hand-written catalog (Vietnamese). */
   note?: string;
   /** Vietnamese support as checked in the catalog (fonts). */

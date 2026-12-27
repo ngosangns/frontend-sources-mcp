@@ -51,7 +51,10 @@ Describe the need and not the internal name, in English first, and filter to the
 {"query": "drag and drop", "kind": ["library", "hook"], "dependency": "-jquery"}
 ```
 
-- Too many results: `"facets": true`, then narrow. An answer marked `loosened` or `match: "meaning"` is a guess to check. Nothing useful after three wordings: record "no match" and keep the internal one.
+- Too many results: `"facets": true`, then narrow. An answer marked `loosened` or `match: "meaning"` is a guess to check.
+- When the user names a look (pixel, retro, neobrutalist, glass, terminal, hand-drawn...): pass it as `look`, e.g. `{"query":"button","look":"pixel"}`. List the kits of that look first with `kind: ["registry","library"]` and `facets: true`, pick the two or three best, then search the parts inside them (`source: "@8bitcn"`). Keep one set from one kit unless the user asks to mix.
+- Pick by function when the part has a known job: a calendar, map, chart, editor or upload concerns more than its look. Add `kind: ["library","component"]` and the name of the job, then compare licence, upkeep and how it fits the framework.
+- Nothing useful after three wordings: look on the web and GitHub for a maintained library, check its licence and upkeep (last push, open issues), try it in step 3, and tell the user in one line that it can be added to `sources.json`. Never fill in from memory.
 - Compare the two to four best with `get {"ids": [...]}`, then open the item's own page or registry JSON. The catalog holds descriptions and links, no code, and may be out of date.
 - Fonts: check that the font has every script and weight the project shows. Vietnamese needs its own subset.
 
@@ -72,7 +75,7 @@ List what stays, with the reason. That part matters as much as the swaps.
 
 A description or a vendor's own picture does not show how a part looks here. Build each candidate into the project and photograph it.
 
-**What to ask.** Group the table into decisions a person can judge by eye, about 4 to 10: font, colours and shape, icon set, overall layout, then the parts seen most (navigation, buttons and forms, tables and lists, dialogs, search). Tools and helpers count when candidates differ in what the user gets, for example a chart or date library. For each: the current state, plus two to four candidates that differ visibly and come from different sources where possible. Leave out what fails on framework, behaviour or licence. Everything with one sensible answer goes on the `auto` list instead, so that the page stays short.
+**What to ask.** Group the table into decisions a person can judge by eye, about 4 to 10: font, colours and shape, icon set, overall layout, then the parts seen most (navigation, buttons and forms, tables and lists, dialogs, search). Tools and helpers count when candidates differ in what the user gets, for example a chart or date library. For each: the current state, plus two to four candidates that differ visibly and come from different sources where possible. If the request already names the look ("use pixel style"), narrow the candidates to kits of that look, but still let the user choose between them. Leave out what fails on framework, behaviour or licence. Everything with one sensible answer goes on the `auto` list instead, so that the page stays short.
 
 **Trials.** Work in a throwaway copy of the project outside the repository (a clone, not a worktree unless the project allows it), one small patch per option; never in the user's checkout, never pushed or deployed. Use real screens and real content: long names, every language of the project, empty and full lists. Install packages only in the copy, after reading them as in step 4. A candidate that breaks in the trial is dropped, and the table says why.
 

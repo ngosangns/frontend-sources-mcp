@@ -53,5 +53,8 @@
 {"group": "icon", "query": "brand logos in svg", "expect": {"id": "^(simple-icons|@svgl/icons|iconify/logos|svgl)$"}},
 {"group": "template", "query": "developer portfolio template", "expect": {"all": ["portfolio", "template|full page|ready-made"], "kind": "template|block|layout"}},
 {"group": "template", "query": "admin dashboard template", "expect": {"all": ["admin|dashboard", "template"], "kind": "template|block|layout"}},
-{"group": "tool", "query": "type scale generator", "expect": {"id": "^typescale$"}}
+{"group": "tool", "query": "type scale generator", "expect": {"id": "^typescale$"}},
+{"group": "style", "query": "button", "args": {"look": "pixel"}, "expect": {"id": "^@(8bitcn|pixelact-ui|bricked|mekai-ui)/"}},
+{"group": "style", "query": "pixel font", "args": {"kind": "font", "vietnamese": true}, "expect": {"id": "^(google-fonts/|fontsource/)?(vt323|handjet|tiny5)$", "kind": "font"}},
+{"group": "style", "query": "nút kiểu pixel", "expect": {"id": "^@(8bitcn|pixelact-ui|bricked|mekai-ui)/"}}
 ]

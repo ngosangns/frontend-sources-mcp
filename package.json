@@ -15,7 +15,8 @@
     "dist",
     "data",
     "schema",
-    "sources.json"
+    "sources.json",
+    "registry-overrides.json"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

@@ -15,6 +15,12 @@
     "source": { "type": "string", "minLength": 1, "description": "Id of the entry in sources.json." },
     "category": { "type": "string", "maxLength": 200 },
     "tags": { "type": "array", "items": { "type": "string", "maxLength": 200 } },
+    "styles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["pixel", "retro-os", "terminal", "neobrutalism", "neumorphism", "glass", "hand-drawn", "skeuomorphic", "sci-fi", "material", "fluent", "apple", "minimal", "editorial", "playful", "corporate", "brutalist", "dense", "monospace", "handwriting", "display"] },
+      "description": "Looks of the record: given by hand to a source or registry and inherited by its items; fonts get monospace, handwriting, display or pixel from their feed."
+    },
     "frameworks": {
       "type": "array",
       "items": {

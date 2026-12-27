@@ -9,6 +9,7 @@ import { lockHolder } from './lock.js';
 import { MODES, QueryError, SORTS, catalogLoader, listSources, status } from './search.js';
 import { createSemantic } from './semantic.js';
 import { activeDir, loadSources, userDir } from './store.js';
+import { STYLES } from './styles.js';
 import { KINDS, PRICES } from './types.js';
 import { readState, type UpdateState } from './state.js';
 
@@ -59,7 +60,7 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
     title: 'Search the catalog',
     description: [
       'Find components, blocks, templates, fonts, icon sets, libraries and tools, by words and by meaning (English or Vietnamese: say the need, e.g. "bảng kéo thả cột"). Far-off matches are left out, so an answer can be empty. Returns short records: call get with ids for everything.',
-      'Query syntax, optional: "exact phrase", a OR b, -exclude, ( ), prefix*, and name: tag: desc: dep: licence: source: framework: kind: category:. Example: (table OR grid) tag:block -dep:framer-motion.',
+      'Query syntax, optional: "exact phrase", a OR b, -exclude, ( ), prefix*, and name: tag: desc: dep: licence: source: framework: kind: category: look:. Example: (table OR grid) tag:block -dep:framer-motion. A look word (pixel, 8-bit, brutalist, vẽ tay, kính mờ) also finds items of that style below direct name matches.',
       'List filters take several values; a leading "-" excludes: {"framework":"react","dependency":["-framer-motion","-motion"]}.',
       'If nothing has all the words the answer says "loosened"; a result marked match:"meaning" lacks some words.',
     ].join(' '),
@@ -73,6 +74,7 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
       licence: values.describe('Part of the licence id, e.g. MIT, OFL'),
       price: z.enum(PRICES).optional(),
       category: values,
+      look: values.describe(`Looks of a source, registry, item or font: ${STYLES.join(', ')}; "-value" excludes`),
       dependency: values.describe('npm package the item uses; "-name" avoids it (items listing no dependencies stay)'),
       hasImage: z.boolean().optional().describe('Has a picture of its own'),
       hasPage: z.boolean().optional().describe('Has a page for people'),
@@ -84,7 +86,7 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
       axis: values.describe('Fonts having these variable axes, e.g. wght, opsz'),
       sort: z.enum(SORTS).optional().describe('Default relevance'),
       mode: z.enum(MODES).optional().describe('Default both (words and meaning)'),
-      facets: z.boolean().optional().describe('Also count matches by kind, framework, source, licence'),
+      facets: z.boolean().optional().describe('Also count matches by kind, framework, source, licence and look'),
       group: z.boolean().optional().describe('Fold copies from mirrored registries into one (alsoIn)'),
       limit: z.number().int().min(1).max(50).optional().describe('Default 10'),
       offset: z.number().int().min(0).optional().describe('nextOffset of the previous page'),
@@ -119,7 +121,7 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
 
   server.registerTool('list_sources', {
     title: 'List sources and facets',
-    description: 'Sources with how many items each has, and (on the first page) record counts per kind, framework, licence, price and category.',
+    description: 'Sources with how many items each has, and (on the first page) record counts per kind, framework, licence, price, category and look.',
     inputSchema: args({
       text: z.string().max(100).optional().describe('Filter sources by id, name or group'),
       limit: z.number().int().min(1).max(100).optional(),

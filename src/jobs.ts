@@ -1,12 +1,14 @@
 import type { Context, ItemRecord } from './adapters/context.js';
 import { fetchComponentList } from './adapters/componentList.js';
 import { fontshareFonts, fontsourceFonts, googleFonts } from './adapters/fonts.js';
-import { repoLoader } from './adapters/github.js';
+import { lookupRepos, repoLoader, type RepoInfo } from './adapters/github.js';
 import { iconSets } from './adapters/iconify.js';
 import { DIRECTORY_URL, directory, displayName, fetchRegistry, matchSource, type Registry, type RegistryTarget } from './adapters/registry.js';
 import { sourceRecord, type RepoLookup } from './adapters/source.js';
 import { FetchError } from './net/http.js';
 import { safeLink } from './net/url.js';
+import { loadOverrides, type RegistryOverride } from './overrides.js';
+import { sortStyles, type Style } from './styles.js';
 import { compact } from './text.js';
 import type { CatalogRecord, Kind, Source } from './types.js';
 
@@ -22,14 +24,20 @@ export interface Plan { jobs: Job[]; complete: boolean }
 
 const REGISTRY_KINDS: Kind[] = ['component', 'block', 'template', 'hook', 'theme', 'util', 'other'];
 
-const finish = (ctx: Context, job: string, adapter: string, items: ItemRecord[]): CatalogRecord[] =>
-  items.map(({ provenanceUrl, ...record }) => ({ ...record, status: 'ok', fetchedAt: ctx.now, provenance: { adapter, job, url: provenanceUrl } }));
+const finish = (ctx: Context, job: string, adapter: string, items: ItemRecord[], styles?: Style[]): CatalogRecord[] =>
+  items.map(({ provenanceUrl, ...record }) => ({
+    ...record,
+    styles: record.styles?.length ? record.styles : styles?.length ? sortStyles(styles) : undefined,
+    status: 'ok',
+    fetchedAt: ctx.now,
+    provenance: { adapter, job, url: provenanceUrl },
+  }));
 
 const feed = (source: Source, adapter: string, kind: Kind, load: (ctx: Context) => Promise<ItemRecord[]>): Job => ({
   id: `items:${source.id}`,
   source: source.id,
   kinds: [kind],
-  run: async (ctx) => finish(ctx, `items:${source.id}`, adapter, await load(ctx)),
+  run: async (ctx) => finish(ctx, `items:${source.id}`, adapter, await load(ctx), source.styles),
 });
 
 const registryJob = (id: string, target: RegistryTarget, optional = false): Job => ({
@@ -50,20 +58,31 @@ const registryJob = (id: string, target: RegistryTarget, optional = false): Job 
   },
 });
 
-function registryRecords(ctx: Context, job: string, sourceId: string, registries: Registry[]): CatalogRecord[] {
-  return registries.map((r) => compact<CatalogRecord>({
-    id: r.name,
-    name: displayName(r),
-    description: r.description,
-    kind: 'registry' as const,
-    source: sourceId,
-    category: 'shadcn-registry',
-    attributes: compact({ registry: r.name, urlTemplate: r.template, health: r.health, itemCount: r.itemCount }),
-    links: compact({ page: r.homepage, registryItem: safeLink(r.template) ? r.template : undefined }),
-    status: 'ok' as const,
-    fetchedAt: ctx.now,
-    provenance: { adapter: 'registry-directory', job, url: DIRECTORY_URL },
-  }));
+function registryRecords(ctx: Context, job: string, sourceId: string, registries: Registry[], overrides: Map<string, RegistryOverride>, repos: Map<string, RepoInfo | FetchError>): CatalogRecord[] {
+  return registries.map((r) => {
+    const override = overrides.get(r.name);
+    const info = override?.repo ? repos.get(override.repo) : undefined;
+    const licence = info && !(info instanceof Error) ? info.licence : undefined;
+    return compact<CatalogRecord>({
+      id: r.name,
+      name: displayName(r),
+      description: r.description,
+      kind: 'registry' as const,
+      source: sourceId,
+      category: 'shadcn-registry',
+      styles: override?.styles,
+      attributes: compact({ registry: r.name, urlTemplate: r.template, health: r.health, itemCount: r.itemCount, repo: override?.repo }),
+      links: compact({
+        page: r.homepage,
+        registryItem: safeLink(r.template) ? r.template : undefined,
+        repo: override?.repo ? `https://github.com/${override.repo}` : undefined,
+      }),
+      licence,
+      status: 'ok' as const,
+      fetchedAt: ctx.now,
+      provenance: { adapter: 'registry-directory', job, url: DIRECTORY_URL },
+    });
+  });
 }
 
 const guessTemplate = (source: Source) =>
@@ -87,6 +106,18 @@ export async function planJobs(ctx: Context, sources: Source[]): Promise<Plan> {
       complete = false;
     }
   }
+  const allOverrides = loadOverrides();
+  const overrides = new Map<string, RegistryOverride>();
+  for (const registry of registries) {
+    const override = allOverrides[registry.name];
+    if (override && (override.repo || override.styles?.length)) overrides.set(registry.name, override);
+  }
+  const overrideRepos = [...new Set([...overrides.values()].map((o) => o.repo).filter((r): r is string => Boolean(r)))];
+  const repoInfos = overrideRepos.length ? await lookupRepos(ctx, overrideRepos).catch(() => new Map<string, RepoInfo | FetchError>()) : new Map<string, RepoInfo | FetchError>();
+  const repoLicence = (repo: string | undefined) => {
+    const info = repo ? repoInfos.get(repo) : undefined;
+    return info && !(info instanceof Error) ? info.licence : undefined;
+  };
   const covered = new Set<string>();
 
   for (const source of sources) {
@@ -98,7 +129,7 @@ export async function planJobs(ctx: Context, sources: Source[]): Promise<Plan> {
     else if (source.adapter === 'iconify') jobs.push(feed(source, 'iconify', 'icon-set', iconSets));
     else if (source.adapter === 'component-list') {
       const id = `list:${source.id}`;
-      jobs.push({ id, source: source.id, kinds: ['component', 'block'], run: async (c) => finish(c, id, 'component-list', source.url ? await fetchComponentList(c, source) : []) });
+      jobs.push({ id, source: source.id, kinds: ['component', 'block'], run: async (c) => finish(c, id, 'component-list', source.url ? await fetchComponentList(c, source) : [], source.styles) });
     }
   }
 
@@ -108,18 +139,30 @@ export async function planJobs(ctx: Context, sources: Source[]): Promise<Plan> {
       id,
       source: directorySource.id,
       kinds: ['registry'],
-      run: async (c) => registryRecords(c, id, directorySource.id, await directory(c)),
+      run: async (c) => registryRecords(c, id, directorySource.id, await directory(c), overrides, repoInfos),
     });
     for (const registry of registries) {
       const source = matchSource(registry, sources);
       if (source) covered.add(source.id);
-      jobs.push(registryJob(`registry:${registry.name}`, { id: registry.name, namespace: registry.name, template: registry.template, description: registry.description, homepage: registry.homepage, source: source ?? { id: directorySource.id } }));
+      const override = overrides.get(registry.name);
+      const styles = override?.styles ?? source?.styles;
+      jobs.push(registryJob(`registry:${registry.name}`, {
+        id: registry.name,
+        namespace: registry.name,
+        template: registry.template,
+        description: registry.description,
+        homepage: registry.homepage,
+        repo: override?.repo,
+        styles,
+        licence: repoLicence(override?.repo),
+        source: source ?? { id: directorySource.id },
+      }));
     }
   }
   for (const source of sources) {
     if (covered.has(source.id) || (source.adapter !== 'shadcn-registry' && !source.registry)) continue;
     const template = guessTemplate(source);
-    if (template) jobs.push(registryJob(`registry:${source.id}`, { id: source.id, template, source }, !source.registry));
+    if (template) jobs.push(registryJob(`registry:${source.id}`, { id: source.id, template, source, repo: source.repo, styles: source.styles }, !source.registry));
   }
   return { jobs, complete };
 }

@@ -2,9 +2,9 @@
 // This only reads the text; search.ts turns the tree into SQL with every value bound.
 import { fold } from './text.js';
 
-export const FIELDS = ['name', 'tag', 'desc', 'dep', 'licence', 'source', 'framework', 'kind', 'category'] as const;
+export const FIELDS = ['name', 'tag', 'desc', 'dep', 'licence', 'source', 'framework', 'kind', 'category', 'look'] as const;
 export type Field = (typeof FIELDS)[number];
-const ALIASES: Record<string, Field> = { title: 'name', tags: 'tag', description: 'desc', dependency: 'dep', license: 'licence' };
+const ALIASES: Record<string, Field> = { title: 'name', tags: 'tag', description: 'desc', dependency: 'dep', license: 'licence', stylekit: 'look' };
 
 export interface Term {
   type: 'term';

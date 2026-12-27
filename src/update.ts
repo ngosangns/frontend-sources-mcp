@@ -25,6 +25,8 @@ export interface UpdateOptions extends Selector {
   dir?: string;
   sources?: Source[];
   fetch?: Fetcher;
+  /** GitHub token to use with a custom fetch, which bypasses the usual sign-in lookup. */
+  githubToken?: string;
   now?: () => Date;
   concurrency?: number;
   onProgress?: (state: UpdateState) => void;
@@ -93,7 +95,7 @@ export async function update(options: UpdateOptions = {}): Promise<UpdateState> 
   try {
     save(true);
     const fetch = options.fetch ?? createFetcher({ cacheDir: join(cache, 'http') });
-    const ctx: Context = { fetch, now: state.startedAt, githubToken: options.fetch ? undefined : await githubToken() };
+    const ctx: Context = { fetch, now: state.startedAt, githubToken: options.githubToken ?? (options.fetch ? undefined : await githubToken()) };
     const sources = options.sources ?? loadSources();
     const base = readDataset(options.dir || options.repo ? dir : activeDir(dir)) ?? { records: [], index: { jobs: {} } };
 

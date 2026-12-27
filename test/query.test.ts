@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { distance } from '../src/correct.js';
 import { meantText, parseQuery, QueryError } from '../src/query.js';
 import { buildCatalog, search, type Query } from '../src/search.js';
+import { docOf } from '../src/doc.js';
 import type { CatalogRecord } from '../src/types.js';
 
 const at = '2026-01-01T00:00:00.000Z';
@@ -204,5 +205,42 @@ describe('Vietnamese typed without accents', () => {
     expect(toEmbed('chữ ký tay')).toBe('chữ ký tay (signature)');
     expect(toEmbed('bieu do nho')).toBe('biểu đồ nhỏ (sparkline)');
     expect(toEmbed('data table')).toBe('data table');
+  });
+});
+
+describe('styles', () => {
+  const styled = buildCatalog({ dir: '', index: { schemaVersion: 1, generatedAt: at, total: 5, counts: {}, files: [], jobs: {} }, records: [
+    record('@pixel/button', { name: 'button', description: 'A chunky button', styles: ['pixel'], attributes: { registry: '@pixel' } }),
+    record('@pixel/pixel-button', { name: 'pixel-button', description: 'A chunky button', attributes: { registry: '@pixel' } }),
+    record('@glass/button', { name: 'button', description: 'A chunky button', styles: ['glass'], attributes: { registry: '@glass' } }),
+    record('@pixel/noscript', { name: 'card', description: 'A card', styles: ['pixel'], attributes: { registry: '@pixel' } }),
+    record('@glass/card', { name: 'card', description: 'A card', styles: ['glass'], attributes: { registry: '@glass' } }),
+  ] });
+  const run = (q: Query) => search(styled, q);
+  const ids = (q: Query | string) => {
+    const out = run(typeof q === 'string' ? { text: q } : q);
+    return out.loosened ? [] : out.results.map((r) => r.id);
+  };
+
+  it('filters by look, by itself and in the query syntax', () => {
+    expect(ids({ look: 'pixel' }).sort()).toEqual(['@pixel/button', '@pixel/noscript']);
+    expect(ids({ text: 'button', look: 'pixel' })).toEqual(['@pixel/button']);
+    expect(ids({ text: 'button', look: '-pixel' })).toEqual(['@glass/button']);
+    expect(ids({ text: 'button look:pixel' })).toEqual(['@pixel/button']);
+    expect(() => run({ look: 'nope' })).toThrow(/unknown look/);
+    expect(run({ look: 'pixel', facets: true }).facets!.look).toEqual({ pixel: 2 });
+  });
+
+  it('matches a look word in a query through the inherited style, below name matches', () => {
+    expect(ids('button pixel')).toEqual(['@pixel/pixel-button', '@pixel/button']);
+    expect(ids('nút kiểu pixel')).toEqual(['@pixel/pixel-button', '@pixel/button']);
+    expect(ids('8-bit button')).toEqual(['@pixel/button']);
+    expect(ids('kính mờ').sort()).toEqual(['@glass/button', '@glass/card']);
+    expect(run({ text: 'button pixel' }).results.find((r) => r.id === '@pixel/button')).toMatchObject({ styles: ['pixel'] });
+  });
+
+  it('does not change the text embedded for meaning search', () => {
+    const plain = record('@pixel/card', { name: 'card', description: 'A card' });
+    expect(docOf({ ...plain, styles: ['pixel'] })).toBe(docOf(plain));
   });
 });

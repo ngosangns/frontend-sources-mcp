@@ -4,7 +4,7 @@ import type { DatabaseSync } from 'node:sqlite';
 export const STOPWORDS = new Set(('a an the of for to from with and or in on at by is are be it its as that this which when while after before into your my some ' +
   'several only up can i me we want need component components ' +
   // Vietnamese filler words, without accents.
-  'co the cho khi bang cach nhu dang mot cac cua va voi trong de duoc la len xuong').split(' '));
+  'co the cho khi bang cach nhu dang mot cac cua va voi trong de duoc la len xuong kieu').split(' '));
 
 /** Words that sources use for one another. */
 const SYNONYMS = [

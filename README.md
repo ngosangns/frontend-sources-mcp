@@ -2,7 +2,7 @@
 
 A catalog of frontend components, blocks, templates, fonts, icon sets, libraries and tools as normalized JSON, with fetch scripts that keep it current and an MCP server that lets an agent search and update it.
 
-It reads 434 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
+It reads 600 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
 
 ## Install
 
@@ -65,23 +65,26 @@ A plain query needs all its words, ignores Vietnamese accents, also looks up com
 | `-` | `table -dep:framer-motion` | leave out (matches the start of a word) |
 | `( )` | `(table OR grid) sortable` | grouping |
 | `*` | `drag*` | a word starting with |
-| `field:value` | `name:"data table"`, `tag:form`, `desc:hover`, `dep:motion`, `licence:mit`, `source:@magicui`, `framework:"solid 2"`, `kind:block`, `category:marketing` | only in that field |
+| `field:value` | `name:"data table"`, `tag:form`, `desc:hover`, `dep:motion`, `licence:mit`, `source:@magicui`, `framework:"solid 2"`, `kind:block`, `category:marketing`, `look:pixel` | only in that field |
 
 A mistake is named (`Bad query: missing ")"`). To search text that looks like syntax, quote it.
 
 | Argument | Example | Notes |
 |---|---|---|
 | `kind`, `framework`, `source`, `licence`, `category` | `{"kind":["block","component"],"framework":["react","-vue"]}` | one value or a list; `-` excludes. `solid 2` keeps what accepts Solid 2 (or states no range) |
+| `look` | `{"query":"button","look":"pixel"}` | looks of a source, registry, item or font, one value or a list; `-` excludes. The closed list is `pixel`, `retro-os`, `terminal`, `neobrutalism`, `neumorphism`, `glass`, `hand-drawn`, `skeuomorphic`, `sci-fi`, `material`, `fluent`, `apple`, `minimal`, `editorial`, `playful`, `corporate`, `brutalist`, `dense`, `monospace`, `handwriting`, `display` |
 | `dependency` | `{"query":"pricing","dependency":["-framer-motion","-motion"]}` | npm package used, or avoided. Items that list no dependencies are not excluded |
 | `price`, `vietnamese` | `{"vietnamese":true,"kind":"font"}` | |
 | `hasImage`, `hasPage` | `{"query":"hero","hasImage":true}` | a picture of its own, a page for people |
 | `minStars`, `updatedSince` | `{"minStars":1000,"updatedSince":"2026-01-01"}` | items take the stars and date of their registry or source; unknown ones are left out |
 | `weight`, `style`, `axis` | `{"weight":[400,800],"style":"italic","axis":"opsz"}` | fonts that have all of these |
 | `sort` | `{"query":"table","sort":"stars"}` | `relevance` (default), `stars`, `updated`, `name` |
-| `facets` | `{"query":"table","facets":true}` | counts by kind, framework, source and licence, to narrow down |
+| `facets` | `{"query":"table","facets":true}` | counts by kind, framework, source, licence and look, to narrow down |
 | `similar` | `{"similar":"@magicui/magic-card"}` | records like this one |
 | `group` | `{"query":"pricing","group":true}` | copies from mirrored registries (same name and description) become one, with `alsoIn` |
 | `mode` | `{"query":"thẻ giá","mode":"meaning"}` | `both` (default), `text`, `meaning` |
+
+A look word in a plain query finds the same way as `look`: `pixel`, `8-bit`, `điểm ảnh`, `hoài cổ`, `brutalist`, `vẽ tay`, `kính mờ`, `glass`, `terminal` and so on match items of that style too, below direct name matches. A source or registry gets its looks by hand in `sources.json` or `registry-overrides.json`, its items inherit them, and fonts get `pixel`, `monospace`, `handwriting` or `display` from their feed and a short checked list of pixel families. Looks are not part of the text embedded for meaning search.
 
 `get` takes `{"id":...}` or up to ten `{"ids":[...]}` to compare.
 
@@ -102,13 +105,15 @@ The server loads no model at start. The first search with words starts a child p
 
 ## Measuring search
 
-`test/search/tasks.json` holds 55 searches an agent might make, each with a test of which records answer it, and `test/search/heldout.json` 30 more, written before any search was run on them. `npm run eval -- --verbose` (add `--set heldout`, `--mode text|meaning|both`) counts how many have one in the top 10.
+`test/search/tasks.json` holds 58 searches an agent might make, each with a test of which records answer it, and `test/search/heldout.json` 30 more, written before any search was run on them. Three of the 58 ask by look (`button` with `look: pixel`, `pixel font` with Vietnamese, `nút kiểu pixel`). `npm run eval -- --verbose` (add `--set heldout`, `--mode text|meaning|both`) counts how many have one in the top 10.
 
-| | 55 tasks (weights and floor set on these) | 30 held-out tasks |
+| | 58 tasks (weights and floor set on the first 55) | 30 held-out tasks |
 |---|---|---|
-| `text` | 46 | 23 |
-| `meaning` | 51 | 27 |
-| `both` (default) | 52, mean reciprocal rank 0.84 | 28, mean reciprocal rank 0.92 |
+| `text` | 48 (45 of the first 55) | 24 |
+| `meaning` | 52 (50 of the first 55) | 27 |
+| `both` (default) | 55, mean reciprocal rank 0.82 | 28, mean reciprocal rank 0.89 |
+
+Before the style change and the new data, the same scripts found on the first 55 tasks: `text` 46 (0.68), `meaning` 51 (0.75), `both` 52 (0.84); held-out: 23 (0.73), 27 (0.90), 28 (0.92). All three new style tasks pass in `both`, `text` and `meaning` except `nút kiểu pixel` in meaning (2 of 3); the extra sources and records moved a few old ranks by one place without changing the `both` count.
 
 Before the floor, accent restoring and the added dictionary terms, `both` found 27 of the held-out 30 (rank 0.78), `text` 19 and `meaning` 24. The dictionary terms were added after those tasks were written, by the same author, so read the gain as somewhat optimistic. Before the query syntax and meaning search, 29 of the 55 were found.
 
@@ -145,8 +150,9 @@ Registry feeds rarely link a page or a picture. An update looks them up: the sit
 
 `data/index.json` lists the files and the state of every fetch job. Records are split by kind (and into parts of at most 20 MB) because one file would be too large for git. Each file is a JSON array with one record per line, following [`schema/record.schema.json`](schema/record.schema.json):
 
-- `id` (stable), `name`, `title`, `description`, `kind`, `source`, `category`, `tags`
+- `id` (stable), `name`, `title`, `description`, `kind`, `source`, `category`, `tags`, `styles` (looks, optional)
 - `frameworks`: name, version range when npm states one, and how it is known (`catalog`, `peer`, `inferred`)
+- `styles`: looks inherited from the source or registry, or classified for fonts
 - `attributes`: depends on the kind (dependencies; weights, styles, axes, subsets, Vietnamese; version, peers, stars)
 - `images` and `links`: URLs only. `links.page` is for people, `links.registryItem` is raw JSON. `sourceImage` is added by the server and is not in the files
 - `licence`, `price`, `status`, `statusReason`, `fetchedAt`, `provenance`
@@ -169,7 +175,7 @@ Add a line to `sources.json`:
 {"id":"my-lib","name":"My Lib","url":"https://mylib.dev","kind":"library","group":"headless","repo":"me/my-lib","npm":["my-lib"],"adapter":"component-list"}
 ```
 
-then `node dist/cli.js update --repo --source my-lib`. `adapter` decides what is fetched besides the source's own record (page title, description and image; GitHub repository; npm package):
+then `node dist/cli.js update --repo --source my-lib`. A source may also have `"styles": ["pixel"]` from the closed list above; its items inherit them. `adapter` decides what is fetched besides the source's own record (page title, description and image; GitHub repository; npm package):
 
 | adapter | items |
 |---|---|
@@ -178,7 +184,7 @@ then `node dist/cli.js update --repo --source my-lib`. `adapter` decides what is
 | `shadcn-registry` | `<url>/r/registry.json` if the site is not in the directory (set `registry` to another `{name}` URL template) |
 | `google-fonts`, `fontsource`, `fontshare`, `iconify` | that provider's feed |
 | `google-font-family`, `fontshare-family` | the source is one family; facts come from the provider's feed |
-| `registry-directory` | the shadcn directory and every registry in it |
+| `registry-directory` | the shadcn directory and every registry in it. When a directory registry's site refuses, has no index or is unreachable, `registry-overrides.json` names the author's public GitHub repository (`repo`) and the adapter reads its root `registry.json` (the GitHub registry layout), a `public/r` or `r` index, or one JSON file per item from its `registry/` folder, through `raw.githubusercontent.com` or the GitHub API. Licence and repository path are recorded from the repository; a repository without a licence leaves the licence unknown |
 
 `scripts/import-catalog.mjs` is how `sources.json` was first made from the Markdown list; running it again overwrites hand edits.
 
@@ -188,45 +194,42 @@ Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots
 
 ## What the data holds
 
-121,312 records, 95 MB of JSON in 21 files (2026-12-26). Description: 80.7%; framework: 84.0%; an image of its own: 29.3%; only the image of its source (`sourceImage`): 62.9%. 34,852 of 99,718 registry items have a human page.
+139,769 records, 110 MB of JSON in 20 files (2026-12-27). Description: 78.8%; framework: 84.1%; an image of its own: 26.8%; only the image of its source (`sourceImage`): 64.0%. 37,540 of 111,219 registry items have a human page.
 
 | Kind | Records | Own image | Source image only |
 |---|---|---|---|
-| component | 83,990 | 35.6% | 55.6% |
-| block | 25,276 | 16.0% | 79.5% |
-| font | 4,485 | 0.1% | 99.0% |
-| util | 1,912 | 5.7% | 83.2% |
-| other | 1,620 | 6.2% | 79.4% |
-| theme | 1,528 | 1.2% | 89.0% |
-| registry | 768 | 79.8% | 0.0% |
-| hook | 539 | 40.3% | 48.1% |
-| template | 537 | 3.4% | 95.7% |
-| icon-set | 333 | 92.5% | 6.3% |
-| library | 175 | 96.6% | 0.0% |
-| tool | 96 | 91.7% | 0.0% |
+| component | 96,558 | 31.8% | 58.2% |
+| block | 29,387 | 16.5% | 77.0% |
+| font | 5,202 | 0.1% | 99.2% |
+| util | 2,234 | 6.8% | 82.0% |
+| theme | 1,755 | 1.0% | 86.4% |
+| other | 1,654 | 4.7% | 78.0% |
+| template | 780 | 2.3% | 66.3% |
+| registry | 771 | 78.9% | 0.0% |
+| hook | 607 | 39.5% | 47.4% |
+| icon-set | 334 | 91.9% | 6.6% |
+| library | 321 | 97.5% | 0.0% |
+| tool | 99 | 81.8% | 0.0% |
 | layout | 27 | 96.3% | 0.0% |
+| inspiration | 15 | 66.7% | 0.0% |
+| skill | 14 | 100.0% | 0.0% |
 | font-provider | 11 | 81.8% | 0.0% |
-| inspiration | 9 | 88.9% | 0.0% |
-| skill | 6 | 100.0% | 0.0% |
 
-Of the 434 sources: 108 gave items, 316 have only their own record (most have nothing to list: tools, single libraries, sites), 4 were blocked and 6 could not be read.
+Of the 600 sources: 151 gave items, 449 have only their own record (most have nothing to list: tools, single libraries, sites), 3 were blocked and 4 could not be read.
 
 | Source not read | Why |
 |---|---|
 | Modern UI | no URL in the catalog |
-| dotUI | page: HTTP 402 from dotui.org |
 | Tailus UI | no URL in the catalog |
-| Shadcnblocks | page: www.shadcnblocks.com keeps answering 429 |
-| Pines | page: self-signed certificate |
 | Tailspark | no URL in the catalog |
 | Windstatic | no URL in the catalog |
+| SaaSpo | page: saaspo.com keeps answering 429 |
+| Shadcnblocks | page: bot check at www.shadcnblocks.com |
 | Coolors | page: bot check at coolors.co |
-| Tails | page: self-signed certificate |
-| same.new | page: HTTP 429 from same.new |
 
-Sources that should list components but gave none (no list the adapters recognise, or refused): AffectUI, ag-ui, Astryx, Atlassian Design System, BoardUI, dotUI, Kobra, Looseleaf, Magentic UI, mapcn, Modern UI, MVP.css, OrganUI, Pines, Prestige UI, SakaniUI, shadcn-admin, shadcn/studio, Shadcnblocks, shoogle, Tailblocks, Tailus UI, Tailwind Plus, UIverse.
+Sources that should list components but gave none (no list the adapters recognise, or refused): 62 component-list sources gave nothing: AffectUI, ag-ui, Astryx, Atlassian Design System, BoardUI, Magentic UI, MVP.css, Pines, React Aria, SakaniUI, Tailblocks, Tailwind Plus, UIverse, Angular Material, ApexCharts, Arwes, Base Web, BeerCSS, Blueprint, Bootswatch, CSS Zero, Dropzone, Event Calendar, Fomantic UI, Franken UI, FullCalendar, Gestalt, GitHub Elements, Grommet, Headless Tree, Ignite UI Web Components, Ionic, LiftKit, Milligram, Missing.css, MUI, NativeWindUI, NES.css, NG Bootstrap, NG-ZORRO, Nivo, Orbit, PrimeNG, PrimeReact, React95, Schedule X, Skeleton, snes.css, Soluidev, SUID, SVAR, SVAR Gantt, Svelora, Svelte Material UI, Svelte UX, Thaw, TinyVue, Vaadin, Vidstack, Vue Bits, Wired Elements, SRCL. Four more were blocked or stale: flowbite, inspira-ui, retroui and react-native-paper.
 
-Of the 713 registries in the shadcn directory, 601 were read. The others: 46 refused by robots.txt, 35 no index file (404), 13 refused (401/402/403/429), 13 host unreachable or bad certificate, 5 other.
+Of the 713 registries in the shadcn directory, 664 were read. The others: 19 refused by robots.txt, 13 no index file (404), 6 refused (401/402/403/429), 4 an index with no items, 3 not JSON, 2 HTTP errors (400 and 503), 2 empty. 62 of the 111 registries that were empty before were filled from the author's public GitHub repository, listed with its licence in `registry-overrides.json`; the other 49 have no public repository with a registry index (or are a search site with no items of their own). 13,465 records have a look; 399 carry `pixel`, including the 8-bit kits and VT323, Handjet and Tiny5.
 
 ## Licence
 
