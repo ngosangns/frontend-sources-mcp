@@ -1,15 +1,15 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-27T20:26:16.613Z",
- "total": 140625,
+ "generatedAt": "2026-12-28T11:13:32.255Z",
+ "total": 140657,
  "counts": {
   "font": 5202,
   "registry": 771,
-  "component": 97284,
+  "component": 97312,
   "inspiration": 15,
-  "library": 323,
-  "util": 2234,
-  "theme": 1811,
+  "library": 324,
+  "util": 2236,
+  "theme": 1812,
   "icon-set": 334,
   "other": 1654,
   "block": 29387,
@@ -52,10 +52,10 @@
    "bytes": 19999500
   },
   {
-   "path": "component-4.627f8867.json",
-   "sha256": "627f88678b6d1c9f7a2935bc3c22d316b79d6838f4f77f2223192ce28c8fdd89",
-   "count": 20735,
-   "bytes": 14462721
+   "path": "component-4.56d9ea2d.json",
+   "sha256": "56d9ea2d9e0e672d1cabddfe4de116d422c2be1e0bd9a692a9302689c65fdc7a",
+   "count": 20763,
+   "bytes": 14483932
   },
   {
    "path": "font-1.cadac5b3.json",
@@ -94,10 +94,10 @@
    "bytes": 29739
   },
   {
-   "path": "library-1.460be500.json",
-   "sha256": "460be50043cdd1e451d06d3a38578a66fa12e86c53e7368403bd9040be1dcb39",
-   "count": 323,
-   "bytes": 379576
+   "path": "library-1.04d32cba.json",
+   "sha256": "04d32cba54371d68e8093adfc5e942150020dabb310556548b0b9208a323ed96",
+   "count": 324,
+   "bytes": 380848
   },
   {
    "path": "other-1.1fec25ac.json",
@@ -124,10 +124,10 @@
    "bytes": 719805
   },
   {
-   "path": "theme-1.a95a5abf.json",
-   "sha256": "a95a5abfbc45abbcd864e0b92e5b329182b335bdea41b23b3391423d1d3ead13",
-   "count": 1811,
-   "bytes": 1381253
+   "path": "theme-1.046af10b.json",
+   "sha256": "046af10bdcecf6be79d3cc5483f73ec338f7ee2e6a75c168562d952477cdec9a",
+   "count": 1812,
+   "bytes": 1381971
   },
   {
    "path": "tool-1.3cf2efcf.json",
@@ -136,10 +136,10 @@
    "bytes": 91757
   },
   {
-   "path": "util-1.43baf1fa.json",
-   "sha256": "43baf1fa0ff283c702153862749bb37a108768c4c56d07bd0901d799e1a1e317",
-   "count": 2234,
-   "bytes": 1761962
+   "path": "util-1.78aea3b9.json",
+   "sha256": "78aea3b9796041ce1dbe9da2daffde99cec1be715a56898bbda0eb0d33050a32",
+   "count": 2236,
+   "bytes": 1763511
   }
  ],
  "jobs": {
@@ -9239,6 +9239,18 @@
    "source": "open-design",
    "status": "ok",
    "fetchedAt": "2026-12-27T20:26:16.613Z",
+   "count": 1
+  },
+  "items:tahoeui": {
+   "source": "tahoeui",
+   "status": "ok",
+   "fetchedAt": "2026-12-28T11:13:32.255Z",
+   "count": 31
+  },
+  "source:tahoeui": {
+   "source": "tahoeui",
+   "status": "ok",
+   "fetchedAt": "2026-12-28T11:13:32.255Z",
    "count": 1
   }
  }

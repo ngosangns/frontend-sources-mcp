@@ -61,6 +61,7 @@ export function parseFrontmatter(text: string): Record<string, string | Record<s
 }
 
 const rawUrl = (repo: string, path: string) => `https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`;
+const list = (value: unknown) => (Array.isArray(value) ? value.slice(0, 10).map((v) => clean(v, 60)).filter(Boolean) as string[] : undefined);
 
 /**
  * Reads items from a GitHub repository whose folders pair a metadata file (JSON manifest or Markdown
@@ -77,7 +78,8 @@ export async function fetchGitHubCollection(ctx: Context, source: Source): Promi
   const licenseFiles = new Map<string, string>();
   for (const path of paths) {
     const parts = path.split('/');
-    if (parts.length === 3 && LICENSE_FILE.test(parts[2]!)) licenseFiles.set(`${parts[0]}/${parts[1]}`, path);
+    if (parts.length === 1 && LICENSE_FILE.test(parts[0]!)) licenseFiles.set('', path);
+    else if (parts.length === 3 && LICENSE_FILE.test(parts[2]!)) licenseFiles.set(`${parts[0]}/${parts[1]}`, path);
   }
   const licenses = new Map<string, Promise<string | undefined>>();
   const licenseOf = (folder: string, fallback: string | undefined) => {
@@ -93,9 +95,62 @@ export async function fetchGitHubCollection(ctx: Context, source: Source): Promi
 
   const out: ItemRecord[] = [];
   const seen = new Set<string>();
+  const add = (item: ItemRecord) => {
+    let id = item.id;
+    for (let n = 2; seen.has(id); n++) id = `${item.id}-${n}`;
+    seen.add(id);
+    item.id = id;
+    // safeLink is not needed for fixed GitHub URLs, but keeps the invariant that only http(s) links are stored.
+    for (const k of ['page', 'docs', 'repo'] as const) {
+      const link = item.links[k];
+      if (link && !safeLink(link)) delete item.links[k];
+    }
+    out.push(item);
+  };
   for (const part of source.parts) {
     const re = new RegExp(part.match);
     const files = paths.filter((p) => re.test(p)).sort();
+    if (part.itemsKey) {
+      for (const path of files) {
+        const url = rawUrl(repo, path);
+        const data = JSON.parse((await ctx.fetch(url, { maxBytes: 4_000_000 })).body) as Record<string, unknown>;
+        const entries = data[part.itemsKey];
+        if (!entries || typeof entries !== 'object' || Array.isArray(entries)) continue;
+        const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+        const licence = await licenseOf(folder, part.licence ?? source.licence);
+        const base = part.filesBase ?? folder;
+        for (const [key, raw] of Object.entries(entries as Record<string, unknown>)) {
+          const value = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+          const kind = part.keyKinds?.[key] ?? part.kind;
+          const name = clean(value.name, 200);
+          const listed = Array.isArray(value.files) ? value.files.filter((f): f is string => typeof f === 'string' && Boolean(f.trim())) : [];
+          const first = listed[0]?.replace(/^\/+/, '');
+          const filePath = first ? [base, first].filter(Boolean).join('/') : path;
+          const fileDir = filePath.includes('/') ? filePath.slice(0, filePath.lastIndexOf('/')) : '';
+          const install = part.install?.replace(/\{name\}/g, encodeURIComponent(key));
+          add(compact({
+            id: `${source.id}/${slug(key)}`,
+            name: name && name.toLowerCase() !== key.toLowerCase() ? name : titleCase(key),
+            description: clean(value.description, 300),
+            kind,
+            source: source.id,
+            category: clean(value.category, 200),
+            tags: list(value.tags),
+            frameworks: source.frameworks?.map((f) => ({ ...f, via: 'catalog' as const })),
+            links: compact({
+              page: `https://github.com/${repo}/tree/HEAD/${fileDir.split('/').map(encodeURIComponent).join('/')}`,
+              docs: `https://github.com/${repo}/blob/HEAD/${filePath.split('/').map(encodeURIComponent).join('/')}`,
+              repo: `https://github.com/${repo}`,
+              install: install && !/["'`$;&|<>=]/.test(install) ? install : undefined,
+            }),
+            licence,
+            price: source.price === 'free' ? 'free' : undefined,
+            provenanceUrl: url,
+          } as ItemRecord));
+        }
+      }
+      continue;
+    }
     const results = await Promise.all(files.map(async (path) => {
       const m = re.exec(path)!;
       const key = slug(m[1] ?? path.split('/').at(-2) ?? path);
@@ -145,19 +200,7 @@ export async function fetchGitHubCollection(ctx: Context, source: Source): Promi
         } as ItemRecord,
       });
     }));
-    for (const r of results) {
-      if (!r) continue;
-      let id = r.item.id;
-      for (let n = 2; seen.has(id); n++) id = `${r.item.id}-${n}`;
-      seen.add(id);
-      r.item.id = id;
-      // safeLink is not needed for fixed GitHub URLs, but keeps the invariant that only http(s) links are stored.
-      for (const k of ['page', 'docs', 'repo'] as const) {
-        const link = r.item.links[k];
-        if (link && !safeLink(link)) delete r.item.links[k];
-      }
-      out.push(r.item);
-    }
+    for (const r of results) if (r) add(r.item);
   }
   return out;
 }

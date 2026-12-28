@@ -48,6 +48,14 @@ export interface CollectionPart {
   kind: Kind;
   /** Licence when neither the folder's LICENSE file nor the source states one. */
   licence?: string;
+  /** With json: a property holding an object map of name -> metadata; one item per entry. */
+  itemsKey?: string;
+  /** With itemsKey: item kinds that differ from `kind`, by item key. */
+  keyKinds?: Record<string, Kind>;
+  /** With itemsKey: install command template, `{name}` being the item key. */
+  install?: string;
+  /** With itemsKey: repository folder the entries' `files` paths are relative to. */
+  filesBase?: string;
 }
 
 export type Adapter =

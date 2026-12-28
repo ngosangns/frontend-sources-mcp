@@ -319,6 +319,43 @@ describe('component lists', () => {
     expect(licenceOf('MIT License')).toBe('MIT');
   });
 
+  it('reads a single JSON manifest with an items map, install command and kinds by key', async () => {
+    const repo = 'acme/tahoe';
+    const tree = `https://api.github.com/repos/${repo}/git/trees/HEAD?recursive=1`;
+    const raw = (path: string) => `https://raw.githubusercontent.com/${repo}/HEAD/${path}`;
+    const manifest = JSON.stringify({ items: {
+      button: { component: true, description: 'A native button.', files: ['ui/button.tsx'] },
+      theme: { description: 'The tokens and base styles.', files: ['tokens.css'] },
+      core: { description: 'Shared contexts and springs.', files: ['lib/springs.ts'] },
+    } });
+    const table: Record<string, string> = {
+      [tree]: JSON.stringify({ tree: ['system.json', 'LICENSE', 'source/ui/button.tsx'].map((path) => ({ path, type: 'blob' })) }),
+      [raw('system.json')]: manifest,
+      [raw('LICENSE')]: 'MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\n',
+    };
+    const items = await fetchGitHubCollection(context(table), source({
+      id: 'acme', url: 'https://github.com/acme/tahoe', adapter: 'github-collection', licence: 'Apache-2.0', price: 'free',
+      list: tree,
+      parts: [{ match: '^system\\.json$', meta: 'json', itemsKey: 'items', kind: 'component', keyKinds: { theme: 'theme', core: 'util' }, install: 'npx acme add {name}', filesBase: 'source' }],
+    }));
+    expect(items.map((i) => [i.id, i.kind, i.name, i.licence, i.description])).toEqual([
+      ['acme/button', 'component', 'Button', 'MIT', 'A native button.'],
+      ['acme/theme', 'theme', 'Theme', 'MIT', 'The tokens and base styles.'],
+      ['acme/core', 'util', 'Core', 'MIT', 'Shared contexts and springs.'],
+    ]);
+    expect(items[0]).toMatchObject({
+      price: 'free',
+      links: {
+        page: 'https://github.com/acme/tahoe/tree/HEAD/source/ui',
+        docs: 'https://github.com/acme/tahoe/blob/HEAD/source/ui/button.tsx',
+        repo: 'https://github.com/acme/tahoe',
+        install: 'npx acme add button',
+      },
+      provenanceUrl: raw('system.json'),
+    });
+    valid(items);
+  });
+
   it('falls back to the documentation folder of the repository', async () => {
     const paths = ['apps/docs/content/components/DatePicker.mdx', 'docs/components/tabs/index.md', 'docs/components/menu.md', 'docs/zh-CN/components/x.md', 'src/components/button.tsx'];
     expect(fromRepoTree(paths, source(), 'a/b').map((i) => i.name)).toEqual(['Date Picker', 'Tabs', 'Menu']);
