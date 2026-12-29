@@ -183,8 +183,9 @@ then `node dist/cli.js update --repo --source my-lib`. A source may also have `"
 | `component-list` | components from `llms.txt`, the sitemap or the repository's docs folder. `list` points at another index; with `match` (a regex on link URLs, its groups forming the name) any HTML page or sitemap works (or a repository's file list, `https://api.github.com/repos/<owner>/<repo>/git/trees/HEAD?recursive=1`), `skip` drops names and `image` gives the share-image pattern |
 | `github-collection` | items from a GitHub repository's collection folders. `list` is the repository tree URL and `parts` names the metadata files (`match` regex, `meta` `json` or `frontmatter`, `kind`): JSON manifests or `SKILL.md` frontmatter become `theme`, `skill`, `template` or other records with links to the folder and file. With `itemsKey` one JSON manifest's object map becomes an item per entry; `keyKinds` overrides kinds by key, `install` is an install command with `{name}`, and `filesBase` is the folder the entries' file paths start from. A `LICENSE` file in the item's folder wins over the source licence; folders without one keep the repository licence |
 | `markdown-catalog` | items from a repository's Markdown catalog file (`list`): `##` sections named by `sections` (`match`, `kind`, `price`), `###` items with a description and `- Docs:`, `- Install:`, `- Registry JSON:` lines |
-| `shadcn-registry` | `<url>/r/registry.json` if the site is not in the directory (set `registry` to another `{name}` URL template) |
-| `google-fonts`, `fontsource`, `fontshare`, `iconify` | that provider's feed |
+| `shadcn-registry` | `<url>/r/registry.json` if the site is not in the directory (set `registry` to another `{name}` URL template). A source whose only home is a GitHub repository (`repo`) is read from the repository's registry index or item files when no site template applies |
+| `google-fonts`, `fontsource`, `fontshare`, `bunny-fonts`, `iconify` | that provider's feed (`bunny-fonts` reads the public `/list` metadata) |
+| `llms-components` | components from a structured `llms-components.txt`: `## <package> Package` sections with `### <Name> component` entries and descriptions (Atlassian Design System) |
 | `google-font-family`, `fontshare-family` | the source is one family; facts come from the provider's feed |
 | `registry-directory` | the shadcn directory and every registry in it. When a directory registry's site refuses, has no index or is unreachable, `registry-overrides.json` names the author's public GitHub repository (`repo`) and the adapter reads its root `registry.json` (the GitHub registry layout), a `public/r` or `r` index, or one JSON file per item from its `registry/` folder, through `raw.githubusercontent.com` or the GitHub API. Licence and repository path are recorded from the repository; a repository without a licence leaves the licence unknown |
 
@@ -196,28 +197,28 @@ Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots
 
 ## What the data holds
 
-141,166 records, 111 MB of JSON in 20 files (2026-12-29). Description: 78.8%; framework: 83.7%; an image of its own: 26.5%; only the image of its source (`sourceImage`): 64.3%. 37,541 of 111,220 registry items have a human page.
+146,462 records, 115 MB of JSON in 20 files (2026-12-29). Description: 76.5%; framework: 82.4%; an image of its own: 25.6%; only the image of its source (`sourceImage`): 64.3%. 38,254 of 111,933 registry items have a human page.
 
 | Kind | Records | Own image | Source image only |
 |---|---|---|---|
-| component | 97,548 | 31.5% | 58.6% |
-| block | 29,660 | 16.3% | 77.2% |
-| font | 5,202 | 0.1% | 99.2% |
-| util | 2,236 | 6.8% | 82.0% |
-| theme | 1,812 | 1.0% | 86.8% |
-| other | 1,654 | 4.7% | 78.0% |
-| template | 809 | 2.2% | 67.5% |
+| component | 100,443 | 30.6% | 59.8% |
+| block | 29,804 | 16.2% | 77.3% |
+| font | 7,177 | 0.1% | 71.9% |
+| util | 2,263 | 6.7% | 82.2% |
+| theme | 1,828 | 1.0% | 86.9% |
+| other | 1,656 | 4.6% | 78.0% |
+| template | 814 | 2.2% | 67.7% |
 | registry | 771 | 78.9% | 0.0% |
-| hook | 607 | 39.5% | 47.4% |
+| hook | 615 | 39.0% | 48.1% |
 | icon-set | 334 | 91.9% | 6.6% |
 | library | 324 | 97.5% | 0.0% |
+| skill | 281 | 5.0% | 95.0% |
 | tool | 99 | 81.8% | 0.0% |
 | layout | 27 | 96.3% | 0.0% |
 | inspiration | 15 | 66.7% | 0.0% |
-| skill | 57 | 24.6% | 75.4% |
 | font-provider | 11 | 81.8% | 0.0% |
 
-Of the 603 sources: 159 gave items, 444 have only their own record (most have nothing to list: tools, single libraries, sites), 3 were blocked and 4 could not be read.
+Of the 603 sources: 206 gave items, 397 have only their own record (most have nothing to list: tools, single libraries, sites), 3 were blocked, 4 could not be read and 4 more have stale source records because their pages timed out while the items were still read from GitHub.
 
 | Source not read | Why |
 |---|---|
@@ -226,12 +227,14 @@ Of the 603 sources: 159 gave items, 444 have only their own record (most have no
 | Tailspark | no URL in the catalog |
 | Windstatic | no URL in the catalog |
 | SaaSpo | page: saaspo.com keeps answering 429 |
-| Shadcnblocks | page: bot check at www.shadcnblocks.com |
-| Coolors | page: bot check at coolors.co |
+| Shadcnblocks | bot check at www.shadcnblocks.com |
+| Coolors | bot check at coolors.co |
 
-Sources that should list components but gave none (no list the adapters recognise, or refused): 62 component-list sources gave nothing: AffectUI, ag-ui, Astryx, Atlassian Design System, BoardUI, Magentic UI, MVP.css, Pines, React Aria, SakaniUI, Tailblocks, Tailwind Plus, UIverse, Angular Material, ApexCharts, Arwes, Base Web, BeerCSS, Blueprint, Bootswatch, CSS Zero, Dropzone, Event Calendar, Fomantic UI, Franken UI, FullCalendar, Gestalt, GitHub Elements, Grommet, Headless Tree, Ignite UI Web Components, Ionic, LiftKit, Milligram, Missing.css, MUI, NativeWindUI, NES.css, NG Bootstrap, NG-ZORRO, Nivo, Orbit, PrimeNG, PrimeReact, React95, Schedule X, Skeleton, snes.css, Soluidev, SUID, SVAR, SVAR Gantt, Svelora, Svelte Material UI, Svelte UX, Thaw, TinyVue, Vaadin, Vidstack, Vue Bits, Wired Elements, SRCL. Four more were blocked or stale: flowbite, inspira-ui, retroui and react-native-paper.
+Four source pages timed out and kept `stale` records while their item lists updated from GitHub: Fomantic UI, Intent UI, NativeWindUI, React95.
 
-Of the 713 registries in the shadcn directory, 664 were read. The others: 19 refused by robots.txt, 13 no index file (404), 6 refused (401/402/403/429), 4 an index with no items, 3 not JSON, 2 HTTP errors (400 and 503), 2 empty. 62 of the 111 registries that were empty before were filled from the author's public GitHub repository, listed with its licence in `registry-overrides.json`; the other 49 have no public repository with a registry index (or are a search site with no items of their own). 13,465 records have a look; 399 carry `pixel`, including the 8-bit kits and VT323, Handjet and Tiny5.
+Sources whose adapter is `component-list` but still gave none (23): ag-ui, Arwes, BeerCSS, Bootswatch, CSS Zero, Dropzone, Event Calendar, FullCalendar, GitHub Elements, Headless Tree, Magentic UI, Milligram, Missing.css, MVP.css, NES.css, Pines, Schedule X, SVAR, SVAR Gantt, Tailblocks, Tailwind Plus, UIverse, Vidstack.
+
+Of the 713 registries in the shadcn directory, 664 were read. The others: 19 refused by robots.txt, 13 no index file (404), 6 refused (401/402/403/429), 4 an index with no items, 3 not JSON, 2 HTTP errors (400 and 503), 2 empty. 62 of the 111 registries that were empty before were filled from the author's public GitHub repository, listed with its licence in `registry-overrides.json`; the other 49 have no public repository with a registry index (or are a search site with no items of their own). Four separate registry sources hosted only on GitHub also gained items from their repository indexes: Looseleaf (213), OrganUI (159), Intent UI (138) and mapcn (11). 13,465 records have a look; 399 carry `pixel`, including the 8-bit kits and VT323, Handjet and Tiny5.
 
 ## Licence
 

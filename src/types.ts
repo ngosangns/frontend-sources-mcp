@@ -67,7 +67,8 @@ export interface CatalogSection {
 
 export type Adapter =
   | 'registry-directory' | 'shadcn-registry' | 'component-list' | 'github-collection' | 'markdown-catalog'
-  | 'google-fonts' | 'google-font-family' | 'fontsource' | 'fontshare' | 'fontshare-family' | 'iconify' | 'page';
+  | 'google-fonts' | 'google-font-family' | 'fontsource' | 'fontshare' | 'fontshare-family' | 'bunny-fonts' | 'iconify'
+  | 'llms-components' | 'page';
 
 export interface Source {
   id: string;

@@ -5,6 +5,7 @@ import { getJson, once, type Context, type ItemRecord } from './context.js';
 export const GOOGLE_URL = 'https://fonts.google.com/metadata/fonts';
 export const FONTSOURCE_URL = 'https://api.fontsource.org/v1/fonts';
 export const FONTSHARE_URL = 'https://api.fontshare.com/v2/fonts';
+export const BUNNY_URL = 'https://fonts.bunny.net/list';
 
 /** Fontshare families whose metadata lists Vietnamese although the font files lack the glyphs. */
 const NO_VIETNAMESE: Record<string, number> = { satoshi: 92, 'general-sans': 96, switzer: 92, 'cabinet-grotesk': 88 };
@@ -132,6 +133,38 @@ export const fontshareFonts = once(async (ctx) => {
   }
   return parseFontshare(all);
 });
+
+
+export function parseBunny(data: Record<string, any>): ItemRecord[] {
+  return Object.entries(data).map(([key, f]: [string, any]): ItemRecord => {
+    const id = slug(key);
+    const subsets = Object.keys(f.variants ?? {});
+    return compact({
+      id: `bunny-fonts/${id}`,
+      name: clean(f.familyName, 100)!,
+      kind: 'font' as const,
+      source: 'bunny-fonts',
+      category: clean(f.category, 50),
+      styles: fontStyles(f.familyName, f.category),
+      attributes: compact({
+        weights: f.weights,
+        styles: f.styles,
+        subsets,
+        variable: f.isVariable === true,
+        vietnamese: subsets.includes('vietnamese'),
+        defaultSubset: clean(f.defSubset, 30),
+      }),
+      links: {
+        page: `https://fonts.bunny.net/fonts/${id}`,
+        css: `https://fonts.bunny.net/css?family=${encodeURIComponent(key)}:400&display=swap`,
+      },
+      price: 'free' as const,
+      provenanceUrl: BUNNY_URL,
+    });
+  });
+}
+
+export const bunnyFonts = once(async (ctx) => parseBunny(await getJson<Record<string, any>>(ctx, BUNNY_URL)));
 
 export const fontById = async (ctx: Context, provider: 'google' | 'fontshare', name: string) =>
   (await (provider === 'google' ? googleFonts : fontshareFonts)(ctx)).find((f) => f.id.endsWith(`/${slug(name)}`));

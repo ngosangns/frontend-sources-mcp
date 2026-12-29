@@ -248,6 +248,15 @@ describe('update', () => {
     await expect(run(dir, site(), { source: 'nope' })).rejects.toThrow('unknown source');
   });
 
+  it('a subset of sources leaves the rest of the catalog alone', async () => {
+    const dir = tempDir();
+    await run(dir, site());
+    const subset = await update({ dir, sources: [sources[0]!], fetch: site(21) });
+    expect(subset.report.added).toBe(1);
+    expect(byId(dir).get('other')).toBeDefined();
+    expect(byId(dir).get('lib/c20')).toBeDefined();
+  });
+
   it('two updates at once: the second is refused and the data stays whole', async () => {
     const dir = tempDir();
     const slow: Fetcher = async (url, o) => (await new Promise((r) => setTimeout(r, 30)), site()(url, o));

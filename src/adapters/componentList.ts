@@ -19,7 +19,7 @@ const NOT_COMPONENT = /^(index|overview|introduction|installation|getting-starte
 export function parseLlms(text: string, base: string): Entry[] {
   const out: Entry[] = [];
   const lines = text.split(/\r?\n/);
-  const link = /^[ \t]*[-*][ \t]*\[([^\]\n]{1,100})\]\(([^)\s]+)\)(?:[ \t]*[:–-][ \t]*(.*))?/;
+  const link = /^[ \t]*[-*][ \t]*\[([^\]\n]{1,100})\]\(([^)\s]+)\)(?:[ \t]*\([^)\n]{1,40}\))?(?:[ \t]*[:–-][ \t]*(.*))?/;
   for (let i = 0; i < lines.length; i++) {
     const m = link.exec(lines[i]!);
     if (!m) continue;

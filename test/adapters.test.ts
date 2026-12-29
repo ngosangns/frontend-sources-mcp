@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { components, fetchComponentList, fromRepoTree, links, matched, parseLlms, parseSitemap } from '../src/adapters/componentList.js';
-import { fontById, fontsourceFonts, parseFontshare, parseGoogle } from '../src/adapters/fonts.js';
+import { bunnyFonts, fontById, fontsourceFonts, parseBunny, parseFontshare, parseGoogle } from '../src/adapters/fonts.js';
+import { fetchLlmsComponents, parseLlmsComponents } from '../src/adapters/llmsComponents.js';
 import { fetchGitHubCollection, licenceOf, parseFrontmatter } from '../src/adapters/githubCollection.js';
 import { fetchMarkdownCatalog } from '../src/adapters/markdownCatalog.js';
 import { fromGraphql, fromRest, lookupRepos, repoOf } from '../src/adapters/github.js';
@@ -498,5 +499,36 @@ describe('source records', () => {
     expect(record.description).toBeUndefined();
     expect(record.images).toBeUndefined();
     expect((await sourceRecord(context({}), source({ url: undefined }), noRepo)).statusReason).toBe('no URL in the catalog');
+  });
+});
+
+describe('other providers', () => {
+  it('reads Bunny Fonts metadata from its public list', async () => {
+    const ctx = context({ 'https://fonts.bunny.net/list': fixture('bunny-fonts.json') });
+    const items = await bunnyFonts(ctx);
+    expect(items.length).toBe(2);
+    expect(items[0]).toMatchObject({ id: 'bunny-fonts/inter', kind: 'font', source: 'bunny-fonts', attributes: { weights: [400, 700], variable: true, vietnamese: true } });
+    expect(items[1]).toMatchObject({ id: 'bunny-fonts/abeezee', attributes: { variable: false, vietnamese: false } });
+  });
+
+  it('keeps Bunny font records valid', () => {
+    valid(parseBunny({ test: { variants: { latin: 1 }, styles: ['normal'], weights: [400], familyName: 'Test', category: 'sans-serif', isVariable: false } }));
+  });
+
+  it('reads components from a structured llms-components list', async () => {
+    expect(parseLlmsComponents('## @scope/pkg Package\n### Thing component\nA thing for testing.\n- **Keywords:** x\n## @scope/pkg Package\n### Other component\n\nAnother one.\n').packages.map((p) => p.components.map((c) => c.name))).toEqual([['Thing'], ['Other']]);
+    const ctx = context({ 'https://design.test/llms-components.txt': '## @scope/avatar Package\n### Avatar component\nAn avatar.\n### AvatarGroup component\nA group.\n' });
+    const items = await fetchLlmsComponents(ctx, { id: 'design', name: 'Design', url: 'https://design.test', kind: 'library', group: 'design-system', adapter: 'llms-components', licence: 'MIT', price: 'free' });
+    expect(items.map((i) => i.id)).toEqual(['design/avatar-avatar', 'design/avatar-avatar-group']);
+    expect(items[0]).toMatchObject({ description: 'An avatar.', links: { page: 'https://design.test/components/avatar' } });
+    valid(items);
+  });
+});
+
+describe('llms link descriptions', () => {
+
+  it('keeps descriptions after a parenthetical marker in llms.txt links', () => {
+    const entries = parseLlms('- [Button](https://x.dev/component/button) (Free): A button.\n- [Card](https://x.dev/component/card) (Pro): A card.\n', 'https://x.dev/llms.txt');
+    expect(entries.map((e) => e.description)).toEqual(['A button.', 'A card.']);
   });
 });

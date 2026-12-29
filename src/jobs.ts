@@ -1,11 +1,12 @@
 import type { Context, ItemRecord } from './adapters/context.js';
 import { fetchComponentList } from './adapters/componentList.js';
-import { fontshareFonts, fontsourceFonts, googleFonts } from './adapters/fonts.js';
+import { bunnyFonts, fontshareFonts, fontsourceFonts, googleFonts } from './adapters/fonts.js';
+import { fetchLlmsComponents } from './adapters/llmsComponents.js';
 import { fetchGitHubCollection } from './adapters/githubCollection.js';
 import { fetchMarkdownCatalog } from './adapters/markdownCatalog.js';
 import { lookupRepos, repoLoader, type RepoInfo } from './adapters/github.js';
 import { iconSets } from './adapters/iconify.js';
-import { DIRECTORY_URL, directory, displayName, fetchRegistry, matchSource, type Registry, type RegistryTarget } from './adapters/registry.js';
+import { DIRECTORY_URL, directory, displayName, fetchGitHubRegistry, fetchRegistry, matchSource, type Registry, type RegistryTarget } from './adapters/registry.js';
 import { sourceRecord, type RepoLookup } from './adapters/source.js';
 import { FetchError } from './net/http.js';
 import { safeLink } from './net/url.js';
@@ -128,7 +129,12 @@ export async function planJobs(ctx: Context, sources: Source[]): Promise<Plan> {
     if (source.adapter === 'google-fonts') jobs.push(feed(source, 'google-fonts', 'font', googleFonts));
     else if (source.adapter === 'fontsource') jobs.push(feed(source, 'fontsource', 'font', fontsourceFonts));
     else if (source.adapter === 'fontshare') jobs.push(feed(source, 'fontshare', 'font', fontshareFonts));
+    else if (source.adapter === 'bunny-fonts') jobs.push(feed(source, 'bunny-fonts', 'font', bunnyFonts));
     else if (source.adapter === 'iconify') jobs.push(feed(source, 'iconify', 'icon-set', iconSets));
+    else if (source.adapter === 'llms-components') {
+      const id = `items:${source.id}`;
+      jobs.push({ id, source: source.id, kinds: ['component'], run: async (c) => finish(c, id, 'llms-components', await fetchLlmsComponents(c, source), source.styles) });
+    }
     else if (source.adapter === 'component-list') {
       const id = `list:${source.id}`;
       jobs.push({ id, source: source.id, kinds: ['component', 'block'], run: async (c) => finish(c, id, 'component-list', source.url ? await fetchComponentList(c, source) : [], source.styles) });
@@ -174,7 +180,16 @@ export async function planJobs(ctx: Context, sources: Source[]): Promise<Plan> {
   for (const source of sources) {
     if (covered.has(source.id) || (source.adapter !== 'shadcn-registry' && !source.registry)) continue;
     const template = guessTemplate(source);
-    if (template) jobs.push(registryJob(`registry:${source.id}`, { id: source.id, template, source, repo: source.repo, styles: source.styles }, !source.registry));
+    if (template) {
+      jobs.push(registryJob(`registry:${source.id}`, { id: source.id, template, source, repo: source.repo, styles: source.styles }, !source.registry));
+    } else if (source.adapter === 'shadcn-registry' && source.repo) {
+      // A registry whose only home is a GitHub repository: read its index or item files there.
+      const id = `registry:${source.id}`;
+      jobs.push({
+        id, source: source.id, kinds: REGISTRY_KINDS,
+        run: async (c) => finish(c, id, 'shadcn-registry', await fetchGitHubRegistry(c, { id: source.id, template: source.url ?? `https://github.com/${source.repo}`, repo: source.repo, source, styles: source.styles })),
+      });
+    }
   }
   return { jobs, complete };
 }

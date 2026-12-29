@@ -167,7 +167,8 @@ export async function update(options: UpdateOptions = {}): Promise<UpdateState> 
 
     await addPages(results.flatMap((r) => r.records ?? []), base.records);
     for (const r of results) if (r.records) r.records = apply(r.records, pageCache);
-    const full = !options.source && !options.kind && plan.complete;
+    // A caller that passes its own source subset is a partial update, not the whole catalog.
+    const full = !options.source && !options.kind && !options.sources && plan.complete;
     const merged = merge(base.records, base.index.jobs, results, state.startedAt, full ? new Set(plan.jobs.map((j) => j.id)) : undefined);
     if (base.records.length > 100 && full && merged.records.length < base.records.length / 2) {
       throw new Error(`refusing to replace ${base.records.length} records with ${merged.records.length}`);
