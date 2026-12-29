@@ -8,7 +8,9 @@ import { activeDir, readIndex, type Dataset } from './store.js';
 import { STYLES, sortStyles, type Style } from './styles.js';
 import { fold, words } from './text.js';
 import type { VectorIndex } from './vectors.js';
-import { KINDS, type CatalogRecord, type Framework, type Index, type Price } from './types.js';
+import { sortOffers } from './offers.js';
+import { KINDS, OFFER_TYPES, type CatalogRecord, type Framework, type Index, type Offer, type Price } from './types.js';
+import { USES } from './uses.js';
 
 export { QueryError };
 
@@ -29,6 +31,10 @@ export interface Query {
   category?: Many;
   /** Looks, from the closed list of styles: pixel, retro-os, terminal, ... */
   look?: Many;
+  /** What the provider has besides its items: docs, mcp, skill, ... */
+  offer?: Many;
+  /** What a tool is for: palette, mockup, ... */
+  does?: Many;
   vietnamese?: boolean;
   dependency?: Many;
   hasImage?: boolean;
@@ -197,6 +203,13 @@ const kindName = (value: string) => {
   return kind;
 };
 
+/** A value of a closed list; `what` names the list in the error. */
+const oneOf = (list: readonly string[], what: string) => (value: string) => {
+  const found = fold(value);
+  if (!list.includes(found)) throw new QueryError(`unknown ${what} "${value}". Values: ${list.join(', ')}`);
+  return found;
+};
+
 function filters(b: Binder, q: Query): string[] {
   const where: string[] = [];
   const list = (value: Many | undefined, test: (v: string) => string, norm?: (v: string) => string) => {
@@ -210,6 +223,8 @@ function filters(b: Binder, q: Query): string[] {
   list(q.licence, (v) => `instr(licence, ${b.p(v)})`);
   list(q.category, (v) => categoryTest(b, v));
   list(q.look, (v) => lookTest(b, v));
+  list(q.offer, (v) => `coalesce(instr(offers, ${b.p(`|${v}|`)}), 0)`, oneOf(OFFER_TYPES, 'offer'));
+  list(q.does, (v) => `coalesce(instr(does, ${b.p(`|${v}|`)}), 0)`, oneOf(USES, 'does'));
   list(q.dependency, (v) => dependencyTest(b, v));
   if (q.price) where.push(`price = ${b.p(q.price)}`);
   if (q.vietnamese !== undefined) where.push(`vn = ${b.p(q.vietnamese ? 1 : 0)}`);
@@ -641,11 +656,13 @@ export function search(catalog: Catalog, q: Query, meaning?: Meaning) {
   if (byMeaning && !results.length && !offset) loosened = { note: 'Nothing is close to this query.' };
   else if (!textTotal && !loosened && useText && results.length && byMeaning) loosened = { note: 'No record has all the words; these are the closest by meaning, not exact matches.' };
 
+  const asked = split(q.offer).yes;
   return {
     total,
     offset,
     loosened,
     results,
+    providers: asked.length ? providers(catalog, results.map((r) => r.id), asked) : undefined,
     nextOffset: offset + limit < total && results.length === limit ? offset + limit : undefined,
     facets: q.facets ? facets(db, s.b, s.where, like || (byMeaning && mode === 'meaning') ? close.map((h) => h.n) : near) : undefined,
   };
@@ -712,6 +729,36 @@ export function brief(r: CatalogRecord & { sourceImage?: string }) {
     sourceImage: r.sourceImage,
     status: r.status === 'ok' ? undefined : r.status,
   };
+}
+
+/** An offer as an agent needs it: how it was found and when stay in the data. */
+const offerView = ({ via, checked, ...offer }: Offer) => offer;
+
+/** Who publishes a record: its registry, and the source that is not just the directory of registries. */
+const ownersOf = (r: CatalogRecord) => {
+  const registry = r.attributes?.registry as string | undefined;
+  return [...new Set([registry, registry && r.source === 'shadcn-registry-directory' ? undefined : r.source])].filter((x): x is string => Boolean(x));
+};
+
+/**
+ * What the providers of these records have besides them, each provider once, or undefined if nothing. An item does
+ * not repeat it: `providers` is keyed by its registry, else its source.
+ */
+export function providers(catalog: Catalog, ids: string[], types?: string[]): Record<string, ReturnType<typeof offerView>[]> | undefined {
+  const out: Record<string, ReturnType<typeof offerView>[]> = {};
+  for (const id of ids) {
+    const record = catalog.get(id);
+    const owners = record ? ownersOf(record) : [];
+    if (!owners.length || out[owners[0]!]) continue;
+    const seen = new Map<string, Offer>();
+    for (const owner of owners) for (const offer of catalog.get(owner)?.offers ?? []) {
+      if (types && !types.includes(offer.type)) continue;
+      const key = `${offer.type} ${offer.url}`;
+      if (!seen.has(key)) seen.set(key, offer);
+    }
+    if (seen.size) out[owners[0]!] = sortOffers([...seen.values()]).map(offerView);
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 export function listSources(catalog: Catalog, { text, limit = 20, offset = 0 }: { text?: string; limit?: number; offset?: number }) {

@@ -2,7 +2,7 @@
 
 Rules in the code that decide stored data, access, calculation or state, with the code file and the
 check that covers them, or why nothing does. Derived from `src/`, `schema/`, `scripts/` and
-`skills/swap-internal-ui/scripts/`.
+`skills/ns-swap-internal-ui/scripts/`.
 
 Run everything with one command:
 
@@ -70,7 +70,7 @@ They are tests, not proofs. A property failure prints the shrunk counterexample;
 | Search database: `fill` builds records/search/images/meta/facets tables from index files; owners table lends stars/date from registry (by registry name) or source (by `source:<id>`) to items, directory excluded; vocabulary counts 3–24 letter folded words; `dbKey` hashes version+file shas+jobs; build writes to pid tmp db and renames, prunes old dbs keeping 2; `buildLocked` waits for another builder up to 120 s; old servers get a hard link/copy under old version key | `db.ts` (`fill`, `dbKey`, `buildDb`, `buildLocked`, `buildForOldServer`, `prune`) | `catalog.test.ts` (concurrent build once, rebuild on change), `formal/query.formal.test.ts` exercises `fill` through `buildCatalog` | examples + property |
 | MCP protocol: tools search/get/list_sources/status/update; unknown arguments rejected; query/text not both; bad query → tool error `Bad query: …`; get id xor ids (ids up to 10) with missing list; status includes semantic state and last update view; update rejects unknown source, answers alreadyRunning when lock alive, starts detached child and waits; tool failures are results (`isError`) not protocol errors | `server.ts`, `../test/mcp.test.ts` | `mcp.test.ts` (real stdio MCP client calls every tool) | examples (integration) |
 | Optional meaning search: model absent/failed falls back to words with a message; vectors stored per data folder; embedder child process; meaning matches below floor or >0.12 below best hidden; Vietnamese queries weight meaning 3×; exact name match first | `semantic.ts`, `vectors.ts`, `embedder.ts`, `model.ts`, `search.ts` (`fuse`, floor) | `semantic.test.ts` examples only (with a fake model); note: existing semantic tests are order-dependent when shuffled | examples only |
-| Skill scripts `scan.mjs` / `choose.mjs`: scan reads files only, no execution; choose serves only its page and images, accepts one valid answer then ends, escapes text | `skills/swap-internal-ui/scripts/*` | `test/choose.test.ts` examples | examples only |
+| Skill scripts `scan.mjs` / `choose.mjs`: scan reads files only, no execution; choose serves only its page and images, accepts one valid answer then ends, escapes text | `skills/ns-swap-internal-ui/scripts/*` | `test/choose.test.ts` examples | examples only |
 
 ## Bugs found and fixed in this round (each test failed before the fix)
 

@@ -13,9 +13,9 @@ export interface Merged { records: CatalogRecord[]; jobs: Record<string, JobStat
 
 // Numbers that move by themselves do not make a record "changed".
 const signature = (r: CatalogRecord) =>
-  JSON.stringify(r, (k, v) => (k === 'fetchedAt' || k === 'popularity' || k === 'stars' || k === 'views' ? undefined : v));
+  JSON.stringify(r, (k, v) => (k === 'fetchedAt' || k === 'popularity' || k === 'stars' || k === 'views' || k === 'checked' || k === 'bytes' ? undefined : v));
 
-const content = (r: CatalogRecord) => JSON.stringify(r, (k, v) => (k === 'fetchedAt' ? undefined : v));
+const content = (r: CatalogRecord) => JSON.stringify(r, (k, v) => (k === 'fetchedAt' || k === 'checked' ? undefined : v));
 
 const stale = (r: CatalogRecord, why: string): CatalogRecord => ({ ...r, status: 'stale', statusReason: why.slice(0, 600) });
 const hasData = (r: CatalogRecord) => r.status === 'ok' || r.status === 'stale';
@@ -94,7 +94,8 @@ export function merge(oldRecords: CatalogRecord[], oldJobs: Record<string, JobSt
     const same = new Map(old.map((r) => [r.id, r]));
     next.set(result.id, records.map((r) => {
       const prior = same.get(r.id);
-      return prior && content(prior) === content(r) ? prior : r;
+      if (!prior || content(prior) !== content(r)) return r;
+      return r.offers ? { ...prior, offers: r.offers } : prior;
     }));
   }
 

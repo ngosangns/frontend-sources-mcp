@@ -7,6 +7,7 @@ import type { Context } from './adapters/context.js';
 import { apply, lookUp, mergeCaches, readCache as readPages, writeCache } from './enrich.js';
 import { planJobs, type Job, type Plan } from './jobs.js';
 import { acquireLock } from './lock.js';
+import { applyOffers, loadOffers, lookUpDocs, mergeDocs, readDocs, writeDocs, type DocsCache } from './offers.js';
 import { merge, type JobResult, type Report } from './merge.js';
 import { FetchError, createFetcher, type Fetcher } from './net/http.js';
 import { ensureDb } from './db.js';
@@ -62,6 +63,26 @@ export async function addImages(options: { repo?: boolean; minutes: number; onPr
     records = apply(records, cache);
     writeDataset(dir, records, data.index.jobs, new Date().toISOString());
     return { records: records.length, requests: fetch.requests(), withImage: records.filter((r) => r.images).length };
+  } finally {
+    release();
+  }
+}
+
+/** Looks for the docs feeds that are due and puts all offers on the records there are, without fetching the sources again. */
+export async function addOffers(options: { repo?: boolean; minutes: number; onProgress?: (done: number, total: number) => void }) {
+  const dir = options.repo ? SHIPPED_DIR : userDir();
+  const release = acquireLock(dir);
+  try {
+    const data = readDataset(options.repo ? dir : activeDir(dir))!;
+    const cache = mergeDocs(readDocs(SHIPPED_DIR), readDocs(dir));
+    const fetch = createFetcher({ cacheDir: join(options.repo ? join(SHIPPED_DIR, '..') : dir, '.cache', 'http') });
+    const now = new Date().toISOString();
+    const docs = await lookUpDocs({ fetch, now, githubToken: await githubToken() }, data.records, cache, {
+      deadline: Date.now() + options.minutes * 60_000, onProgress: options.onProgress, save: () => writeDocs(dir, cache),
+    });
+    const records = applyOffers(data.records, cache, loadOffers(), loadSources());
+    writeDataset(dir, records, data.index.jobs, now);
+    return { ...docs, requests: fetch.requests(), providers: records.filter((r) => r.offers).length, withDocs: Object.values(cache).filter((d) => d.url).length };
   } finally {
     release();
   }
@@ -166,7 +187,18 @@ export async function update(options: UpdateOptions = {}): Promise<UpdateState> 
     results.sort((a, b) => (a.id < b.id ? -1 : 1));
 
     await addPages(results.flatMap((r) => r.records ?? []), base.records);
-    for (const r of results) if (r.records) r.records = apply(r.records, pageCache);
+    const docsCache: DocsCache = mergeDocs(readDocs(SHIPPED_DIR), readDocs(dir));
+    const hadDocs = Object.keys(docsCache).filter((id) => docsCache[id]!.url);
+    const docs = await lookUpDocs(ctx, results.flatMap((r) => r.records ?? []), docsCache, {
+      deadline: Date.now() + Number(process.env.FRONTEND_SOURCES_IMAGE_MINUTES ?? 60) * 60_000,
+      onProgress: (done, total) => {
+        state.docs = { done, total };
+        save();
+      },
+      save: () => writeDocs(dir, docsCache),
+    });
+    const byHand = loadOffers();
+    for (const r of results) if (r.records) r.records = applyOffers(apply(r.records, pageCache), docsCache, byHand, sources);
     // A caller that passes its own source subset is a partial update, not the whole catalog.
     const full = !options.source && !options.kind && !options.sources && plan.complete;
     const merged = merge(base.records, base.index.jobs, results, state.startedAt, full ? new Set(plan.jobs.map((j) => j.id)) : undefined);
@@ -194,6 +226,7 @@ export async function update(options: UpdateOptions = {}): Promise<UpdateState> 
     const { report } = merged;
     state.finishedAt = (options.now ?? (() => new Date()))().toISOString();
     state.report = {
+      docs: { checked: docs.checked, found: docs.found, gone: hadDocs.filter((id) => !docsCache[id]!.url).slice(0, 20) },
       added: report.added.length,
       changed: report.changed.length,
       removed: report.removed.length,

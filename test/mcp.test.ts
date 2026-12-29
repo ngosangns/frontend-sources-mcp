@@ -105,3 +105,24 @@ describe('MCP server over stdio', () => {
     expect((await call('status')).data.update.state).toBe('done');
   }, 120_000);
 });
+
+describe('what providers also have', () => {
+  it('get lists it once per provider beside the records, search only when asked', async () => {
+    const one = (await call('get', { id: 'hextaui' })).data;
+    expect(one.offers).toBeUndefined();
+    expect(one.providers.hextaui.map((o: { type: string }) => o.type)).toContain('mcp');
+    // The answer stays small: at most about 200 tokens for a provider.
+    expect(JSON.stringify(one.providers.hextaui).length).toBeLessThan(900);
+    expect((await call('search', { query: 'button', limit: 5 })).data.providers).toBeUndefined();
+    const filtered = (await call('search', { offer: 'mcp', kind: 'library', limit: 5 })).data;
+    expect(filtered.results).toHaveLength(5);
+    expect(Object.values(filtered.providers as Record<string, { type: string }[]>).flat().every((o) => o.type === 'mcp')).toBe(true);
+    expect(await call('search', { offer: 'server' })).toMatchObject({ error: true, text: expect.stringContaining('unknown offer') });
+  });
+
+  it('kinds motion and graphic, and tools by job', async () => {
+    expect((await call('search', { kind: 'motion', query: 'accordion', limit: 3 })).data.results[0].source).toMatch(/motion-ui|transitions-dev/);
+    expect((await call('search', { kind: 'graphic' })).data.results.map((r: { id: string }) => r.id)).toContain('undraw');
+    expect((await call('search', { does: 'palette' })).data.results.map((r: { id: string }) => r.id)).toContain('tweakcn');
+  });
+});

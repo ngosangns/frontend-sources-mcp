@@ -38,7 +38,8 @@ function listFiles() {
   }
 }
 
-const files = [...new Set(listFiles())].filter((f) => !SKIP.test(f));
+const listed = [...new Set(listFiles())];
+const files = listed.filter((f) => !SKIP.test(f));
 const read = (f) => {
   try {
     return statSync(join(root, f)).size > 2_000_000 ? "" : readFileSync(join(root, f), "utf8");
@@ -125,10 +126,23 @@ const manifests = files.filter((f) => basename(f) === "package.json").map((path)
   return { path, name: pkg.name, dependencies: { ...pkg.dependencies, ...pkg.devDependencies } };
 });
 const UI = /(ui|radix|kobalte|headless|ariakit|zag|ark|mantine|chakra|heroui|daisy|bootstrap|material|antd|tailwind|motion|gsap|icon|lucide|phosphor|font|chart|d3|table|form|embla|swiper|vaul|sonner|cmdk|dnd|floating|react|solid|vue|svelte|astro|angular|preact)/i;
+// What coding agents already have here. Names only: these files can hold keys.
+const mcp = listed.filter((f) => /(^|\/)(\.mcp|\.(cursor|vscode|windsurf|gemini)\/(mcp|settings))\.json$/.test(f)).flatMap((path) => {
+  try {
+    const data = JSON.parse(read(path));
+    return Object.keys(data.mcpServers ?? data.servers ?? {}).map((name) => `${name} (${path})`);
+  } catch {
+    return [];
+  }
+});
+const skills = [...new Set(listed.map((f) => /(?:^|\/)\.(?:agents|claude|cursor|codex)\/skills\/([^/]+)\//.exec(f)?.[1]).filter(Boolean))].sort();
+const tokens = files.filter((f) => /(^|[/._-])(design-)?tokens?(\.[\w-]+)*\.(json|css|scss|less|ya?ml)$/i.test(f) || /(^|\/)theme\.css$/.test(f));
 const report = {
   root,
   packages: manifests.map((m) => ({ path: m.path, name: m.name, ui: Object.entries(m.dependencies).filter(([n]) => UI.test(n) && !n.startsWith("@types/")).map(([n, v]) => `${n}@${v}`) })).filter((m) => m.ui.length),
   config: files.filter((f) => /(^|\/)(components\.json|tailwind\.config\.\w+|DESIGN\.md|AGENTS\.md|CLAUDE\.md)$/.test(f)),
+  tokens,
+  agents: { mcp, skills },
   items,
   styles,
   fonts: { files: files.filter((f) => FONT.has(extname(f))), families: [...fontNames], links: [...fontLinks] },
@@ -143,6 +157,9 @@ if (asJson) {
   let out = `project ${root}\n`;
   for (const p of report.packages) out += `package ${p.path}: ${p.ui.join(" ")}\n`;
   if (report.config.length) out += `read first: ${report.config.join(" ")}\n`;
+  if (tokens.length) out += `token files: ${tokens.join(" ")}\n`;
+  if (mcp.length) out += `MCP servers of the project: ${mcp.join(", ")}\n`;
+  if (skills.length) out += `skills of the project: ${skills.join(", ")}\n`;
   for (const kind of ["component", "layout", "page", "hook", "helper"]) {
     const list = items.filter((i) => i.kind === kind);
     if (!list.length) continue;

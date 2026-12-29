@@ -1,8 +1,9 @@
 import type { Style } from './styles.js';
+import type { Use } from './uses.js';
 
 export const KINDS = [
   'registry', 'component', 'block', 'template', 'layout', 'hook', 'theme', 'util', 'font', 'font-provider',
-  'icon-set', 'library', 'tool', 'skill', 'inspiration', 'other',
+  'icon-set', 'library', 'tool', 'skill', 'motion', 'graphic', 'inspiration', 'other',
 ] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -10,6 +11,27 @@ export const STATUSES = ['ok', 'stale', 'blocked', 'error'] as const;
 export type Status = (typeof STATUSES)[number];
 export const PRICES = ['free', 'freemium', 'paid'] as const;
 export type Price = (typeof PRICES)[number];
+
+export const OFFER_TYPES = ['docs', 'mcp', 'skill', 'cli', 'tokens', 'theme-tool', 'figma', 'api', 'ide'] as const;
+export type OfferType = (typeof OFFER_TYPES)[number];
+export const ACCESS = ['open', 'login', 'paid'] as const;
+
+/** Something a provider has besides its items. A link and facts about it, never its text. */
+export interface Offer {
+  type: OfferType;
+  url: string;
+  access: (typeof ACCESS)[number];
+  /** Size of a docs feed, to judge before reading it. */
+  bytes?: number;
+  /** npm package of a CLI or a local MCP server. */
+  package?: string;
+  /** Commit a skill was looked at; its url points at that commit. */
+  ref?: string;
+  /** Our own words. */
+  note?: string;
+  checked?: string;
+  via?: 'probe' | 'hand';
+}
 
 export interface Framework { name: string; range?: string; via?: 'catalog' | 'peer' | 'inferred' }
 export interface Image { url: string; type: 'og' | 'preview' | 'social' | 'sample' }
@@ -27,6 +49,10 @@ export interface CatalogRecord {
   tags?: string[];
   /** Looks this record has, inherited from its source or registry. */
   styles?: Style[];
+  /** What a tool is for. */
+  does?: Use[];
+  /** On the record of a source or registry only. */
+  offers?: Offer[];
   frameworks?: Framework[];
   attributes?: Record<string, unknown>;
   images?: Image[];
@@ -84,6 +110,10 @@ export interface Source {
   price?: Price;
   /** Looks this source has, inherited by the items it publishes. */
   styles?: Style[];
+  /** What it is for, from the closed list in uses.ts. */
+  does?: Use[];
+  /** With adapter `component-list` and `match`: kind of the items, if they are no components. */
+  itemKind?: Kind;
   /** Note from the hand-written catalog (Vietnamese). */
   note?: string;
   /** Vietnamese support as checked in the catalog (fonts). */

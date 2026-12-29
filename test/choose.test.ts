@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 
-const script = fileURLToPath(new URL('../skills/swap-internal-ui/scripts/choose.mjs', import.meta.url));
+const script = fileURLToPath(new URL('../skills/ns-swap-internal-ui/scripts/choose.mjs', import.meta.url));
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 let dir: string;
 beforeEach(() => {
@@ -108,4 +108,54 @@ test('serves only the page and its pictures, takes one valid answer, then ends',
   } finally {
     child.kill();
   }
+});
+
+const ask = (more: object = {}) => ({ id: 'docs-mcp', what: 'Docs server', why: 'faster', reach: 'your questions go to them', version: '1.2.3', source: 'https://example.com/mcp', ...more });
+
+test('shows servers and skills unticked, and a paid thing never as recommended', () => {
+  save({ ...sample(), asks: [ask()] });
+  expect(check().stderr).toBe('');
+  const html = readFileSync(join(dir, 'options.html'), 'utf8');
+  expect(html).toContain('Docs server');
+  expect(html.match(/<input type="checkbox"[^>]*>/g)).toHaveLength(1);
+  expect(html.match(/<input type="checkbox"[^>]*>/)![0]).not.toContain('checked');
+  const bad = (change: (d: any) => void) => {
+    const data = { ...sample(), asks: [ask()] };
+    change(data);
+    save(data);
+    return check().stderr;
+  };
+  expect(bad((d) => (d.asks[0].checked = true))).toContain('only the user ticks it');
+  expect(bad((d) => (d.asks[0].version = '@latest'))).toContain('fixed version');
+  expect(bad((d) => delete d.asks[0].reach)).toContain('needs reach');
+  expect(bad((d) => (d.asks[0].when = { font: 'zzz' }))).toContain('unknown option');
+  expect(bad((d) => (d.decisions[0].options[1].paid = true))).toContain('cannot be the recommended');
+  expect(bad((d) => (d.decisions[0].options[2].extras = [{ name: 'Kit', source: 'javascript:1' }]))).toContain('extras');
+  const paid = sample() as any;
+  paid.decisions[0].options[2].extras = [{ name: 'Figma kit', source: 'https://example.com/kit', paid: true }];
+  save(paid);
+  expect(check().stderr).toBe('');
+  expect(readFileSync(join(dir, 'options.html'), 'utf8')).toMatch(/Comes with: <a[^>]*>Figma kit<\/a> \(paid\)/);
+});
+
+test('only a tick approves, and only while its option is the chosen one', async () => {
+  const answer = async (body: object) => {
+    save({ ...sample(), asks: [ask({ when: { font: 'a' } }), ask({ id: 'skill', what: 'Skill' })] });
+    const child = spawn(process.execPath, [script, dir, '--port', '0']);
+    const ended = once(child, 'exit');
+    try {
+      let log = '';
+      for await (const part of child.stdout) if ((log += part).includes('waiting')) break;
+      const page = log.match(/open: (\S+)/)![1]!;
+      const res = await fetch(`${page}submit`, { method: 'POST', headers: { 'content-type': 'application/json', origin: new URL(page).origin }, body: JSON.stringify(body) });
+      expect(res.status).toBe(200);
+      await ended;
+      return JSON.parse(readFileSync(join(dir, 'choices.json'), 'utf8')).asks.map((a: any) => a.approved);
+    } finally {
+      child.kill();
+    }
+  };
+  expect(await answer({ answers: { font: { choice: 'a' } } })).toEqual([false, false]);
+  expect(await answer({ answers: { font: { choice: 'a' } }, asks: ['docs-mcp'] })).toEqual([true, false]);
+  expect(await answer({ answers: { font: { choice: 'b' } }, asks: ['docs-mcp', 'skill'] })).toEqual([false, true]);
 });

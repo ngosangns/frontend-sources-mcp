@@ -7,6 +7,8 @@ const USAGE = `frontend-sources-mcp [serve]                      start the MCP s
 frontend-sources-mcp update [--source id|@registry] [--kind ${KINDS.join('|')}] [--repo]
     fetch the sources again. --repo writes the package's own data/ folder; default is the user data folder
     (FRONTEND_SOURCES_DATA_DIR, else ~/.local/share/frontend-sources-mcp).
+frontend-sources-mcp offers [--repo] [--minutes 60]
+    look up only the docs feeds (llms.txt) that are due, and put offers.json on the records, without fetching the sources
 frontend-sources-mcp semantic install             download the meaning-search model (about 220 MB) and embed the records
 frontend-sources-mcp semantic embed               embed records that are new or changed (update does this too)`;
 
@@ -15,17 +17,20 @@ const { values, positionals } = parseArgs({
   options: { source: { type: 'string' }, kind: { type: 'string' }, repo: { type: 'boolean' }, dir: { type: 'string' }, schema: { type: 'string' }, minutes: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
 });
 const command = positionals[0] ?? 'serve';
+// Names are looked up on this pool, 4 threads by default: with many hosts at once a few dead ones hold up the rest.
+if (command === 'update' || command === 'offers') process.env.UV_THREADPOOL_SIZE ??= '64';
 
-if (values.help || !['serve', 'update', 'images', 'index', 'semantic', 'embedder'].includes(command)) {
+if (values.help || !['serve', 'update', 'images', 'offers', 'index', 'semantic', 'embedder'].includes(command)) {
   console.log(USAGE);
 } else if (command === 'serve') {
   // Loaded per command, to keep the server small.
   (await import('./server.js')).serve();
 } else if (command === 'index') {
-  const { buildDb, buildForOldServer } = await import('./db.js');
+  const { VERSION, buildDb, buildForOldServer } = await import('./db.js');
   const { activeDir } = await import('./store.js');
-  // No --schema: a server from before the upgrade is asking.
-  console.log((values.schema ? buildDb : buildForOldServer)(values.dir ?? activeDir()));
+  // Another --schema, or none: a server from before the upgrade is asking.
+  const dir = values.dir ?? activeDir();
+  console.log(Number(values.schema) === VERSION ? buildDb(dir) : buildForOldServer(dir, Number(values.schema) || undefined));
 } else if (command === 'embedder') {
   // Started by the server, to hold the model in a process of its own.
   await (await import('./semantic.js')).serveEmbedder();
@@ -56,6 +61,19 @@ if (values.help || !['serve', 'update', 'images', 'index', 'semantic', 'embedder
       if (Date.now() - shown > 30_000) {
         shown = Date.now();
         console.error(`${done}/${total} pages`);
+      }
+    },
+  })));
+} else if (command === 'offers') {
+  let shown = 0;
+  const { addOffers } = await import('./update.js');
+  console.log(JSON.stringify(await addOffers({
+    repo: values.repo,
+    minutes: Number(values.minutes ?? 60),
+    onProgress: (done, total) => {
+      if (Date.now() - shown > 10_000) {
+        shown = Date.now();
+        console.error(`${done}/${total} providers`);
       }
     },
   })));

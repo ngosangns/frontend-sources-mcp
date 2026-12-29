@@ -1,0 +1,253 @@
+{
+  "21st-dev": [
+    {"type": "mcp", "url": "https://21st.dev/mcp", "access": "login", "note": "needs an account or API key", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://21st.dev/docs", "access": "login", "package": "@21st-dev/cli", "checked": "2026-12-29"},
+    {"type": "api", "url": "https://21st.dev/openapi.json", "access": "login", "checked": "2026-12-29"}
+  ],
+  "aceternity-ui": [
+    {"type": "mcp", "url": "https://ui.aceternity.com/mcp", "access": "open", "note": "through the shadcn MCP server", "checked": "2026-12-29"}
+  ],
+  "affectui": [
+    {"type": "mcp", "url": "https://www.affectui.com/llms.txt", "access": "open", "note": "https://www.affectui.com/api/mcp", "checked": "2026-12-29"}
+  ],
+  "ag-grid": [
+    {"type": "mcp", "url": "https://www.ag-grid.com/react-data-grid/mcp-server/", "access": "open", "package": "ag-mcp", "checked": "2026-12-29"},
+    {"type": "theme-tool", "url": "https://www.ag-grid.com/theme-builder/", "access": "open", "checked": "2026-12-29"}
+  ],
+  "animate-ui": [
+    {"type": "mcp", "url": "https://animate-ui.com/docs/mcp", "access": "open", "note": "through the shadcn MCP server", "checked": "2026-12-29"}
+  ],
+  "ant-design": [
+    {"type": "mcp", "url": "https://ant.design/docs/react/mcp.md", "access": "open", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://ant.design/docs/react/cli.md", "access": "open", "package": "@ant-design/cli", "checked": "2026-12-29"},
+    {"type": "theme-tool", "url": "https://ant.design/theme-editor", "access": "open", "checked": "2026-12-29"}
+  ],
+  "arc": [
+    {"type": "mcp", "url": "https://uiarc.dev/docs/ai", "access": "login", "note": "sign-in for free items, Pro for the rest", "checked": "2026-12-29"}
+  ],
+  "argos": [
+    {"type": "mcp", "url": "https://argos-ci.com/docs/agents/mcp-server", "access": "login", "checked": "2026-12-29"}
+  ],
+  "ark-ui": [
+    {"type": "mcp", "url": "https://ark-ui.com/docs/ai/mcp-server", "access": "open", "package": "@ark-ui/mcp", "checked": "2026-12-29"}
+  ],
+  "atlassian-design-system": [
+    {"type": "mcp", "url": "https://www.npmjs.com/package/@atlaskit/ads-mcp", "access": "open", "package": "@atlaskit/ads-mcp", "checked": "2026-12-29"}
+  ],
+  "awc-ui": [
+    {"type": "tokens", "url": "https://www.npmjs.com/package/@awc-ui/tokens", "access": "open", "package": "@awc-ui/tokens", "checked": "2026-12-29"},
+    {"type": "theme-tool", "url": "https://awc-ui.dev/theme-generator/", "access": "open", "checked": "2026-12-29"}
+  ],
+  "axe-core": [
+    {"type": "mcp", "url": "https://docs.deque.com/devtools-server/4.0.0/en/axe-mcp-server", "access": "login", "note": "free plan needs an email", "checked": "2026-12-29"}
+  ],
+  "basecoat": [
+    {"type": "skill", "url": "https://github.com/hunvreus/basecoat/tree/dcb9261d0909a5bb11d14caaf19b96c5088db31c/skills/basecoat", "access": "open", "ref": "dcb9261d0909a5bb11d14caaf19b96c5088db31c", "checked": "2026-12-29"}
+  ],
+  "beui": [
+    {"type": "mcp", "url": "https://beui.dev/docs/ai-agents.md", "access": "open", "note": "no key, https://mcp.beui.dev/mcp", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://github.com/starc007/ui-components/tree/442eeac6e4ce2b2e55df5a412772dc61e4b3c5ce/skills/beui", "access": "open", "ref": "442eeac6e4ce2b2e55df5a412772dc61e4b3c5ce", "checked": "2026-12-29"}
+  ],
+  "boardui": [
+    {"type": "mcp", "url": "https://www.boardui.com/mcp", "access": "open", "package": "boardui", "note": "read-only over HTTP, stdio can write files", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://www.boardui.com/docs/cli", "access": "open", "package": "boardui", "checked": "2026-12-29"}
+  ],
+  "bunny-fonts": [
+    {"type": "api", "url": "https://fonts.bunny.net/about", "access": "open", "checked": "2026-12-29"}
+  ],
+  "carbon": [
+    {"type": "tokens", "url": "https://www.npmjs.com/package/@carbon/themes", "access": "open", "package": "@carbon/themes", "checked": "2026-12-29"}
+  ],
+  "cloudscape": [
+    {"type": "tokens", "url": "https://cloudscape.design/foundation/visual-foundation/design-tokens/index.html.md", "access": "open", "checked": "2026-12-29"}
+  ],
+  "daisyui": [
+    {"type": "skill", "url": "https://github.com/saadeghi/daisyui/tree/6b542047b900ec4c5a864c8397afc7486883b8be/skills/daisyui", "access": "open", "ref": "6b542047b900ec4c5a864c8397afc7486883b8be", "note": "asks to be used always: read before use", "checked": "2026-12-29"},
+    {"type": "theme-tool", "url": "https://daisyui.com/theme-generator/", "access": "open", "checked": "2026-12-29"}
+  ],
+  "fluent": [
+    {"type": "figma", "url": "https://fluent2.microsoft.design/get-started/design", "access": "open", "checked": "2026-12-29"}
+  ],
+  "fontsource": [
+    {"type": "api", "url": "https://fontsource.org/docs/api/fonts", "access": "open", "checked": "2026-12-29"}
+  ],
+  "formisch": [
+    {"type": "mcp", "url": "https://formisch.dev/llms.txt", "access": "open", "note": "https://formisch.dev/mcp", "checked": "2026-12-29"}
+  ],
+  "gluestack-ui": [
+    {"type": "mcp", "url": "https://gluestack.io/mcp", "access": "login", "note": "needs an API key", "checked": "2026-12-29"},
+    {"type": "figma", "url": "https://gluestack.io/ui/docs/home/getting-started/figma-ui-kit", "access": "open", "checked": "2026-12-29"}
+  ],
+  "gravity-ui": [
+    {"type": "skill", "url": "https://github.com/gravity-ui/skills/tree/8df02e7a55e6e0441cbd758ca2b0c48541cb8f9c/skills/gravity-ui", "access": "open", "ref": "8df02e7a55e6e0441cbd758ca2b0c48541cb8f9c", "checked": "2026-12-29"}
+  ],
+  "handsontable": [
+    {"type": "mcp", "url": "https://handsontable.com/docs/javascript-data-grid/docs-mcp-server/", "access": "open", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://github.com/handsontable/handsontable-skills/tree/b7acef44bf0177b0ac41565e97ea8d2adba47c71", "access": "open", "ref": "b7acef44bf0177b0ac41565e97ea8d2adba47c71", "checked": "2026-12-29"}
+  ],
+  "heroui": [
+    {"type": "mcp", "url": "https://heroui.com/docs/react/getting-started/mcp-server", "access": "open", "package": "@heroui/react-mcp", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://github.com/heroui-inc/heroui/tree/b680ea8e02b68d17b6f84cccf5a8847a72fcbac0/skills/heroui-react", "access": "open", "ref": "b680ea8e02b68d17b6f84cccf5a8847a72fcbac0", "checked": "2026-12-29"},
+    {"type": "theme-tool", "url": "https://heroui.com/themes", "access": "open", "checked": "2026-12-29"}
+  ],
+  "heroui-native": [
+    {"type": "mcp", "url": "https://heroui.com/docs/native/getting-started/mcp-server", "access": "open", "package": "@heroui/native-mcp", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://github.com/heroui-inc/heroui/tree/b680ea8e02b68d17b6f84cccf5a8847a72fcbac0/skills/heroui-native", "access": "open", "ref": "b680ea8e02b68d17b6f84cccf5a8847a72fcbac0", "checked": "2026-12-29"}
+  ],
+  "hextaui": [
+    {"type": "mcp", "url": "https://hextaui.com/docs/mcp.md", "access": "open", "note": "read-only, https://hextaui.com/mcp", "checked": "2026-12-29"}
+  ],
+  "hyperui": [
+    {"type": "mcp", "url": "https://hyperui.dev/ai.md", "access": "open", "checked": "2026-12-29"}
+  ],
+  "iconify": [
+    {"type": "api", "url": "https://iconify.design/docs/api/", "access": "open", "checked": "2026-12-29"}
+  ],
+  "knip": [
+    {"type": "mcp", "url": "https://www.npmjs.com/package/@knip/mcp", "access": "open", "package": "@knip/mcp", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://knip.dev/reference/cli", "access": "open", "package": "knip", "checked": "2026-12-29"}
+  ],
+  "knowns-ui": [
+    {"type": "mcp", "url": "https://knowns-ui.com/docs/ai-and-mcp", "access": "login", "note": "https://knowns-ui.com/mcp", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://knowns-ui.com/docs/ai-and-mcp", "access": "open", "package": "knowns-ui", "checked": "2026-12-29"}
+  ],
+  "magic-ui": [
+    {"type": "mcp", "url": "https://magicui.design/docs/mcp", "access": "open", "package": "@magicuidesign/mcp", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://github.com/magicuidesign/magicui/tree/d5042d92418bbddde0cb4e89fa968b1927f10b84/skills/magic-ui", "access": "open", "ref": "d5042d92418bbddde0cb4e89fa968b1927f10b84", "checked": "2026-12-29"}
+  ],
+  "maz-ui": [
+    {"type": "mcp", "url": "https://maz-ui.com/ecosystem/mcp.md", "access": "open", "package": "@maz-ui/mcp", "checked": "2026-12-29"}
+  ],
+  "motion": [
+    {"type": "mcp", "url": "https://motion.dev/docs/ai-kit-install", "access": "open", "note": "free docs server, https://mcp.motion.dev", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://github.com/motiondivision/ai-kit/tree/293de53a125d2f1626a5a315fe33d99b0b5349a6", "access": "open", "ref": "293de53a125d2f1626a5a315fe33d99b0b5349a6", "checked": "2026-12-29"}
+  ],
+  "mui": [
+    {"type": "docs", "url": "https://mui.com/material-ui/llms.txt", "access": "open", "checked": "2026-12-29"}
+  ],
+  "nuxt-ui": [
+    {"type": "mcp", "url": "https://ui.nuxt.com/raw/docs/getting-started/ai/mcp.md", "access": "open", "note": "https://ui.nuxt.com/mcp", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://github.com/nuxt/ui/tree/b9e2dc05bbb7fd4eaf8891088c23e11d836db45a/skills/nuxt-ui", "access": "open", "ref": "b9e2dc05bbb7fd4eaf8891088c23e11d836db45a", "checked": "2026-12-29"}
+  ],
+  "open-props": [
+    {"type": "tokens", "url": "https://unpkg.com/open-props/open-props.tokens.json", "access": "open", "package": "open-props", "checked": "2026-12-29"}
+  ],
+  "organui": [
+    {"type": "mcp", "url": "https://organui.com/docs/mcp.md", "access": "open", "note": "through the shadcn MCP server", "checked": "2026-12-29"}
+  ],
+  "panda-css": [
+    {"type": "mcp", "url": "https://panda-css.com/docs/ai/mcp-server", "access": "open", "checked": "2026-12-29"}
+  ],
+  "patternfly": [
+    {"type": "tokens", "url": "https://www.patternfly.org/foundations-and-styles/design-tokens/overview", "access": "open", "checked": "2026-12-29"}
+  ],
+  "primer": [
+    {"type": "tokens", "url": "https://www.npmjs.com/package/@primer/primitives", "access": "open", "package": "@primer/primitives", "checked": "2026-12-29"}
+  ],
+  "primereact": [
+    {"type": "mcp", "url": "https://www.primereact.org/docs/headless/guides/ai/mcp.md", "access": "open", "checked": "2026-12-29"},
+    {"type": "theme-tool", "url": "https://www.primereact.org/docs/styled/add-ons/designer/overview.md", "access": "paid", "checked": "2026-12-29"},
+    {"type": "figma", "url": "https://www.primereact.org/docs/styled/add-ons/uikit/overview.md", "access": "paid", "checked": "2026-12-29"}
+  ],
+  "quasar": [
+    {"type": "mcp", "url": "https://quasar.dev/start/ai-agents.md", "access": "open", "package": "@quasar/mcp", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://quasar.dev/start/quasar-cli", "access": "open", "package": "@quasar/cli", "checked": "2026-12-29"}
+  ],
+  "react-bits": [
+    {"type": "mcp", "url": "https://www.reactbits.dev/get-started/mcp", "access": "open", "note": "through the shadcn MCP server", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://reactbits.dev/skills/react-bits/SKILL.md", "access": "open", "checked": "2026-12-29"}
+  ],
+  "react-three-fiber": [
+    {"type": "mcp", "url": "https://r3f.docs.pmnd.rs/llms.txt", "access": "open", "note": "https://docs.pmnd.rs/api/mcp", "checked": "2026-12-29"}
+  ],
+  "realtime-colors": [
+    {"type": "figma", "url": "https://www.realtimecolors.com", "access": "open", "note": "Figma plugin and VS Code theme editor", "checked": "2026-12-29"}
+  ],
+  "reshaped": [
+    {"type": "mcp", "url": "https://reshaped.so/docs/getting-started/coding-agents.md", "access": "open", "checked": "2026-12-29"},
+    {"type": "tokens", "url": "https://reshaped.so/docs/tokens/overview.md", "access": "open", "checked": "2026-12-29"},
+    {"type": "figma", "url": "https://reshaped.so/docs/getting-started/figma/installation.md", "access": "open", "checked": "2026-12-29"}
+  ],
+  "retroui": [
+    {"type": "mcp", "url": "https://neobrutalism.com/mcp", "access": "paid", "note": "part of Pro", "checked": "2026-12-29"}
+  ],
+  "revogrid": [
+    {"type": "mcp", "url": "https://rv-grid.com/guide/mcp", "access": "open", "note": "https://mcp.rv-grid.com", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://github.com/revolist/skills/tree/ca1027b486c02e6d0ad14b145349cc4dfe1fbcd4/skills", "access": "open", "ref": "ca1027b486c02e6d0ad14b145349cc4dfe1fbcd4", "checked": "2026-12-29"}
+  ],
+  "rsuite": [
+    {"type": "mcp", "url": "https://rsuitejs.com/guide/mcp-server", "access": "open", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://rsuitejs.com/guide/skills", "access": "open", "checked": "2026-12-29"},
+    {"type": "theme-tool", "url": "https://rsuitejs.com/resources/theme-builder", "access": "open", "checked": "2026-12-29"}
+  ],
+  "shadcn-svelte": [
+    {"type": "cli", "url": "https://shadcn-svelte.com/docs/cli", "access": "open", "package": "shadcn-svelte", "checked": "2026-12-29"}
+  ],
+  "shadcn-ui": [
+    {"type": "mcp", "url": "https://ui.shadcn.com/docs/mcp", "access": "open", "package": "shadcn", "note": "works with every shadcn registry", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://github.com/shadcn-ui/ui/tree/00d00f6a6c64c5854dcfa5be1351d9f00c57383c/skills/shadcn", "access": "open", "ref": "00d00f6a6c64c5854dcfa5be1351d9f00c57383c", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://ui.shadcn.com/docs/cli", "access": "open", "package": "shadcn", "checked": "2026-12-29"},
+    {"type": "figma", "url": "https://ui.shadcn.com/docs/figma", "access": "open", "note": "links to community kits, some paid", "checked": "2026-12-29"}
+  ],
+  "shadcn-vue": [
+    {"type": "mcp", "url": "https://www.shadcn-vue.com/docs/mcp", "access": "open", "package": "shadcn-vue", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://www.shadcn-vue.com/docs/cli", "access": "open", "package": "shadcn-vue", "checked": "2026-12-29"}
+  ],
+  "shoelace": [
+    {"type": "tokens", "url": "https://shoelace.style/tokens/typography", "access": "open", "checked": "2026-12-29"}
+  ],
+  "sodium-ui": [
+    {"type": "mcp", "url": "https://sodium-ui.dev/sodium-mcp.md", "access": "open", "package": "sodium-mcp", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://sodium-ui.dev/docs/skills.md", "access": "open", "checked": "2026-12-29"},
+    {"type": "tokens", "url": "https://sodium-ui.dev/docs/design-tokens.md", "access": "open", "checked": "2026-12-29"}
+  ],
+  "starwind-ui": [
+    {"type": "mcp", "url": "https://starwind.dev/docs/getting-started/mcp/", "access": "open", "package": "@starwind-ui/mcp", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://starwind.dev/docs/getting-started/cli/", "access": "open", "package": "starwind", "checked": "2026-12-29"}
+  ],
+  "storybook-solidjs-vite": [
+    {"type": "mcp", "url": "https://storybook.js.org/docs/ai/mcp/overview", "access": "open", "package": "@storybook/addon-mcp", "checked": "2026-12-29"}
+  ],
+  "svgl": [
+    {"type": "api", "url": "https://svgl.app/docs/api", "access": "open", "checked": "2026-12-29"}
+  ],
+  "taiga-ui": [
+    {"type": "mcp", "url": "https://taiga-ui.dev/ai/mcp.md", "access": "open", "checked": "2026-12-29"}
+  ],
+  "tailwind-css": [
+    {"type": "ide", "url": "https://tailwindcss.com/docs/editor-setup", "access": "open", "checked": "2026-12-29"}
+  ],
+  "tokens-studio": [
+    {"type": "mcp", "url": "https://tokens.studio/llms.txt", "access": "login", "checked": "2026-12-29"}
+  ],
+  "transitions-dev": [
+    {"type": "mcp", "url": "https://transitions.dev/mcp.html", "access": "paid", "note": "Pro and Business", "checked": "2026-12-29"},
+    {"type": "skill", "url": "https://transitions.dev/skill.html", "access": "open", "checked": "2026-12-29"}
+  ],
+  "unlighthouse": [
+    {"type": "mcp", "url": "https://unlighthouse.dev/v1/integrations/mcp.md", "access": "open", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://unlighthouse.dev/", "access": "open", "package": "unlighthouse", "checked": "2026-12-29"}
+  ],
+  "unocss": [
+    {"type": "ide", "url": "https://unocss.dev/integrations/vscode", "access": "open", "checked": "2026-12-29"}
+  ],
+  "unovis": [
+    {"type": "mcp", "url": "https://unovis.dev/docs/mcp/getting-started.md", "access": "open", "package": "@unovis/mcp", "checked": "2026-12-29"}
+  ],
+  "untitledui-react": [
+    {"type": "mcp", "url": "https://www.untitledui.com/react/integrations/mcp", "access": "open", "note": "Pro components need a licence", "checked": "2026-12-29"},
+    {"type": "cli", "url": "https://www.untitledui.com/react/docs/cli", "access": "open", "package": "untitledui", "checked": "2026-12-29"},
+    {"type": "figma", "url": "https://www.untitledui.com/free-figma-ui-kit", "access": "open", "note": "free version of a paid kit", "checked": "2026-12-29"}
+  ],
+  "uppy": [
+    {"type": "skill", "url": "https://github.com/transloadit/uppy/tree/81501f8d41fc32de757f44d3f02b620f74d0fadc/skills/uppy", "access": "open", "ref": "81501f8d41fc32de757f44d3f02b620f74d0fadc", "checked": "2026-12-29"}
+  ],
+  "valibot": [
+    {"type": "mcp", "url": "https://valibot.dev/guides/coding-agents.md", "access": "open", "note": "https://valibot.dev/mcp", "checked": "2026-12-29"}
+  ],
+  "web-awesome": [
+    {"type": "skill", "url": "https://webawesome.com/docs/ai/agent-skills", "access": "open", "note": "ships in the npm package", "checked": "2026-12-29"},
+    {"type": "tokens", "url": "https://webawesome.com/docs/tokens", "access": "open", "checked": "2026-12-29"},
+    {"type": "figma", "url": "https://webawesome.com/docs/resources/figma/", "access": "paid", "note": "needs Web Awesome Pro", "checked": "2026-12-29"}
+  ]
+}

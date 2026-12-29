@@ -10,11 +10,12 @@ import { readIndex, userDir } from './store.js';
 import { docOf, docKey } from './doc.js';
 import { sortStyles, styleHay } from './styles.js';
 import { fold, words } from './text.js';
+import { useHay } from './uses.js';
 import type { CatalogRecord, Index } from './types.js';
 
 /** Raise when the tables or what goes into them change, so that old files are rebuilt. */
-const VERSION = 4;
-/** The version servers started before VERSION 4 ask for. The tables only gained columns, so they can read a new file. */
+export const VERSION = 5;
+/** The version servers ask for that do not say which. The tables only gained columns since, so they can read a new file. */
 const OLD_VERSION = 3;
 
 const DIRECTORY_SOURCE = 'shadcn-registry-directory';
@@ -37,21 +38,21 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
     CREATE TABLE search(id TEXT NOT NULL, kind TEXT, source TEXT, sourcef TEXT, registry TEXT, registryf TEXT, price TEXT, vn INTEGER,
       licence TEXT, category TEXT, tags TEXT, fwnames TEXT, fw TEXT, own INTEGER, sameas TEXT, described INTEGER, image TEXT,
       name TEXT, tagtext TEXT, body TEXT,
-      namew TEXT, tagw TEXT, bodyw TEXT, deps TEXT, page INTEGER, stars INTEGER, updated TEXT, weights TEXT, styles TEXT, axes TEXT, dupkey TEXT, emb TEXT, spdx TEXT, hay TEXT, looks TEXT);
+      namew TEXT, tagw TEXT, bodyw TEXT, deps TEXT, page INTEGER, stars INTEGER, updated TEXT, weights TEXT, styles TEXT, axes TEXT, dupkey TEXT, emb TEXT, spdx TEXT, hay TEXT, looks TEXT, offers TEXT, does TEXT);
     CREATE TABLE vocab(word TEXT PRIMARY KEY, df INTEGER) WITHOUT ROWID;
-    CREATE TEMP TABLE owners(owner TEXT PRIMARY KEY, stars INTEGER, updated TEXT);
+    CREATE TEMP TABLE owners(owner TEXT PRIMARY KEY, stars INTEGER, updated TEXT, offers TEXT);
     CREATE TABLE images(owner TEXT PRIMARY KEY, url TEXT) WITHOUT ROWID;
     CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT) WITHOUT ROWID;
     BEGIN;`);
   const addRecord = db.prepare('INSERT OR IGNORE INTO records VALUES(?, ?)');
-  const addSearch = db.prepare(`INSERT INTO search VALUES(${Array(35).fill('?').join(',')})`);
+  const addSearch = db.prepare(`INSERT INTO search VALUES(${Array(37).fill('?').join(',')})`);
   const addImage = db.prepare('INSERT OR IGNORE INTO images VALUES(?, ?)');
   const facets = { kind: new Map<string, number>(), framework: new Map<string, number>(), licence: new Map<string, number>(), price: new Map<string, number>(), category: new Map<string, number>(), looks: new Map<string, number>() };
   const items = new Map<string, number>();
   const sources: SourceRow[] = [];
   const statuses = new Map<string, number>();
   const vocab = new Map<string, number>();
-  const addOwner = db.prepare('INSERT OR IGNORE INTO owners VALUES(?, ?, ?)');
+  const addOwner = db.prepare('INSERT OR IGNORE INTO owners VALUES(?, ?, ?, ?)');
 
   for (const records of batches) {
     for (const r of records) {
@@ -70,7 +71,8 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
       const stars = typeof a.stars === 'number' ? a.stars : null;
       // The record of a registry or source lends its stars and date to what it publishes.
       const owner = r.kind === 'registry' && registry ? registry : own ? `source:${r.id}` : undefined;
-      if (owner) addOwner.run(owner, stars, updated?.slice(0, 10) ?? null);
+      const offers = r.offers?.length ? `|${[...new Set(r.offers.map((o) => o.type))].join('|')}|` : null;
+      if (owner) addOwner.run(owner, stars, updated?.slice(0, 10) ?? null, offers);
       const description = fold(r.description ?? '').replace(/[^a-z0-9]+/g, ' ').trim();
       addSearch.run(
         r.id, r.kind, r.source, fold(r.source), registry ?? null, registry ? fold(registry) : null, r.price ?? null,
@@ -87,9 +89,10 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
         description.length >= 20 ? `${namew.trim()}|${description.slice(0, 100)}` : null,
         docKey(docOf(r)),
         r.licence ?? null,
-        // All three at once, for "is this word anywhere"; style words stay out of the embedded text.
-        `${name}\n${tagtext}\n${body}${r.styles?.length ? `\n${styleHay(r.styles)}` : ''}`,
+        // All three at once, for "is this word anywhere"; the words of looks and uses stay out of the embedded text.
+        `${name}\n${tagtext}\n${body}${r.styles?.length ? `\n${styleHay(r.styles)}` : ''}${r.does?.length ? `\n${useHay(r.does)}` : ''}`,
         r.styles?.length ? `|${sortStyles(r.styles).join('|')}|` : null,
+        offers, r.does?.length ? `|${r.does.join('|')}|` : null,
       );
       // A registry's picture stands for its items, a source's for what it publishes.
       if (r.images?.[0] && (r.kind === 'registry' && registry)) addImage.run(registry, r.images[0].url);
@@ -113,6 +116,10 @@ export function fill(db: DatabaseSync, batches: Iterable<CatalogRecord[]>, index
     db.exec(`UPDATE search SET ${column} = coalesce(${column}, (SELECT ${column} FROM owners WHERE owner = search.registry),
       (SELECT ${column} FROM owners WHERE owner = 'source:' || search.source AND NOT (search.source = '${DIRECTORY_SOURCE}' AND search.registry IS NOT NULL)))`);
   }
+  // An item has the offers of its registry and those of its source.
+  db.exec(`UPDATE search SET offers = nullif(coalesce(offers, '') || coalesce((SELECT offers FROM owners WHERE owner = search.registry), '')
+    || coalesce((SELECT offers FROM owners WHERE owner = 'source:' || search.source AND NOT (search.source = '${DIRECTORY_SOURCE}' AND search.registry IS NOT NULL)), ''), '')
+    WHERE own = 0`);
   for (const s of sources) s.items = items.get(s.id) ?? 0;
   sources.sort((a, b) => b.items - a.items || (a.id < b.id ? -1 : 1));
   const meta = db.prepare('INSERT INTO meta VALUES(?, ?)');
@@ -175,9 +182,9 @@ export function buildDb(dataDir: string): string {
  * A server started before an upgrade asks this newer code to build, then opens the file name it knows.
  * Give it that name too.
  */
-export function buildForOldServer(dataDir: string): string {
+export function buildForOldServer(dataDir: string, version = OLD_VERSION): string {
   const path = buildDb(dataDir);
-  const old = join(dbDir(), `${dbKey(readIndex(dataDir)!, OLD_VERSION)}.sqlite`);
+  const old = join(dbDir(), `${dbKey(readIndex(dataDir)!, version)}.sqlite`);
   if (!existsSync(old)) {
     try {
       linkSync(path, old);

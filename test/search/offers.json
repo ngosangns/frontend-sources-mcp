@@ -1,0 +1,14 @@
+[
+{"group": "does", "query": "theme palette generator", "expect": {"id": "^(tweakcn|heroui-theme-builder|realtime-colors)$"}},
+{"group": "does", "query": "tạo bảng màu", "expect": {"all": ["palette|color|colour|màu"], "kind": "tool"}},
+{"group": "does", "query": "ghép cặp phông chữ", "expect": {"id": "^(fontjoy|fontpair)$"}},
+{"group": "does", "query": "browser mockup generator for screenshots", "expect": {"id": "^(shots-so|screely)$"}},
+{"group": "does", "query": "turn a code snippet into a picture", "expect": {"id": "^(ray-so|carbon-anh-chup-code-2)$"}},
+{"group": "does", "query": "visual regression testing", "expect": {"kind": "tool", "all": ["visual|screenshot|ảnh"]}},
+{"group": "does", "query": "accessibility checker", "args": {"kind": "tool"}, "expect": {"id": "^(axe-core|pa11y|wave|accessibility-insights|lighthouse)$"}},
+{"group": "offer", "query": "react component library", "args": {"offer": "mcp"}, "expect": {"kind": "library|registry"}},
+{"group": "offer", "query": "data grid", "args": {"offer": "docs", "kind": "library"}, "expect": {"all": ["grid|table"]}},
+{"group": "offer", "query": "design system", "args": {"offer": "figma"}, "expect": {"kind": "library|registry"}},
+{"group": "kind", "query": "accordion open and close", "args": {"kind": "motion"}, "expect": {"kind": "motion", "all": ["accordion"]}},
+{"group": "kind", "query": "free illustrations of people", "args": {"kind": "graphic"}, "expect": {"id": "^(open-peeps|undraw|storyset|open-doodles)$"}}
+]

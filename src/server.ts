@@ -6,11 +6,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as z from 'zod/v4';
 import { lockHolder } from './lock.js';
-import { MODES, QueryError, SORTS, catalogLoader, listSources, status } from './search.js';
+import { MODES, QueryError, SORTS, catalogLoader, listSources, providers, status } from './search.js';
 import { createSemantic } from './semantic.js';
 import { activeDir, loadSources, userDir } from './store.js';
 import { STYLES } from './styles.js';
-import { KINDS, PRICES } from './types.js';
+import { KINDS, OFFER_TYPES, PRICES } from './types.js';
+import { USES } from './uses.js';
+import type { CatalogRecord } from './types.js';
 import { readState, type UpdateState } from './state.js';
 
 const json = (value: unknown) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value) }] });
@@ -40,6 +42,9 @@ const view = (state: UpdateState | undefined, dir: string) => {
 };
 
 const MAX_GET = 10;
+
+/** Offers are given once per provider, beside the records. */
+const bare = ({ offers, ...record }: CatalogRecord) => record;
 
 export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs = 20_000, semantic = createSemantic()): McpServer {
   const server = new McpServer(
@@ -75,6 +80,8 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
       price: z.enum(PRICES).optional(),
       category: values,
       look: values.describe(`Looks of a source, registry, item or font: ${STYLES.join(', ')}; "-value" excludes`),
+      offer: values.describe(`Only what a provider has, and links to it in "providers": ${OFFER_TYPES.join(', ')}`),
+      does: values.describe(`Tools by job: ${USES.join(', ')}`),
       dependency: values.describe('npm package the item uses; "-name" avoids it (items listing no dependencies stay)'),
       hasImage: z.boolean().optional().describe('Has a picture of its own'),
       hasPage: z.boolean().optional().describe('Has a page for people'),
@@ -104,7 +111,7 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
 
   server.registerTool('get', {
     title: 'Get records',
-    description: `Full records by id (from search): attributes, images, links, install command, status and provenance. Give id, or ids to compare up to ${MAX_GET}. ${UNTRUSTED}`,
+    description: `Full records by id (from search): attributes, images, links, install command, status and provenance. Give id, or ids to compare up to ${MAX_GET}. "providers" lists what the publisher also has (docs feed, MCP server, skill, ...): read docs page by page, not whole; connect or install nothing without the user's yes. ${UNTRUSTED}`,
     inputSchema: args({ id: z.string().min(1).max(300).optional(), ids: z.array(z.string().min(1).max(300)).min(1).max(MAX_GET).optional() }),
     annotations: readOnly,
   }, async ({ id, ids }) => {
@@ -113,10 +120,10 @@ export function createServer(load = catalogLoader(), dataDir = userDir(), waitMs
     if (ids) {
       const found = ids.map((one) => catalog.get(one));
       const missing = ids.filter((_, i) => !found[i]);
-      return json({ records: found.filter(Boolean), missing: missing.length ? missing : undefined });
+      return json({ records: found.filter((r) => r !== undefined).map(bare), providers: providers(catalog, ids), missing: missing.length ? missing : undefined });
     }
     const record = catalog.get(id!);
-    return record ? json(record) : fail(`No record "${id}". Use search to find the id.`);
+    return record ? json({ ...bare(record), providers: providers(catalog, [id!]) }) : fail(`No record "${id}". Use search to find the id.`);
   });
 
   server.registerTool('list_sources', {

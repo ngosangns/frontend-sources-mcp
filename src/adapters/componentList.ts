@@ -157,7 +157,7 @@ export function matched(found: (Entry & { image?: string })[], source: Source, l
       id: `${source.id}/${id}`,
       name: e.title ?? titleCase(name),
       description: e.description,
-      kind: 'component' as const,
+      kind: source.itemKind ?? 'component',
       source: source.id,
       tags: groups.length > 1 ? [groups[0]!] : undefined,
       frameworks: source.frameworks?.map((f) => ({ ...f, via: 'catalog' as const })),

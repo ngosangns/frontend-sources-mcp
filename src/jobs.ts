@@ -137,7 +137,7 @@ export async function planJobs(ctx: Context, sources: Source[]): Promise<Plan> {
     }
     else if (source.adapter === 'component-list') {
       const id = `list:${source.id}`;
-      jobs.push({ id, source: source.id, kinds: ['component', 'block'], run: async (c) => finish(c, id, 'component-list', source.url ? await fetchComponentList(c, source) : [], source.styles) });
+      jobs.push({ id, source: source.id, kinds: source.itemKind ? [source.itemKind] : ['component', 'block'], run: async (c) => finish(c, id, 'component-list', source.url ? await fetchComponentList(c, source) : [], source.styles) });
     }
     else if (source.adapter === 'github-collection') {
       const id = `items:${source.id}`;

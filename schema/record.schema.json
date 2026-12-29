@@ -11,7 +11,7 @@
     "name": { "type": "string", "minLength": 1, "maxLength": 200 },
     "title": { "type": "string", "maxLength": 200 },
     "description": { "type": "string", "maxLength": 300, "description": "As the source gives it, HTML stripped and cut." },
-    "kind": { "enum": ["registry", "component", "block", "template", "layout", "hook", "theme", "util", "font", "font-provider", "icon-set", "library", "tool", "skill", "inspiration", "other"] },
+    "kind": { "enum": ["registry", "component", "block", "template", "layout", "hook", "theme", "util", "font", "font-provider", "icon-set", "library", "tool", "skill", "motion", "graphic", "inspiration", "other"] },
     "source": { "type": "string", "minLength": 1, "description": "Id of the entry in sources.json." },
     "category": { "type": "string", "maxLength": 200 },
     "tags": { "type": "array", "items": { "type": "string", "maxLength": 200 } },
@@ -20,6 +20,33 @@
       "uniqueItems": true,
       "items": { "enum": ["pixel", "retro-os", "terminal", "neobrutalism", "neumorphism", "glass", "hand-drawn", "skeuomorphic", "sci-fi", "material", "fluent", "apple", "minimal", "editorial", "playful", "corporate", "brutalist", "dense", "monospace", "handwriting", "display"] },
       "description": "Looks of the record: given by hand to a source or registry and inherited by its items; fonts get monospace, handwriting, display or pixel from their feed."
+    },
+    "does": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["theme-editor", "palette", "type-scale", "font-pairing", "font-subset", "font-metrics", "image-optimize", "code-image", "mockup", "a11y-test", "visual-test", "performance", "workshop", "tokens", "design-canvas", "site-builder", "ai-builder", "lint", "build", "css"] },
+      "description": "What a tool is for, given by hand."
+    },
+    "offers": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "What the provider has besides its items; only on the record of a source or registry. Links and facts, never the text of the thing: all of it is third-party.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "url", "access"],
+        "properties": {
+          "type": { "enum": ["docs", "mcp", "skill", "cli", "tokens", "theme-tool", "figma", "api", "ide"] },
+          "url": { "type": "string", "pattern": "^https?://", "maxLength": 300 },
+          "access": { "enum": ["open", "login", "paid"] },
+          "bytes": { "type": "integer", "minimum": 0, "description": "Size of a docs feed." },
+          "package": { "type": "string", "maxLength": 100, "description": "npm package of a CLI or a local MCP server." },
+          "ref": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "Commit a skill was looked at." },
+          "note": { "type": "string", "maxLength": 80 },
+          "checked": { "type": "string", "format": "date" },
+          "via": { "enum": ["probe", "hand"], "description": "probe: found by an update; hand: written in offers.json after a check." }
+        }
+      }
     },
     "frameworks": {
       "type": "array",
