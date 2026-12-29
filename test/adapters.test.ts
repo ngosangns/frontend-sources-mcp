@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { components, fetchComponentList, fromRepoTree, links, matched, parseLlms, parseSitemap } from '../src/adapters/componentList.js';
 import { fontById, fontsourceFonts, parseFontshare, parseGoogle } from '../src/adapters/fonts.js';
 import { fetchGitHubCollection, licenceOf, parseFrontmatter } from '../src/adapters/githubCollection.js';
+import { fetchMarkdownCatalog } from '../src/adapters/markdownCatalog.js';
 import { fromGraphql, fromRest, lookupRepos, repoOf } from '../src/adapters/github.js';
 import { parseIconify } from '../src/adapters/iconify.js';
 import { fetchPackage } from '../src/adapters/npm.js';
@@ -353,6 +354,66 @@ describe('component lists', () => {
       },
       provenanceUrl: raw('system.json'),
     });
+    valid(items);
+  });
+
+  it('reads a Markdown catalog by section with links, price and install command', async () => {
+    const url = 'https://raw.githubusercontent.com/acme/ui/HEAD/catalog.md';
+    const text = [
+      '# Catalog',
+      '',
+      '## Free components',
+      '',
+      '### Direction Provider',
+      '',
+      'Locale and layout direction for RTL and LTR regions.',
+      '',
+      '- Docs: https://ui.acme.dev/rtl#direction-provider',
+      '- Install: `npx acme add direction`',
+      '- Registry JSON: https://ui.acme.dev/r/direction.json',
+      '',
+      'Usage:',
+      '',
+      '```tsx',
+      '### not an item',
+      '- Install: `rm -rf /`',
+      '```',
+      '',
+      '### Modal',
+      '',
+      'Dialog over a dimmed page.',
+      '',
+      '- Docs: https://ui.acme.dev/components/modal',
+      '- Install: `npx acme add modal; rm`',
+      '',
+      '## Pro components',
+      '',
+      '### Web Search',
+      '',
+      'Paid.',
+      '',
+    ].join('\n');
+    const s = source({
+      id: 'acme', url: 'https://github.com/acme/ui', adapter: 'markdown-catalog', repo: 'acme/ui', licence: 'MIT', price: 'freemium',
+      list: url, sections: [{ match: '^Free components$', kind: 'component', price: 'free' }],
+    });
+    const items = await fetchMarkdownCatalog(context({ [url]: text }), s);
+    expect(items.map((i) => [i.id, i.name, i.kind, i.price, i.licence])).toEqual([
+      ['acme/direction', 'Direction Provider', 'component', 'free', 'MIT'],
+      ['acme/modal', 'Modal', 'component', 'free', 'MIT'],
+    ]);
+    expect(items[0]).toMatchObject({
+      description: 'Locale and layout direction for RTL and LTR regions.',
+      links: {
+        page: 'https://ui.acme.dev/rtl#direction-provider',
+        docs: 'https://ui.acme.dev/rtl#direction-provider',
+        repo: 'https://github.com/acme/ui',
+        install: 'npx acme add direction',
+        registryItem: 'https://ui.acme.dev/r/direction.json',
+      },
+      provenanceUrl: url,
+    });
+    expect(items[1]!.links.install).toBeUndefined();
     valid(items);
   });
 

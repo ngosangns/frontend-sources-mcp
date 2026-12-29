@@ -1,18 +1,18 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-28T11:13:32.255Z",
- "total": 140657,
+ "generatedAt": "2026-12-29T08:51:34.839Z",
+ "total": 141166,
  "counts": {
   "font": 5202,
   "registry": 771,
-  "component": 97312,
+  "component": 97548,
   "inspiration": 15,
   "library": 324,
   "util": 2236,
   "theme": 1812,
   "icon-set": 334,
   "other": 1654,
-  "block": 29387,
+  "block": 29660,
   "template": 809,
   "hook": 607,
   "tool": 99,
@@ -28,34 +28,34 @@
    "bytes": 19998719
   },
   {
-   "path": "block-2.346f1acd.json",
-   "sha256": "346f1acda231783e85c8ac0e240a4a2d71117692cbfcd9e8222255ddc29ebcf4",
-   "count": 6556,
-   "bytes": 5876903
+   "path": "block-2.97be647b.json",
+   "sha256": "97be647b6e361e9bb37ab00956519dbd7bac54a62682c0e175f0c27457712319",
+   "count": 6829,
+   "bytes": 6091408
   },
   {
-   "path": "component-1.bab31c96.json",
-   "sha256": "bab31c96a2fdade7c7955aaedbad7bd70d599b995950fb56f2ea491276328032",
-   "count": 27228,
-   "bytes": 19999980
+   "path": "component-1.fbd6ccff.json",
+   "sha256": "fbd6ccff86fcc445f0ace003890bcd2e1720cbc2f3fa8727f4fa2476baa4b516",
+   "count": 27227,
+   "bytes": 19999242
   },
   {
-   "path": "component-2.2b46e6e8.json",
-   "sha256": "2b46e6e80b52a18f71368d9dba0505865a7feaa7f594bdd83045c97cdbf14334",
+   "path": "component-2.ad6cadea.json",
+   "sha256": "ad6cadeadd3573d3ec00103dc8e7c339fa6ef81f095e4a05931b1af20664e707",
    "count": 25477,
-   "bytes": 19999621
+   "bytes": 19999221
   },
   {
-   "path": "component-3.eb79bc6a.json",
-   "sha256": "eb79bc6ace41284045e9ad8039ac701fbea30c3626ae3dc669ca27190168ac09",
+   "path": "component-3.926b99f5.json",
+   "sha256": "926b99f578dea8572cbadcf80f8fcafb139d45337a416158ace8ebfca24422e4",
    "count": 23844,
-   "bytes": 19999500
+   "bytes": 19999960
   },
   {
-   "path": "component-4.56d9ea2d.json",
-   "sha256": "56d9ea2d9e0e672d1cabddfe4de116d422c2be1e0bd9a692a9302689c65fdc7a",
-   "count": 20763,
-   "bytes": 14483932
+   "path": "component-4.fd7da9f3.json",
+   "sha256": "fd7da9f35f57ca3081f5b22f50ba8fa3c7ecfe4eeab05e590a3c073b2aea5410",
+   "count": 21000,
+   "bytes": 14649784
   },
   {
    "path": "font-1.cadac5b3.json",
@@ -94,22 +94,22 @@
    "bytes": 29739
   },
   {
-   "path": "library-1.04d32cba.json",
-   "sha256": "04d32cba54371d68e8093adfc5e942150020dabb310556548b0b9208a323ed96",
+   "path": "library-1.db21c8df.json",
+   "sha256": "db21c8dfd058dd2bc9eb2541fc22957898be67f49eb083bcf969c93fca788d7b",
    "count": 324,
-   "bytes": 380848
+   "bytes": 382876
   },
   {
-   "path": "other-1.1fec25ac.json",
-   "sha256": "1fec25ac6e6290522d399c9f8acce0b21139c4bd78dd483d707cf48805ced3fd",
+   "path": "other-1.02a04e96.json",
+   "sha256": "02a04e96b93999100b13becb1d69b0604f70ca99171be88fd5bf00944529751d",
    "count": 1654,
-   "bytes": 1339524
+   "bytes": 1339572
   },
   {
-   "path": "registry-1.61de3f31.json",
-   "sha256": "61de3f31042b39e2e05d2a6efb5be4476ed715034737a2e054b2b1568f825c15",
+   "path": "registry-1.e61de4dd.json",
+   "sha256": "e61de4dd34d61de276d94cbd299087a403bd049fa66b7d51a9a5d13d9e0b427e",
    "count": 771,
-   "bytes": 590956
+   "bytes": 591396
   },
   {
    "path": "skill-1.f48d844a.json",
@@ -182,8 +182,8 @@
   "list:affectui": {
    "source": "affectui",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
-   "count": 0
+   "fetchedAt": "2026-12-29T08:51:34.839Z",
+   "count": 53
   },
   "list:ag-ui": {
    "source": "ag-ui",
@@ -1064,8 +1064,8 @@
   "registry:@beui": {
    "source": "beui",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
-   "count": 249
+   "fetchedAt": "2026-12-29T08:48:28.707Z",
+   "count": 250
   },
   "registry:@bevel": {
    "source": "shadcn-registry-directory",
@@ -4550,7 +4550,7 @@
   "registry:@uiarc": {
    "source": "arc",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
+   "fetchedAt": "2026-12-29T08:48:02.681Z",
    "count": 142
   },
   "registry:@uibrik": {
@@ -5058,7 +5058,7 @@
   "source:affectui": {
    "source": "affectui",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
+   "fetchedAt": "2026-12-29T08:51:34.839Z",
    "count": 1
   },
   "source:ag-grid": {
@@ -5112,7 +5112,7 @@
   "source:arc": {
    "source": "arc",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
+   "fetchedAt": "2026-12-29T08:48:02.681Z",
    "count": 1
   },
   "source:arco-design": {
@@ -5250,7 +5250,7 @@
   "source:beui": {
    "source": "beui",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
+   "fetchedAt": "2026-12-29T08:48:28.707Z",
    "count": 1
   },
   "source:bits-ui": {
@@ -5274,7 +5274,7 @@
   "source:boardui": {
    "source": "boardui",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
+   "fetchedAt": "2026-12-29T08:45:53.669Z",
    "count": 1
   },
   "source:boneyard": {
@@ -5557,7 +5557,7 @@
   "source:evil-charts": {
    "source": "evil-charts",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
+   "fetchedAt": "2026-12-29T08:43:23.770Z",
    "count": 1
   },
   "source:figtree": {
@@ -6049,7 +6049,7 @@
   "source:libraries-dev": {
    "source": "libraries-dev",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
+   "fetchedAt": "2026-12-29T08:48:58.394Z",
    "count": 1
   },
   "source:lighthouse": {
@@ -7325,7 +7325,7 @@
   "source:transitions-dev": {
    "source": "transitions-dev",
    "status": "ok",
-   "fetchedAt": "2026-12-27T10:27:29.886Z",
+   "fetchedAt": "2026-12-29T08:44:12.718Z",
    "count": 1
   },
   "source:tremor": {
@@ -9252,6 +9252,30 @@
    "status": "ok",
    "fetchedAt": "2026-12-28T11:13:32.255Z",
    "count": 1
+  },
+  "registry:evil-charts": {
+   "source": "evil-charts",
+   "status": "ok",
+   "fetchedAt": "2026-12-29T08:43:23.770Z",
+   "count": 302
+  },
+  "list:transitions-dev": {
+   "source": "transitions-dev",
+   "status": "ok",
+   "fetchedAt": "2026-12-29T08:44:12.718Z",
+   "count": 66
+  },
+  "items:libraries-dev": {
+   "source": "libraries-dev",
+   "status": "ok",
+   "fetchedAt": "2026-12-29T08:48:58.394Z",
+   "count": 9
+  },
+  "items:boardui": {
+   "source": "boardui",
+   "status": "ok",
+   "fetchedAt": "2026-12-29T08:45:53.669Z",
+   "count": 78
   }
  }
 }

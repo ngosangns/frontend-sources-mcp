@@ -58,9 +58,16 @@ export interface CollectionPart {
   filesBase?: string;
 }
 
+export interface CatalogSection {
+  /** Regex on a level-2 heading of the Markdown catalog. */
+  match: string;
+  kind: Kind;
+  price?: Price;
+}
+
 export type Adapter =
-  | 'registry-directory' | 'shadcn-registry' | 'component-list' | 'github-collection' | 'google-fonts' | 'google-font-family'
-  | 'fontsource' | 'fontshare' | 'fontshare-family' | 'iconify' | 'page';
+  | 'registry-directory' | 'shadcn-registry' | 'component-list' | 'github-collection' | 'markdown-catalog'
+  | 'google-fonts' | 'google-font-family' | 'fontsource' | 'fontshare' | 'fontshare-family' | 'iconify' | 'page';
 
 export interface Source {
   id: string;
@@ -91,6 +98,8 @@ export interface Source {
   image?: string;
   /** With adapter `github-collection`: which metadata files in `list` make items, how to read them and their kind. */
   parts?: CollectionPart[];
+  /** With adapter `markdown-catalog`: the item sections of the Markdown file at `list`. */
+  sections?: CatalogSection[];
 }
 
 export interface Index {

@@ -2,6 +2,7 @@ import type { Context, ItemRecord } from './adapters/context.js';
 import { fetchComponentList } from './adapters/componentList.js';
 import { fontshareFonts, fontsourceFonts, googleFonts } from './adapters/fonts.js';
 import { fetchGitHubCollection } from './adapters/githubCollection.js';
+import { fetchMarkdownCatalog } from './adapters/markdownCatalog.js';
 import { lookupRepos, repoLoader, type RepoInfo } from './adapters/github.js';
 import { iconSets } from './adapters/iconify.js';
 import { DIRECTORY_URL, directory, displayName, fetchRegistry, matchSource, type Registry, type RegistryTarget } from './adapters/registry.js';
@@ -136,6 +137,11 @@ export async function planJobs(ctx: Context, sources: Source[]): Promise<Plan> {
       const id = `items:${source.id}`;
       const kinds = [...new Set(source.parts?.map((p) => p.kind) ?? ['other'])] as Kind[];
       jobs.push({ id, source: source.id, kinds, run: async (c) => finish(c, id, 'github-collection', await fetchGitHubCollection(c, source)) });
+    }
+    else if (source.adapter === 'markdown-catalog') {
+      const id = `items:${source.id}`;
+      const kinds = [...new Set(source.sections?.map((p) => p.kind) ?? ['component'])] as Kind[];
+      jobs.push({ id, source: source.id, kinds, run: async (c) => finish(c, id, 'markdown-catalog', await fetchMarkdownCatalog(c, source)) });
     }
   }
 
