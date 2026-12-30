@@ -1157,6 +1157,7 @@
 "shadcnblocks":{"fails":2},
 "shadergradient":{"fails":2},
 "shadscan":{"checked":"2026-12-29"},
+"shadtionary":{"checked":"2026-12-30"},
 "shepherd":{"checked":"2026-12-29","url":"https://www.shepherdjs.dev/llms.txt","bytes":3782},
 "shifty":{"checked":"2026-12-29"},
 "shoelace":{"checked":"2026-12-29"},

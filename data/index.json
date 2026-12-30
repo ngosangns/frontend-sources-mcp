@@ -1,12 +1,12 @@
 {
  "schemaVersion": 1,
- "generatedAt": "2026-12-29T13:38:41.898Z",
- "total": 146462,
+ "generatedAt": "2026-12-30T15:35:45.314Z",
+ "total": 146463,
  "counts": {
   "font": 7177,
   "registry": 771,
   "component": 99651,
-  "inspiration": 14,
+  "inspiration": 15,
   "library": 324,
   "util": 2263,
   "theme": 1828,
@@ -90,10 +90,10 @@
    "bytes": 299698
   },
   {
-   "path": "inspiration-1.441b9ea8.json",
-   "sha256": "441b9ea86bc530f0ca077aa2c29e4513f1bb598a67c028e2a02d0e9ff95e2679",
-   "count": 14,
-   "bytes": 8611
+   "path": "inspiration-1.f7aff475.json",
+   "sha256": "f7aff475d1448d3a6c821c85b3de72e2728da401211daa4b2d714e335864b0aa",
+   "count": 15,
+   "bytes": 9727
   },
   {
    "path": "layout-1.9ecf93fb.json",
@@ -9371,6 +9371,12 @@
    "status": "ok",
    "fetchedAt": "2026-12-29T12:20:26.312Z",
    "count": 159
+  },
+  "source:shadtionary": {
+   "source": "shadtionary",
+   "status": "ok",
+   "fetchedAt": "2026-12-30T15:35:45.314Z",
+   "count": 1
   }
  }
 }

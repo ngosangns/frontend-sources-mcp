@@ -2,7 +2,7 @@
 
 A catalog of frontend components, blocks, templates, fonts, icon sets, libraries and tools as normalized JSON, with fetch scripts that keep it current and an MCP server that lets an agent search and update it.
 
-It reads 603 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
+It reads 604 sources (`sources.json`) plus every registry in the [shadcn registry directory](https://ui.shadcn.com/r/registries.json). Only metadata and links are stored: no component source code, font files or images.
 
 ## Install
 
@@ -215,7 +215,7 @@ Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots
 
 ## What the data holds
 
-146,462 records, 115 MB of JSON in 22 files (2026-12-29). Description: 76.5%; framework: 82.4%; an image of its own: 25.6%; only the image of its source (`sourceImage`): 64.3%. 38,254 of 111,933 registry items have a human page.
+146,463 records, 115 MB of JSON in 22 files (2026-12-29). Description: 76.5%; framework: 82.4%; an image of its own: 25.6%; only the image of its source (`sourceImage`): 64.3%. 38,254 of 111,933 registry items have a human page.
 
 | Kind | Records | Own image | Source image only |
 |---|---|---|---|
@@ -234,13 +234,13 @@ Public pages and feeds only, with User-Agent `frontend-sources-mcp/0.1`. `robots
 | skill | 281 | 5.0% | 95.0% |
 | tool | 93 | 81.7% | 0.0% |
 | layout | 27 | 96.3% | 0.0% |
-| inspiration | 14 | 64.3% | 0.0% |
+| inspiration | 15 | 66.7% | 0.0% |
 | font-provider | 11 | 81.8% | 0.0% |
 | graphic | 7 | 85.7% | 0.0% |
 
 647 providers have something besides their items: 635 a docs feed (of about 1,310 asked), 48 an MCP server, 18 agent skills, 12 a CLI, 10 design tokens, 8 a Figma kit, 7 a theme tool, 5 an API, 2 an editor plugin. 9 of these need an account and 5 are paid. The hand-written ones cover the best known providers, not all.
 
-Of the 603 sources: 206 gave items, 397 have only their own record (most have nothing to list: tools, single libraries, sites), 3 were blocked, 4 could not be read and 4 more have stale source records because their pages timed out while the items were still read from GitHub.
+Of the 604 sources: 206 gave items, 398 have only their own record (most have nothing to list: tools, single libraries, sites), 3 were blocked, 4 could not be read and 4 more have stale source records because their pages timed out while the items were still read from GitHub.
 
 | Source not read | Why |
 |---|---|
