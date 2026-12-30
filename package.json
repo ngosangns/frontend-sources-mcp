@@ -9,9 +9,10 @@
     "node": ">=22.13"
   },
   "bin": {
-    "frontend-sources-mcp": "dist/cli.js"
+    "frontend-sources-mcp": "bin/frontend-sources-mcp.mjs"
   },
   "files": [
+    "bin",
     "dist",
     "data",
     "schema",

@@ -19,19 +19,19 @@ node dist/cli.js semantic install   # optional: search by meaning, see below
 Claude Code (from inside the clone):
 
 ```sh
-claude mcp add --scope user frontend-sources -- node "$PWD/dist/cli.js"
+claude mcp add --scope user frontend-sources -- node "$PWD/bin/frontend-sources-mcp.mjs"
 ```
 
-Other agents (Cursor, Codex, Windsurf, ...): add a stdio server with command `node` and the absolute path of `dist/cli.js`:
+Other agents (Cursor, Codex, Windsurf, ...): add a stdio server with command `node` and the absolute path of `bin/frontend-sources-mcp.mjs`. It starts the server, and when a pull left dependencies or the build missing or out of date it runs `npm ci` and the build first (npm output goes to stderr, never the protocol):
 
 ```json
-{ "mcpServers": { "frontend-sources": { "command": "node", "args": ["/absolute/path/to/frontend-sources-mcp/dist/cli.js"] } } }
+{ "mcpServers": { "frontend-sources": { "command": "node", "args": ["/absolute/path/to/frontend-sources-mcp/bin/frontend-sources-mcp.mjs"] } } }
 ```
 
 Every agent at once, with [synca](https://github.com/ngosangns/synca):
 
 ```sh
-synca mcp add frontend-sources --transport stdio --command "node /absolute/path/dist/cli.js" --scope user
+synca mcp add frontend-sources --transport stdio --command "node /absolute/path/to/frontend-sources-mcp/bin/frontend-sources-mcp.mjs" --scope user
 ```
 
 ## Skill: swap a project's own UI for external sources
